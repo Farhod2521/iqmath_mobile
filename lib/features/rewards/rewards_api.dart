@@ -104,6 +104,12 @@ class TariffService {
   /// Keyingi to'lovgacha (yoki sinov tugashigacha) qolgan kunlar
   static final ValueNotifier<int> daysLeft = ValueNotifier<int>(0);
 
+  /// Tarif (yoki sinov) tugash sanasi, "dd/MM/yyyy" ko'rinishida; noma'lum bo'lsa — bo'sh
+  static final ValueNotifier<String> endDate = ValueNotifier<String>('');
+
+  /// Tarifning to'liq muddati (kun) — progress chizig'i uchun. Noma'lum bo'lsa 0.
+  static final ValueNotifier<int> totalDays = ValueNotifier<int>(0);
+
   static bool get isStudent => (sl<LocalSource>().getUserRole() ?? 'student') == 'student';
 
   static Future<void> load({String locale = 'uz'}) async {
@@ -119,6 +125,11 @@ class TariffService {
           ? '${(locale == 'ru' ? tariff['name_ru'] : tariff['name_uz']) ?? tariff['name'] ?? ''}'
           : '${trial?['name'] ?? ''}';
       daysLeft.value = days < 0 ? 0 : days;
+      endDate.value = '${sub['end_date'] ?? ''}';
+      // To'langan tarif: oylar * 30; sinov: server yuborsa trial_days
+      final months = tariff != null ? asInt(tariff['months']) : 0;
+      final total = months > 0 ? months * 30 : asInt(sub['trial_days']);
+      totalDays.value = total < daysLeft.value ? daysLeft.value : total;
       isPaid.value = sub['is_paid'] == true;
     } catch (_) {
       // Tarmoq xatosi: oldingi qiymat saqlanadi

@@ -34,7 +34,7 @@ const String _imgCourses = 'assets/images/1.png'; // kitoblar + bitiruv shapkasi
 const String _imgDiagnostics = 'assets/images/2.png'; // planshet + belgilar
 const String _imgAlgebra = 'assets/images/3.png'; // kitoblar + x²
 const String _imgBattle = 'assets/images/4.png'; // battle uchun
-const String _imgWelcome = 'assets/images/homepage.png'; // salomlashuv foni
+const String _imgTariffBanner = 'assets/images/tariff_banner.webp'; // tarif banneri foni
 const String _imgAiBackground =
     'assets/images/ai-background.png'; // AI banner foni
 
@@ -206,7 +206,7 @@ class _HomePageState extends State<HomePage> {
                         children: [
                           _buildTopBar(locale),
                           const SizedBox(height: 16),
-                          _buildContinueLearningBanner(locale),
+                          _buildTariffBanner(locale),
                           const SizedBox(height: 16),
                           _buildPrimaryCards(locale),
                           const SizedBox(height: 14),
@@ -603,24 +603,94 @@ class _HomePageState extends State<HomePage> {
 
 
   // ---------------------------------------------------------------------------
-  // "Davom eting" banneri: homepage.png rasmi TO'LIQ (kesilmagan holda)
-  // ko'rinadi — banner balandligi rasmning haqiqiy nisbatiga moslanadi.
-  // Ustiga frontenddagi (iqmath_student) bilan bir xil "continue learning"
-  // ma'lumotlari — fan, bob, progress va "Davom etish" tugmasi chiqadi.
+  // Tarif banneri: joriy tarif nomi, qolgan kunlar, tugash sanasi va progress.
+  // Tarif yo'q / tugagan bo'lsa — tarif tanlashga chaqiradi.
+  // Bosilganda tarif rejasi ekrani ochiladi.
   // ---------------------------------------------------------------------------
-  Widget _buildContinueLearningBanner(String locale) {
-    return FutureBuilder<HomeDashboardModel?>(
-      future: _dashboardFuture,
-      builder: (context, snapshot) {
-        final continueLearning = snapshot.data?.continueLearning;
-        final isLoading = snapshot.connectionState == ConnectionState.waiting;
+  String _tb(String locale, String key) {
+    const uz = {
+      'myPlan': 'MENING TARIFIM',
+      'trial': 'SINOV MUDDATI',
+      'noPlan': "TARIF YO'Q",
+      'noPlanTitle': 'Tarifni faollashtiring',
+      'noPlanSub': 'Barcha darslar va imkoniyatlar ochiladi',
+      'endsOn': 'Tugash sanasi',
+      'daysLeft': 'kun qoldi',
+      'extend': 'Uzaytirish',
+      'choose': 'Tarif tanlash',
+    };
+    const ru = {
+      'myPlan': 'МОЙ ТАРИФ',
+      'trial': 'ПРОБНЫЙ ПЕРИОД',
+      'noPlan': 'НЕТ ТАРИФА',
+      'noPlanTitle': 'Активируйте тариф',
+      'noPlanSub': 'Откроются все уроки и возможности',
+      'endsOn': 'Действует до',
+      'daysLeft': 'дн. осталось',
+      'extend': 'Продлить',
+      'choose': 'Выбрать тариф',
+    };
+    return (locale == 'ru' ? ru : uz)[key] ?? key;
+  }
 
-        final subjectTitle = continueLearning?.subjectName(locale) ?? '';
-        final chapterTitle = continueLearning?.chapterName(locale) ?? '';
-        final percent = (continueLearning?.percent ?? 0).clamp(0, 100);
+  void _openTariffPlans() {
+    HapticFeedback.lightImpact();
+    Navigator.of(mainRootNavigatorKey.currentContext!).push(
+      MaterialPageRoute(builder: (_) => const TarifRejasiScreen()),
+    );
+  }
+
+  Widget _buildTariffBanner(String locale) {
+    return ListenableBuilder(
+      listenable: Listenable.merge([
+        TariffService.isPaid,
+        TariffService.isPro,
+        TariffService.daysLeft,
+        TariffService.tariffName,
+        TariffService.endDate,
+        TariffService.totalDays,
+      ]),
+      builder: (context, _) {
+        final isLoading = TariffService.isPaid.value == null;
+        final isPaid = TariffService.isPaid.value == true;
+        final days = TariffService.daysLeft.value;
+        final isTrial = !isPaid && days > 0;
+        final hasPlan = isPaid || isTrial;
+        final total = TariffService.totalDays.value;
+        final endDate = TariffService.endDate.value;
+
+        final rawName = TariffService.tariffName.value.trim();
+        final planName = rawName.isNotEmpty
+            ? rawName
+            : (TariffService.isPro.value == true ? 'Start Pro' : 'Start');
+
+        // Tugashiga 3 kun yoki kam qolsa — ogohlantiruvchi to'q sariq rang
+        final warn = hasPlan && days <= 3;
+        final accent = warn ? const Color(0xFFFF7A00) : _kPrimary;
+
+        final String chip;
+        final String title;
+        final String subtitle;
+        if (isLoading) {
+          chip = _tb(locale, 'myPlan');
+          title = '...';
+          subtitle = '';
+        } else if (hasPlan) {
+          chip = _tb(locale, isPaid ? 'myPlan' : 'trial');
+          title = planName;
+          subtitle = endDate.isNotEmpty
+              ? '${_tb(locale, 'endsOn')}: $endDate'
+              : '';
+        } else {
+          chip = _tb(locale, 'noPlan');
+          title = _tb(locale, 'noPlanTitle');
+          subtitle = _tb(locale, 'noPlanSub');
+        }
+        final progress =
+            total > 0 ? (days / total).clamp(0.0, 1.0).toDouble() : null;
 
         return GestureDetector(
-          onTap: () => _openContinueLearning(continueLearning, locale),
+          onTap: _openTariffPlans,
           child: Container(
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(24),
@@ -635,28 +705,22 @@ class _HomePageState extends State<HomePage> {
             child: ClipRRect(
               borderRadius: BorderRadius.circular(24),
               child: SizedBox(
-                // Oldingi versiyada rasm nisbatiga qattiq bog'langan edi
-                // (kesilishning oldini olish uchun), lekin natijada banner
-                // juda ingichka chiqqan edi. Endi balandlikni ko'proq
-                // beramiz — rasm ham, matn ham kattaroq va ko'zga
-                // tashlanadigan bo'ladi; noutbuk shu bilan birga kadrdan
-                // chiqib ketadigan alignment saqlanadi.
                 height: 172,
                 width: double.infinity,
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
                     Image.asset(
-                      _imgWelcome,
+                      _imgTariffBanner,
                       fit: BoxFit.cover,
-                      alignment: const Alignment(-0.15, 0),
+                      alignment: Alignment.centerRight,
                       cacheWidth: 1400,
                       errorBuilder: (_, __, ___) => const DecoratedBox(
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
-                            colors: [Color(0xFF3B2BC9), Color(0xFF1B2FA8)],
+                            colors: [Color(0xFFEAF1FF), Color(0xFFD9DEFF)],
                           ),
                         ),
                       ),
@@ -677,27 +741,23 @@ class _HomePageState extends State<HomePage> {
                               borderRadius: BorderRadius.circular(16),
                             ),
                             child: Text(
-                              _t(locale, 'continueLabel'),
-                              style: const TextStyle(
+                              chip,
+                              style: TextStyle(
                                 fontSize: 10,
                                 fontWeight: FontWeight.w800,
-                                color: _kPrimary,
+                                color: accent,
                                 letterSpacing: 0.5,
                               ),
                             ),
                           ),
                           SizedBox(
-                            width: MediaQuery.of(context).size.width * 0.6,
+                            width: MediaQuery.of(context).size.width * 0.5,
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Text(
-                                  isLoading
-                                      ? '...'
-                                      : (subjectTitle.isEmpty
-                                          ? _t(locale, 'startPrompt')
-                                          : subjectTitle),
+                                  title,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(
@@ -707,10 +767,10 @@ class _HomePageState extends State<HomePage> {
                                     letterSpacing: -0.3,
                                   ),
                                 ),
-                                if (chapterTitle.isNotEmpty) ...[
+                                if (subtitle.isNotEmpty) ...[
                                   const SizedBox(height: 3),
                                   Text(
-                                    chapterTitle,
+                                    subtitle,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
@@ -720,35 +780,44 @@ class _HomePageState extends State<HomePage> {
                                     ),
                                   ),
                                 ],
-                                const SizedBox(height: 8),
-                                Row(
-                                  children: [
-                                    ClipRRect(
-                                      borderRadius: BorderRadius.circular(3),
-                                      child: SizedBox(
-                                        width: 90,
-                                        height: 5,
-                                        child: LinearProgressIndicator(
-                                          value: percent / 100,
-                                          backgroundColor:
-                                              const Color(0xFFE7EEFB),
-                                          valueColor:
-                                              const AlwaysStoppedAnimation(
-                                                  _kPrimary),
+                                if (hasPlan) ...[
+                                  const SizedBox(height: 8),
+                                  Row(
+                                    children: [
+                                      if (progress != null) ...[
+                                        ClipRRect(
+                                          borderRadius:
+                                              BorderRadius.circular(3),
+                                          child: SizedBox(
+                                            width: 70,
+                                            height: 5,
+                                            child: LinearProgressIndicator(
+                                              value: progress,
+                                              backgroundColor:
+                                                  const Color(0xFFE7EEFB),
+                                              valueColor:
+                                                  AlwaysStoppedAnimation(
+                                                      accent),
+                                            ),
+                                          ),
+                                        ),
+                                        const SizedBox(width: 6),
+                                      ],
+                                      Flexible(
+                                        child: Text(
+                                          '$days ${_tb(locale, 'daysLeft')}',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w700,
+                                            color: accent,
+                                          ),
                                         ),
                                       ),
-                                    ),
-                                    const SizedBox(width: 6),
-                                    Text(
-                                      '$percent%',
-                                      style: const TextStyle(
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.w700,
-                                        color: _kPrimary,
-                                      ),
-                                    ),
-                                  ],
-                                ),
+                                    ],
+                                  ),
+                                ],
                                 const SizedBox(height: 10),
                                 Container(
                                   padding: const EdgeInsets.symmetric(
@@ -756,14 +825,15 @@ class _HomePageState extends State<HomePage> {
                                     vertical: 7,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: _kPrimary,
+                                    color: accent,
                                     borderRadius: BorderRadius.circular(12),
                                   ),
                                   child: Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
                                       Text(
-                                        _t(locale, 'continueButton'),
+                                        _tb(locale,
+                                            isPaid ? 'extend' : 'choose'),
                                         style: const TextStyle(
                                           fontSize: 11.5,
                                           fontWeight: FontWeight.w700,
@@ -854,15 +924,28 @@ class _HomePageState extends State<HomePage> {
             ),
           ),
           const SizedBox(width: 14),
+          // Davom etayotgan kurs — o'quvchining oxirgi o'qigan fani va progressi
           Expanded(
-            child: _featureCard(
-              onTap: () => _switchMainPage(MainPages.subjects),
-              title: _t(locale, 'grade7'),
-              subtitle: _t(locale, 'grade7Sub'),
-              linkText: _t(locale, 'view'),
-              image: _imgAlgebra,
-              fallbackIcon: Icons.functions_rounded,
-              progress: 0.33,
+            child: FutureBuilder<HomeDashboardModel?>(
+              future: _dashboardFuture,
+              builder: (context, snapshot) {
+                final continueLearning = snapshot.data?.continueLearning;
+                final subjectTitle =
+                    continueLearning?.subjectName(locale) ?? '';
+                final percent =
+                    (continueLearning?.percent ?? 0).clamp(0, 100);
+                return _featureCard(
+                  onTap: () => _openContinueLearning(continueLearning, locale),
+                  title: subjectTitle.isNotEmpty
+                      ? subjectTitle
+                      : _t(locale, 'startPrompt'),
+                  subtitle: _t(locale, 'grade7Sub'),
+                  linkText: _t(locale, 'continueButton'),
+                  image: _imgAlgebra,
+                  fallbackIcon: Icons.functions_rounded,
+                  progress: percent / 100,
+                );
+              },
             ),
           ),
         ],
