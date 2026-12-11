@@ -7,6 +7,8 @@ import 'package:dio/dio.dart';
 import 'package:my_flutter_template/features/auth/presentation/page_args/auth_page_localization.dart';
 
 import '../../../../core/app_bloc/app_bloc.dart';
+import '../../../../core/widgets/top_notification.dart';
+import '../widgets/auth_flow_ui.dart';
 
 class ResetPasswordPage extends StatefulWidget {
   final String? phoneNumber;
@@ -163,33 +165,13 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
   void _showSuccessSnackBar(String message) {
     if (!mounted) return;
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: Colors.green,
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10),
-        ),
-        margin: const EdgeInsets.all(16),
-      ),
-    );
+    TopNotification.showSuccess(context, message: message);
   }
 
   void _showErrorSnackBar(String message) {
     if (!mounted) return;
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: Colors.red,
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10),
-        ),
-        margin: const EdgeInsets.all(16),
-      ),
-    );
+    TopNotification.showError(context, message: message);
   }
 
   Future<void> _handleSubmit() async {
@@ -246,285 +228,98 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
   Widget build(BuildContext context) {
     return BlocBuilder<AppBloc, AppState>(
       builder: (context, appState) {
-        final locale = appState.appLocale??'uz';
+        final locale = appState.appLocale ?? 'uz';
+        final ruleOk = newPasswordController.text.length >= 6;
 
-        return Scaffold(
-          backgroundColor: Colors.white,
-          appBar: AppBar(
-            backgroundColor: Colors.white,
-            elevation: 0,
-            leading: IconButton(
-              icon: const Icon(Icons.arrow_back, color: Colors.black),
-              onPressed: () => Navigator.of(context).pop(),
+        return AuthFlowScaffold(
+          step: 3,
+          icon: Icons.key_rounded,
+          title: ResetPasswordLocalization.get('resetPasswordTitle', locale),
+          subtitle: ResetPasswordLocalization.get('resetPasswordDesc', locale),
+          onBack: _isLoading ? () {} : null,
+          children: [
+            AuthFieldLabel(ResetPasswordLocalization.get('phoneNumber', locale)),
+            AuthFlowInput(
+              controller: phoneController,
+              focusNode: _phoneFocusNode,
+              icon: Icons.phone_in_talk_rounded,
+              keyboardType: TextInputType.phone,
+              enabled: !_isLoading,
+              prefixText: '+998 ',
+              hint: '(00) 000-00-00',
+              error: _phoneError,
+              inputFormatters: [
+                FilteringTextInputFormatter.digitsOnly,
+                textInputFormatter,
+              ],
+              onChanged: (phone) {
+                setState(() => _phoneError = null);
+                if (phone.length == 14) _passwordFocusNode.requestFocus();
+              },
             ),
-            title: Text(
-              ResetPasswordLocalization.get('resetPassword', locale),
-              style: const TextStyle(
-                color: Colors.black,
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
+            const Gap(20),
+            AuthFieldLabel(ResetPasswordLocalization.get('newPassword', locale)),
+            AuthFlowInput(
+              controller: newPasswordController,
+              focusNode: _passwordFocusNode,
+              icon: Icons.lock_outline_rounded,
+              obscureText: _obscurePassword,
+              enabled: !_isLoading,
+              hint: ResetPasswordLocalization.get('enterNewPassword', locale),
+              error: _passwordError,
+              suffix: IconButton(
+                splashRadius: 22,
+                icon: Icon(
+                  _obscurePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+                  color: kAuthMuted,
+                  size: 22,
+                ),
+                onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
               ),
+              onChanged: (_) => setState(() => _passwordError = null),
             ),
-            centerTitle: true,
-          ),
-          body: SingleChildScrollView(
-            padding: const EdgeInsets.all(24.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            const Gap(12),
+            // Parol talabi: bajarilganda yashil belgi
+            Row(
               children: [
-                // Header
-                Text(
-                  ResetPasswordLocalization.get('resetPasswordTitle', locale),
-                  style: const TextStyle(
-                    fontSize: 28,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF1A1A1A),
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  width: 20,
+                  height: 20,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: ruleOk ? kAuthGreen : kAuthTrack,
+                  ),
+                  child: Icon(
+                    Icons.check_rounded,
+                    size: 14,
+                    color: ruleOk ? Colors.white : const Color(0xFFA3A7AF),
                   ),
                 ),
-                const Gap(8),
+                const SizedBox(width: 8),
                 Text(
-                  ResetPasswordLocalization.get('resetPasswordDesc', locale),
+                  ResetPasswordLocalization.get('passwordRule', locale),
                   style: TextStyle(
-                    fontSize: 16,
-                    color: Colors.grey.shade600,
-                    height: 1.4,
-                  ),
-                ),
-
-                const Gap(32),
-
-                // Phone Number Field
-                Text(
-                  ResetPasswordLocalization.get('phoneNumber', locale),
-                  style: TextStyle(
-                    fontSize: 14,
+                    fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: Colors.grey.shade700,
-                  ),
-                ),
-                const Gap(8),
-                TextField(
-                  controller: phoneController,
-                  focusNode: _phoneFocusNode,
-                  keyboardType: TextInputType.phone,
-                  enabled: !_isLoading,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w500,
-                  ),
-                  decoration: InputDecoration(
-                    hintText: "(00) 000-00-00",
-                    prefixText: "+998 ",
-                    prefixStyle: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w500,
-                      color: Color(0xFF1A1A1A),
-                    ),
-                    filled: true,
-                    fillColor: _phoneError != null
-                        ? const Color(0xFFFFF1F1)
-                        : const Color(0xFFF8F9FA),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide.none,
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(
-                        color: _phoneError != null
-                            ? const Color(0xFFDC3545)
-                            : Colors.transparent,
-                        width: _phoneError != null ? 1 : 0,
-                      ),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(
-                        color: _phoneError != null
-                            ? const Color(0xFFDC3545)
-                            : const Color(0xFF007AFF),
-                        width: 2,
-                      ),
-                    ),
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 16,
-                    ),
-                  ),
-                  inputFormatters: [
-                    FilteringTextInputFormatter.digitsOnly,
-                    textInputFormatter,
-                  ],
-                  onChanged: (phone) {
-                    setState(() {
-                      _phoneError = null;
-                    });
-                    if (phone.length == 14) {
-                      _passwordFocusNode.requestFocus();
-                    }
-                  },
-                ),
-                if (_phoneError != null) ...[
-                  const Gap(4),
-                  Text(
-                    _phoneError!,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: Color(0xFFDC3545),
-                    ),
-                  ),
-                ],
-
-                const Gap(24),
-
-                // New Password Field
-                Text(
-                  ResetPasswordLocalization.get('newPassword', locale),
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.grey.shade700,
-                  ),
-                ),
-                const Gap(8),
-                TextField(
-                  controller: newPasswordController,
-                  focusNode: _passwordFocusNode,
-                  obscureText: _obscurePassword,
-                  enabled: !_isLoading,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w500,
-                  ),
-                  decoration: InputDecoration(
-                    hintText: ResetPasswordLocalization.get('enterNewPassword', locale),
-                    filled: true,
-                    fillColor: _passwordError != null
-                        ? const Color(0xFFFFF1F1)
-                        : const Color(0xFFF8F9FA),
-                    suffixIcon: IconButton(
-                      icon: Icon(
-                        _obscurePassword
-                            ? Icons.visibility_outlined
-                            : Icons.visibility_off_outlined,
-                        color: Colors.grey.shade600,
-                        size: 20,
-                      ),
-                      onPressed: () {
-                        setState(() {
-                          _obscurePassword = !_obscurePassword;
-                        });
-                      },
-                    ),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide.none,
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(
-                        color: _passwordError != null
-                            ? const Color(0xFFDC3545)
-                            : Colors.transparent,
-                        width: _passwordError != null ? 1 : 0,
-                      ),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(
-                        color: _passwordError != null
-                            ? const Color(0xFFDC3545)
-                            : const Color(0xFF007AFF),
-                        width: 2,
-                      ),
-                    ),
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 16,
-                    ),
-                  ),
-                  onChanged: (password) {
-                    setState(() {
-                      _passwordError = null;
-                    });
-                  },
-                ),
-                if (_passwordError != null) ...[
-                  const Gap(4),
-                  Text(
-                    _passwordError!,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: Color(0xFFDC3545),
-                    ),
-                  ),
-                ],
-
-                const Gap(40),
-
-                // Submit button
-                SizedBox(
-                  width: double.infinity,
-                  height: 56,
-                  child: ElevatedButton(
-                    onPressed:
-                    _canProceed() && !_isLoading ? _handleSubmit : null,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: _canProceed() && !_isLoading
-                          ? const Color(0xFF4A7AFF)
-                          : Colors.grey.shade300,
-                      foregroundColor: Colors.white,
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      disabledBackgroundColor: Colors.grey.shade300,
-                      disabledForegroundColor: Colors.grey.shade500,
-                    ),
-                    child: _isLoading
-                        ? const SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(
-                        color: Colors.white,
-                        strokeWidth: 2,
-                      ),
-                    )
-                        : Text(
-                      ResetPasswordLocalization.get('finish', locale),
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ),
-
-                const Gap(24),
-
-                // Back to login
-                Center(
-                  child: TextButton(
-                    onPressed: _isLoading
-                        ? null
-                        : () {
-                      Navigator.of(context).pop();
-                    },
-                    style: TextButton.styleFrom(
-                      foregroundColor: const Color(0xFF007AFF),
-                    ),
-                    child: Text(
-                      ResetPasswordLocalization.get('backToLogin', locale),
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
+                    color: ruleOk ? kAuthGreen : kAuthMuted,
                   ),
                 ),
               ],
             ),
-          ),
+            const Gap(28),
+            AuthPrimaryButton(
+              label: ResetPasswordLocalization.get('finish', locale),
+              enabled: _canProceed(),
+              loading: _isLoading,
+              onPressed: _handleSubmit,
+            ),
+            const Gap(14),
+            AuthBackLink(
+              label: ResetPasswordLocalization.get('backToLogin', locale),
+              onTap: _isLoading ? null : () => Navigator.of(context).pop(),
+            ),
+          ],
         );
       },
     );

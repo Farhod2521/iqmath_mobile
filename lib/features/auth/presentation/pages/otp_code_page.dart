@@ -624,13 +624,16 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:my_flutter_template/features/auth/presentation/page_args/auth_args.dart';
 import 'package:my_flutter_template/features/auth/presentation/page_args/auth_page_localization.dart';
 import 'package:pin_code_fields/pin_code_fields.dart';
+import 'package:smart_auth/smart_auth.dart';
 import 'dart:async';
+import 'dart:io' show Platform;
 
 import '../../../../core/app_bloc/app_bloc.dart';
 import '../../../../core/widgets/custom_loading_indicator.dart';
 import '../../../../core/widgets/top_notification.dart';
 import '../../../../router/name_routes.dart';
 import '../bloc/auth_bloc.dart';
+import '../widgets/auth_flow_ui.dart';
 
 class OTPVerificationPage extends StatefulWidget {
   final OtpPageArgs args;
@@ -651,18 +654,35 @@ class _OTPVerificationPageState extends State<OTPVerificationPage> {
   Timer? _timer;
   int _remainingTime = 66;
 
+  /// Android: SMS User Consent API — SMS kelganda tizim "o'qishga ruxsat"
+  /// so'raydi, ruxsat berilsa kod o'zi yoziladi va avtomatik yuboriladi.
+  /// (iOS'da klaviatura "Xabarlardan" taklifi orqali — PinCodeTextField autofill.)
+  final SmartAuth _smartAuth = SmartAuth.instance;
+
   @override
   void initState() {
     super.initState();
     _otpController = TextEditingController();
     _startTimer();
+    _listenForSms();
   }
 
   @override
   void dispose() {
     _timer?.cancel();
+    if (Platform.isAndroid) _smartAuth.removeUserConsentApiListener();
     _otpController.dispose();
     super.dispose();
+  }
+
+  Future<void> _listenForSms() async {
+    if (!Platform.isAndroid) return;
+    final res = await _smartAuth.getSmsWithUserConsentApi(matcher: r'\d{5}');
+    final code = res.data?.code;
+    if (!mounted || code == null || code.length != 5) return;
+    _otpController.text = code;
+    _onOTPChanged(code);
+    _onContinuePressed();
   }
 
   void _startTimer() {
@@ -691,6 +711,8 @@ class _OTPVerificationPageState extends State<OTPVerificationPage> {
   }
 
   void _onContinuePressed() {
+    // Ikki marta yuborilmasin (avtomatik + qo'lda bosish)
+    if (context.read<AuthBloc>().state.confirmStatus.isLoading) return;
     if (isOTPComplete) {
       context.read<AuthBloc>().add(
         ConfirmEvent(
@@ -709,6 +731,9 @@ class _OTPVerificationPageState extends State<OTPVerificationPage> {
         _remainingTime = 66;
       });
       _startTimer();
+      if (Platform.isAndroid) {
+        _smartAuth.removeUserConsentApiListener().then((_) => _listenForSms());
+      }
       debugPrint("Resending OTP to ${widget.args.phoneNumber}");
     }
   }
@@ -792,246 +817,208 @@ class _OTPVerificationPageState extends State<OTPVerificationPage> {
               );
             }
           },
-          child: Scaffold(
-            backgroundColor: Colors.white,
-            appBar: AppBar(
-              backgroundColor: Colors.white,
-              elevation: 0,
-              leading: IconButton(
-                icon: const Icon(Icons.arrow_back_ios,
-                    color: Colors.black, size: 20),
-                onPressed: () => Navigator.pop(context),
-              ),
-              title: Text(
-                OTPLocalization.get('verifyOTP', locale),
-                style: const TextStyle(
-                  color: Colors.black,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w500,
+          child: AuthFlowScaffold(
+            step: widget.args.reset ? 2 : null,
+            icon: Icons.mark_chat_read_outlined,
+            title: OTPLocalization.get('enterOTP', locale),
+            subtitleWidget: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  OTPLocalization.get('sentMessage', locale),
+                  style: TextStyle(
+                    color: Colors.white.withOpacity(0.62),
+                    fontSize: 15,
+                    height: 1.45,
+                  ),
                 ),
-              ),
-              centerTitle: true,
-            ),
-            body: SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const SizedBox(height: 40),
-
-                    // Title
-                    Text(
-                      OTPLocalization.get('enterOTP', locale),
-                      style: const TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.black,
-                      ),
+                const SizedBox(height: 12),
+                GestureDetector(
+                  onTap: _onEmailPressed,
+                  child: Container(
+                    padding: const EdgeInsets.fromLTRB(8, 7, 14, 7),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.08),
+                      borderRadius: BorderRadius.circular(100),
+                      border: Border.all(color: Colors.white.withOpacity(0.08)),
                     ),
-
-                    const SizedBox(height: 12),
-
-                    // Subtitle with phone
-                    RichText(
-                      text: TextSpan(
-                        style: const TextStyle(
-                          fontSize: 16,
-                          color: Colors.grey,
-                          height: 1.4,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          width: 24,
+                          height: 24,
+                          decoration: const BoxDecoration(color: kAuthAccent, shape: BoxShape.circle),
+                          child: const Icon(Icons.phone_rounded, size: 14, color: Colors.white),
                         ),
-                        children: [
-                          TextSpan(
-                            text:
-                            "${OTPLocalization.get('sentMessage', locale)}\n",
+                        const SizedBox(width: 8),
+                        Text(
+                          '+998 ${widget.args.phoneNumber}',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 0.2,
                           ),
-                          WidgetSpan(
-                            child: GestureDetector(
-                              onTap: _onEmailPressed,
-                              child: Text(
-                                '+998 ${widget.args.phoneNumber}',
-                                style: const TextStyle(
-                                  color: Color(0xFF2E8B57),
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w500,
-                                ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            children: [
+              AuthFieldLabel(OTPLocalization.get('enterOTPLabel', locale)),
+              PinCodeTextField(
+                appContext: context,
+                length: 5,
+                controller: _otpController,
+                autoFocus: true,
+                keyboardType: TextInputType.number,
+                cursorColor: kAuthAccent,
+                animationType: AnimationType.scale,
+                animationDuration: const Duration(milliseconds: 160),
+                enableActiveFill: true,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                pinTheme: PinTheme(
+                  shape: PinCodeFieldShape.box,
+                  borderRadius: BorderRadius.circular(18),
+                  fieldHeight: 62,
+                  fieldWidth: 56,
+                  borderWidth: 1.6,
+                  activeColor: kAuthInk,
+                  inactiveColor: kAuthFill,
+                  selectedColor: kAuthAccent,
+                  activeFillColor: Colors.white,
+                  inactiveFillColor: kAuthFill,
+                  selectedFillColor: Colors.white,
+                ),
+                textStyle: const TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.w900,
+                  color: kAuthInk,
+                ),
+                onChanged: _onOTPChanged,
+                // 5-raqam kiritilishi bilan avtomatik yuboriladi
+                onCompleted: (value) {
+                  _onOTPChanged(value);
+                  _onContinuePressed();
+                },
+                beforeTextPaste: (text) {
+                  return text?.length == 5 && RegExp(r'^[0-9]+$').hasMatch(text!);
+                },
+              ),
+              const SizedBox(height: 4),
+              // Qayta yuborish: vaqt tugaguncha hisoblagich, keyin to'q sariq havola
+              Center(
+                child: _remainingTime > 0
+                    ? Container(
+                        padding: const EdgeInsets.fromLTRB(12, 9, 14, 9),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF7F7F9),
+                          borderRadius: BorderRadius.circular(100),
+                          border: Border.all(color: const Color(0xFFEDEDF0)),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.timer_outlined, size: 17, color: kAuthMuted),
+                            const SizedBox(width: 7),
+                            Text(
+                              OTPLocalization.get('resendCode', locale).trim(),
+                              style: const TextStyle(
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w600,
+                                color: kAuthMuted,
                               ),
                             ),
-                          ),
-                        ],
-                      ),
-                    ),
-
-                    const SizedBox(height: 40),
-
-                    // Enter OTP label
-                    Text(
-                      OTPLocalization.get('enterOTPLabel', locale),
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w500,
-                        color: Colors.black,
-                      ),
-                    ),
-
-                    const SizedBox(height: 20),
-
-                    // OTP Input Fields
-                    PinCodeTextField(
-                      appContext: context,
-                      length: 5,
-                      controller: _otpController,
-                      keyboardType: TextInputType.number,
-                      pinTheme: PinTheme(
-                        shape: PinCodeFieldShape.box,
-                        borderRadius: BorderRadius.circular(8),
-                        fieldHeight: 56,
-                        fieldWidth: 48,
-                        borderWidth: 1.5,
-                        activeColor: const Color(0xFF2E8B57),
-                        inactiveColor: const Color(0xFFE5E5E5),
-                        selectedColor: const Color(0xFF2E8B57),
-                        activeFillColor: Colors.white,
-                        inactiveFillColor: Colors.white,
-                        selectedFillColor: Colors.white,
-                      ),
-                      enableActiveFill: true,
-                      textStyle: const TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.black,
-                      ),
-                      onChanged: _onOTPChanged,
-                      beforeTextPaste: (text) {
-                        return text?.length == 5 &&
-                            RegExp(r'^[0-9]+$').hasMatch(text!);
-                      },
-                    ),
-
-                    const SizedBox(height: 24),
-
-                    // Resend Code Timer
-                    GestureDetector(
-                      onTap: _onResendCode,
-                      child: RichText(
-                        text: TextSpan(
-                          style: const TextStyle(
-                            fontSize: 14,
-                            color: Colors.grey,
-                          ),
-                          children: [
-                            TextSpan(
-                              text: OTPLocalization.get('resendCode', locale),
-                            ),
-                            TextSpan(
-                              text: _formatTime(_remainingTime),
-                              style: TextStyle(
-                                color: _remainingTime == 0
-                                    ? const Color(0xFF2E8B57)
-                                    : const Color(0xFF2E8B57),
-                                fontWeight: FontWeight.w600,
+                            const SizedBox(width: 6),
+                            Text(
+                              _formatTime(_remainingTime),
+                              style: const TextStyle(
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w900,
+                                color: kAuthInk,
+                                fontFeatures: [FontFeature.tabularFigures()],
                               ),
                             ),
                           ],
                         ),
-                      ),
-                    ),
-
-                    const Spacer(),
-
-                    // Continue Button
-                    SizedBox(
-                      width: double.infinity,
-                      height: 56,
-                      child: ElevatedButton(
-                        onPressed: isOTPComplete ? _onContinuePressed : null,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: isOTPComplete
-                              ? const Color(0xFF2E8B57)
-                              : const Color(0xFFB8E6CC),
-                          foregroundColor: Colors.white,
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          disabledBackgroundColor: const Color(0xFFB8E6CC),
+                      )
+                    : TextButton.icon(
+                        onPressed: _onResendCode,
+                        style: TextButton.styleFrom(
+                          foregroundColor: kAuthAccent,
+                          shape: const StadiumBorder(),
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                         ),
-                        child: BlocBuilder<AuthBloc, AuthState>(
-                          builder: (context, state) {
-                            if (state.confirmStatus.isLoading) {
-                              return const CustomLoadingIndicator(
-                                color: Colors.white,
-                                size: 20,
-                              );
-                            }
-                            return Text(
-                              OTPLocalization.get('continue', locale),
-                              style: const TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            );
-                          },
+                        icon: const Icon(Icons.refresh_rounded, size: 19, color: kAuthAccent),
+                        label: Text(
+                          OTPLocalization.get('resendCode', locale).trim(),
+                          style: const TextStyle(
+                            fontSize: 14.5,
+                            fontWeight: FontWeight.w800,
+                            color: kAuthAccent,
+                          ),
                         ),
                       ),
-                    ),
-
-                    const SizedBox(height: 16),
-
-                    // Terms and Privacy Policy
-                    RichText(
-                      textAlign: TextAlign.center,
-                      text: TextSpan(
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: Colors.grey,
-                          height: 1.4,
+              ),
+              const SizedBox(height: 28),
+              BlocBuilder<AuthBloc, AuthState>(
+                builder: (context, state) {
+                  return AuthPrimaryButton(
+                    label: OTPLocalization.get('continue', locale),
+                    enabled: isOTPComplete,
+                    loading: state.confirmStatus.isLoading,
+                    onPressed: _onContinuePressed,
+                  );
+                },
+              ),
+              const SizedBox(height: 18),
+              // Foydalanish shartlari
+              RichText(
+                textAlign: TextAlign.center,
+                text: TextSpan(
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: kAuthMuted,
+                    height: 1.5,
+                  ),
+                  children: [
+                    TextSpan(text: OTPLocalization.get('termsText', locale)),
+                    WidgetSpan(
+                      child: GestureDetector(
+                        onTap: _onTermsPressed,
+                        child: Text(
+                          OTPLocalization.get('termsOfUse', locale),
+                          style: const TextStyle(
+                            color: kAuthAccent,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
-                        children: [
-                          TextSpan(
-                            text: OTPLocalization.get('termsText', locale),
-                          ),
-                          WidgetSpan(
-                            child: GestureDetector(
-                              onTap: _onTermsPressed,
-                              child: Text(
-                                OTPLocalization.get('termsOfUse', locale),
-                                style: const TextStyle(
-                                  color: Color(0xFF2E8B57),
-                                  fontSize: 12,
-                                  decoration: TextDecoration.none,
-                                ),
-                              ),
-                            ),
-                          ),
-                          TextSpan(
-                            text: OTPLocalization.get('and', locale),
-                          ),
-                          WidgetSpan(
-                            child: GestureDetector(
-                              onTap: _onPrivacyPressed,
-                              child: Text(
-                                OTPLocalization.get('privacyPolicy', locale),
-                                style: const TextStyle(
-                                  color: Color(0xFF2E8B57),
-                                  fontSize: 12,
-                                  decoration: TextDecoration.none,
-                                ),
-                              ),
-                            ),
-                          ),
-                          TextSpan(
-                            text: OTPLocalization.get('termsAgree', locale),
-                          ),
-                        ],
                       ),
                     ),
-
-                    const SizedBox(height: 32),
+                    TextSpan(text: OTPLocalization.get('and', locale)),
+                    WidgetSpan(
+                      child: GestureDetector(
+                        onTap: _onPrivacyPressed,
+                        child: Text(
+                          OTPLocalization.get('privacyPolicy', locale),
+                          style: const TextStyle(
+                            color: kAuthAccent,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ),
+                    TextSpan(text: OTPLocalization.get('termsAgree', locale)),
                   ],
                 ),
               ),
-            ),
+              const SizedBox(height: 12),
+            ],
           ),
         );
       },

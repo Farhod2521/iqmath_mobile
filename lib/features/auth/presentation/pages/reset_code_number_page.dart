@@ -9,6 +9,7 @@ import 'package:my_flutter_template/features/auth/presentation/page_args/auth_ar
 
 import '../../../../core/app_bloc/app_bloc.dart';
 import '../../../../router/name_routes.dart';
+import '../widgets/auth_flow_ui.dart';
 
 class ResetCodeLocalization {
   static Map<String, Map<String, String>> translations = {
@@ -25,6 +26,7 @@ class ResetCodeLocalization {
       'error': 'Xatolik yuz berdi',
       'serverError': 'Server xatosi',
       'internetError': 'Internet bilan bog\'liq muammo',
+      'smsHint': 'Shu raqamga 5 xonali tasdiqlash kodi SMS orqali keladi',
     },
     'ru': {
       'resetPassword': 'Восстановить пароль',
@@ -39,6 +41,7 @@ class ResetCodeLocalization {
       'error': 'Произошла ошибка',
       'serverError': 'Ошибка сервера',
       'internetError': 'Проблема с интернетом',
+      'smsHint': 'На этот номер придёт SMS с 5-значным кодом подтверждения',
     },
   };
 
@@ -155,17 +158,7 @@ class _ResetCodeNumberPageState extends State<ResetCodeNumberPage> {
   void _showErrorSnackBar(String message) {
     if (!mounted) return;
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: Colors.red,
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10),
-        ),
-        margin: const EdgeInsets.all(16),
-      ),
-    );
+    TopNotification.showError(context, message: message);
   }
 
   Future<void> _handleSubmit() async {
@@ -219,198 +212,50 @@ class _ResetCodeNumberPageState extends State<ResetCodeNumberPage> {
   Widget build(BuildContext context) {
     return BlocBuilder<AppBloc, AppState>(
       builder: (context, appState) {
-        final locale = appState.appLocale??'uz';
+        final locale = appState.appLocale ?? 'uz';
+        final canProceed = _canProceed();
 
-        return Scaffold(
-          backgroundColor: Colors.white,
-          appBar: AppBar(
-            backgroundColor: Colors.white,
-            elevation: 0,
-            leading: IconButton(
-              icon: const Icon(Icons.arrow_back, color: Colors.black),
-              onPressed: () => Navigator.of(context).pop(),
-            ),
-            title: Text(
-              ResetCodeLocalization.get('resetPassword', locale),
-              style: const TextStyle(
-                color: Colors.black,
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            centerTitle: true,
-          ),
-          body: SingleChildScrollView(
-            padding: const EdgeInsets.all(24.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Header
-                Text(
-                  ResetCodeLocalization.get('resetPasswordTitle', locale),
-                  style: const TextStyle(
-                    fontSize: 28,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF1A1A1A),
-                  ),
-                ),
-                const Gap(8),
-                Text(
-                  ResetCodeLocalization.get('resetPasswordDesc', locale),
-                  style: TextStyle(
-                    fontSize: 16,
-                    color: Colors.grey.shade600,
-                    height: 1.4,
-                  ),
-                ),
-
-                const Gap(40),
-
-                // Phone Number Field
-                Text(
-                  ResetCodeLocalization.get('phoneNumber', locale),
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.grey.shade700,
-                  ),
-                ),
-                const Gap(8),
-                TextField(
-                  controller: phoneController,
-                  focusNode: _phoneFocusNode,
-                  keyboardType: TextInputType.phone,
-                  enabled: !_isLoading,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w500,
-                  ),
-                  decoration: InputDecoration(
-                    hintText: "(00) 000-00-00",
-                    prefixText: "+998 ",
-                    prefixStyle: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w500,
-                      color: Color(0xFF1A1A1A),
-                    ),
-                    filled: true,
-                    fillColor: _phoneError != null
-                        ? const Color(0xFFFFF1F1)
-                        : const Color(0xFFF8F9FA),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide.none,
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(
-                        color: _phoneError != null
-                            ? const Color(0xFFDC3545)
-                            : Colors.transparent,
-                        width: _phoneError != null ? 1 : 0,
-                      ),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(
-                        color: _phoneError != null
-                            ? const Color(0xFFDC3545)
-                            : const Color(0xFF007AFF),
-                        width: 2,
-                      ),
-                    ),
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 16,
-                    ),
-                  ),
-                  inputFormatters: [
-                    FilteringTextInputFormatter.digitsOnly,
-                    textInputFormatter,
-                  ],
-                  onChanged: (phone) {
-                    setState(() {
-                      _phoneError = null;
-                    });
-                  },
-                ),
-                if (_phoneError != null) ...[
-                  const Gap(4),
-                  Text(
-                    _phoneError!,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: Color(0xFFDC3545),
-                    ),
-                  ),
-                ],
-
-                const Gap(40),
-
-                // Submit button
-                SizedBox(
-                  width: double.infinity,
-                  height: 56,
-                  child: ElevatedButton(
-                    onPressed: _canProceed() && !_isLoading
-                        ? _handleSubmit
-                        : null,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: _canProceed() && !_isLoading
-                          ? const Color(0xFF4A7AFF)
-                          : Colors.grey.shade300,
-                      foregroundColor: Colors.white,
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      disabledBackgroundColor: Colors.grey.shade300,
-                      disabledForegroundColor: Colors.grey.shade500,
-                    ),
-                    child: _isLoading
-                        ? const SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(
-                        color: Colors.white,
-                        strokeWidth: 2,
-                      ),
-                    )
-                        : Text(
-                      ResetCodeLocalization.get('sendCode', locale),
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ),
-
-                const Gap(24),
-
-                // Back to login
-                Center(
-                  child: TextButton(
-                    onPressed: _isLoading
-                        ? null
-                        : () {
-                      Navigator.of(context).pop();
-                    },
-                    style: TextButton.styleFrom(
-                      foregroundColor: const Color(0xFF007AFF),
-                    ),
-                    child: Text(
-                      ResetCodeLocalization.get('backToLogin', locale),
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ),
-                ),
+        return AuthFlowScaffold(
+          step: 1,
+          icon: Icons.lock_reset_rounded,
+          title: ResetCodeLocalization.get('resetPasswordTitle', locale),
+          subtitle: ResetCodeLocalization.get('resetPasswordDesc', locale),
+          onBack: _isLoading ? () {} : null,
+          children: [
+            AuthFieldLabel(ResetCodeLocalization.get('phoneNumber', locale)),
+            AuthFlowInput(
+              controller: phoneController,
+              focusNode: _phoneFocusNode,
+              icon: Icons.phone_in_talk_rounded,
+              keyboardType: TextInputType.phone,
+              enabled: !_isLoading,
+              prefixText: '+998 ',
+              hint: '(00) 000-00-00',
+              error: _phoneError,
+              inputFormatters: [
+                FilteringTextInputFormatter.digitsOnly,
+                textInputFormatter,
               ],
+              onChanged: (_) => setState(() => _phoneError = null),
             ),
-          ),
+            const Gap(14),
+            AuthInfoNote(
+              icon: Icons.sms_outlined,
+              text: ResetCodeLocalization.get('smsHint', locale),
+            ),
+            const Gap(28),
+            AuthPrimaryButton(
+              label: ResetCodeLocalization.get('sendCode', locale),
+              enabled: canProceed,
+              loading: _isLoading,
+              onPressed: _handleSubmit,
+            ),
+            const Gap(14),
+            AuthBackLink(
+              label: ResetCodeLocalization.get('backToLogin', locale),
+              onTap: _isLoading ? null : () => Navigator.of(context).pop(),
+            ),
+          ],
         );
       },
     );

@@ -13,8 +13,10 @@ class LocalSource {
     final deviceRevoked = getDeviceRevoked();
     // Yorug'/qorong'i rejim — qurilma sozlamasi, hisobdan chiqqanda ham qoladi
     final themeMode = getThemeMode();
+    final snow = getSnowEffect();
     await box.clear();
     if (themeMode != null) setThemeMode(themeMode);
+    setSnowEffect(snow);
     if (deviceId != null && deviceId.isNotEmpty) setDeviceId(deviceId);
     if (deviceRevoked) setDeviceRevoked(true);
   }
@@ -62,6 +64,16 @@ class LocalSource {
   }
 
   /// 'light' yoki 'dark'
+  /// Server ("Boshqaruv" → "Effekt") dan olingan qor effekti holati — keyingi
+  /// ochilishda darhol ko'rsatish uchun saqlanadi.
+  void setSnowEffect(bool value) {
+    box.put(AppKeys.SNOW_EFFECT, value);
+  }
+
+  bool getSnowEffect() {
+    return box.get(AppKeys.SNOW_EFFECT) ?? false;
+  }
+
   void setThemeMode(String mode) {
     box.put(AppKeys.THEMEMODE, mode);
   }

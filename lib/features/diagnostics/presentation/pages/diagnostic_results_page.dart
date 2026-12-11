@@ -17,21 +17,23 @@ import '../../../subject/presentation/widget/topic_card.dart';
 import '../../data/models/diagnostic_result.dart';
 import '../diagnostic_texts.dart';
 
-// Saytdagi `components/mistakes/utils.jsx` ranglari
+// Yangi dizayn: qora (midnight) + to'q sariq urg'u
 const Color _kGreen = Color(0xFF22C55E);
 const Color _kRed = Color(0xFFEF4444);
-const Color _kBlue = Color(0xFF2563EB);
-const Color _kGray = Color(0xFFCBD5E1);
-const Color _kInk = Color(0xFF191C1D);
-const Color _kMuted = Color(0xFF5B6478);
-const Color _kSubtle = Color(0xFF8A93A6);
-const Color _kBorder = Color(0xFFEEF1F6);
+const Color _kAccent = Color(0xFFFF5A1F);
+const Color _kMidnight = Color(0xFF0B0D14);
+const Color _kSheet = Color(0xFFF5F5F7);
+const Color _kGray = Color(0xFFD4D6DB);
+const Color _kInk = Color(0xFF0B0D14);
+const Color _kMuted = Color(0xFF6B7079);
+const Color _kSubtle = Color(0xFF8A8F98);
+const Color _kBorder = Color(0xFFEDEDF0);
 
-/// Natija rangi: yaxshi — yashil, o'rtacha — ko'k, past — qizil.
+/// Natija rangi: yaxshi — yashil, o'rtacha — to'q sariq, past — qizil.
 Color _scoreColor(num score) => score >= 80
     ? const Color(0xFF16A34A)
     : score >= 50
-        ? _kBlue
+        ? _kAccent
         : _kRed;
 
 /// Javob HTML/delimiterli bo'lsa o'zicha, oddiy LaTeX bo'lsa \( \) ichida.
@@ -51,8 +53,8 @@ BoxDecoration _cardDecoration() => BoxDecoration(
       border: Border.all(color: _kBorder),
       boxShadow: [
         BoxShadow(
-          color: const Color(0xFF0F172A).withValues(alpha: 0.05),
-          blurRadius: 24,
+          color: Colors.black.withValues(alpha: 0.04),
+          blurRadius: 20,
           offset: const Offset(0, 8),
         ),
       ],
@@ -269,36 +271,43 @@ class _DiagnosticResultsPageState extends State<DiagnosticResultsPage> {
   Widget build(BuildContext context) {
     return BlocBuilder<AppBloc, AppState>(
       builder: (context, _) {
-        return Scaffold(
-          backgroundColor: const Color(0xFFF6F8FC),
-          appBar: AppBar(
-            backgroundColor: Colors.white,
-            surfaceTintColor: Colors.white,
-            elevation: 0,
-            centerTitle: true,
-            foregroundColor: _kInk,
-            title: Text(
-              _t('myResults'),
-              style: const TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-                color: _kInk,
+        return AnnotatedRegion<SystemUiOverlayStyle>(
+          value: SystemUiOverlayStyle.light
+              .copyWith(statusBarColor: Colors.transparent),
+          child: Scaffold(
+            backgroundColor: _kSheet,
+            body: RefreshIndicator(
+              color: _kAccent,
+              onRefresh: () => _loadAttempts(),
+              child: ListView(
+                physics: const AlwaysScrollableScrollPhysics(
+                    parent: ClampingScrollPhysics()),
+                padding: const EdgeInsets.only(bottom: 40),
+                children: [
+                  _hero(),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: _loading
+                          ? const [
+                              SizedBox(
+                                height: 220,
+                                child: Center(
+                                  child: CircularProgressIndicator(
+                                      color: _kAccent),
+                                ),
+                              ),
+                            ]
+                          : _failed
+                              ? [SizedBox(height: 260, child: _errorView())]
+                              : _content(),
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
-          body: _loading
-              ? const Center(child: CircularProgressIndicator(color: _kBlue))
-              : _failed
-                  ? _errorView()
-                  : RefreshIndicator(
-                      color: _kBlue,
-                      onRefresh: () => _loadAttempts(),
-                      child: ListView(
-                        physics: const AlwaysScrollableScrollPhysics(),
-                        padding: const EdgeInsets.fromLTRB(16, 16, 16, 40),
-                        children: _content(),
-                      ),
-                    ),
         );
       },
     );
@@ -324,8 +333,6 @@ class _DiagnosticResultsPageState extends State<DiagnosticResultsPage> {
     const gap = SizedBox(height: 16);
     if (_attempts.isEmpty) {
       return [
-        _header(),
-        gap,
         Container(
           padding: const EdgeInsets.symmetric(vertical: 48, horizontal: 16),
           decoration: _cardDecoration(),
@@ -338,8 +345,6 @@ class _DiagnosticResultsPageState extends State<DiagnosticResultsPage> {
       ];
     }
     return [
-      _header(),
-      gap,
       if (_current != null) ...[_summary(_current!), gap],
       _attemptsCarousel(),
       gap,
@@ -352,94 +357,198 @@ class _DiagnosticResultsPageState extends State<DiagnosticResultsPage> {
     ];
   }
 
-  // ── Sarlavha ──
+  // ── Qora yuqori qism (hero) ──
 
-  Widget _header() {
+  Widget _hero() {
+    final top = MediaQueryData.fromView(View.of(context)).padding.top;
     return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: _cardDecoration(),
+      color: _kMidnight,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
+          Stack(
             children: [
-              Container(
-                width: 52,
-                height: 52,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: const LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [Color(0xFF3B82F6), Color(0xFF1D4ED8)],
+              Positioned(
+                right: -80,
+                top: -60,
+                child: IgnorePointer(
+                  child: Container(
+                    width: 280,
+                    height: 280,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: RadialGradient(colors: [
+                        _kAccent.withValues(alpha: 0.38),
+                        _kAccent.withValues(alpha: 0),
+                      ]),
+                    ),
                   ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: _kBlue.withValues(alpha: 0.35),
-                      blurRadius: 14,
-                      offset: const Offset(0, 6),
-                    ),
-                  ],
                 ),
-                child: const Icon(Icons.grid_view_rounded,
-                    color: Colors.white, size: 24),
               ),
-              const SizedBox(width: 12),
-              Expanded(
+              Padding(
+                padding: EdgeInsets.fromLTRB(16, top + 8, 16, 22),
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text(
-                      _t('analysisTitle'),
-                      style: const TextStyle(
-                        fontSize: 14.5,
-                        fontWeight: FontWeight.w700,
-                        color: _kInk,
-                      ),
+                    Row(
+                      children: [
+                        _heroBackButton(),
+                        Expanded(
+                          child: Text(
+                            _t('myResults'),
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 17,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 44),
+                      ],
                     ),
-                    Text(
-                      _subjectName,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 19,
-                        fontWeight: FontWeight.w800,
-                        color: _kBlue,
-                      ),
+                    const SizedBox(height: 20),
+                    Row(
+                      children: [
+                        Container(
+                          width: 56,
+                          height: 56,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(18),
+                            gradient: const LinearGradient(
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                              colors: [Color(0xFFFF7A45), _kAccent],
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: _kAccent.withValues(alpha: 0.45),
+                                blurRadius: 20,
+                                offset: const Offset(0, 8),
+                              ),
+                            ],
+                          ),
+                          child: const Icon(Icons.insights_rounded,
+                              color: Colors.white, size: 28),
+                        ),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                _t('analysisTitle'),
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w800,
+                                  color: _kAccent,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                _subjectName,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 22,
+                                  fontWeight: FontWeight.w900,
+                                  color: Colors.white,
+                                  height: 1.15,
+                                  letterSpacing: -0.3,
+                                ),
+                              ),
+                              const SizedBox(height: 3),
+                              Text(
+                                _t('subtitle'),
+                                style: TextStyle(
+                                  fontSize: 12.5,
+                                  color: Colors.white.withValues(alpha: 0.6),
+                                  height: 1.3,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
-                    Text(
-                      _t('subtitle'),
-                      style: const TextStyle(fontSize: 12, color: _kMuted),
-                    ),
+                    if (!_loading && _attempts.isNotEmpty) ...[
+                      const SizedBox(height: 18),
+                      _attemptPicker(),
+                    ],
+                    if (!_loading) ...[
+                      const SizedBox(height: 12),
+                      _retakeButton(),
+                    ],
                   ],
                 ),
               ),
             ],
           ),
-          if (_attempts.isNotEmpty) ...[
-            const SizedBox(height: 14),
-            _attemptPicker(),
-          ],
-          const SizedBox(height: 10),
-          SizedBox(
-            height: 48,
-            child: ElevatedButton.icon(
-              onPressed: _retake,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: _kBlue,
-                foregroundColor: Colors.white,
-                elevation: 0,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                textStyle:
-                    const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
-              ),
-              icon: const Icon(Icons.refresh_rounded, size: 20),
-              label: Text(_t('retake')),
+          // Och varaqning yumaloq cheti
+          Container(
+            height: 26,
+            decoration: const BoxDecoration(
+              color: _kSheet,
+              borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _heroBackButton() {
+    return GestureDetector(
+      onTap: () => Navigator.of(context).maybePop(),
+      behavior: HitTestBehavior.opaque,
+      child: Container(
+        width: 44,
+        height: 44,
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.08),
+          shape: BoxShape.circle,
+        ),
+        child: const Icon(Icons.arrow_back_ios_new_rounded,
+            color: Colors.white, size: 18),
+      ),
+    );
+  }
+
+  Widget _retakeButton() {
+    return Material(
+      color: _kAccent,
+      shape: const StadiumBorder(),
+      child: InkWell(
+        customBorder: const StadiumBorder(),
+        onTap: _retake,
+        child: SizedBox(
+          height: 56,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(22, 0, 6, 0),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    _t('retake'),
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: const BoxDecoration(
+                      color: Colors.white, shape: BoxShape.circle),
+                  child: const Icon(Icons.refresh_rounded,
+                      color: _kAccent, size: 22),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -457,12 +566,13 @@ class _DiagnosticResultsPageState extends State<DiagnosticResultsPage> {
             width: 46,
             height: 52,
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: Colors.white.withValues(alpha: 0.08),
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: _kBorder),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
             ),
             child: Icon(icon,
-                size: 20, color: enabled ? _kInk : _kInk.withValues(alpha: 0.3)),
+                size: 22,
+                color: Colors.white.withValues(alpha: enabled ? 1 : 0.28)),
           ),
         );
 
@@ -476,14 +586,22 @@ class _DiagnosticResultsPageState extends State<DiagnosticResultsPage> {
               height: 52,
               padding: const EdgeInsets.symmetric(horizontal: 12),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: Colors.white.withValues(alpha: 0.08),
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: _kBorder),
+                border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.calendar_month_rounded,
-                      color: _kBlue, size: 22),
+                  Container(
+                    width: 32,
+                    height: 32,
+                    decoration: BoxDecoration(
+                      color: _kAccent.withValues(alpha: 0.18),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: const Icon(Icons.calendar_month_rounded,
+                        color: _kAccent, size: 18),
+                  ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Column(
@@ -496,27 +614,29 @@ class _DiagnosticResultsPageState extends State<DiagnosticResultsPage> {
                             TextSpan(
                               text: '#$number',
                               style: const TextStyle(
-                                  fontWeight: FontWeight.w700, color: _kInk),
+                                  fontWeight: FontWeight.w800, color: _kAccent),
                             ),
                             TextSpan(text: ' - ${_t('diagnostics')}'),
                           ]),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style:
-                              const TextStyle(fontSize: 11.5, color: _kMuted),
+                          style: TextStyle(
+                              fontSize: 11.5,
+                              color: Colors.white.withValues(alpha: 0.6)),
                         ),
                         Text(
                           current.date ?? '—',
                           style: const TextStyle(
                             fontSize: 13.5,
-                            fontWeight: FontWeight.w700,
-                            color: _kInk,
+                            fontWeight: FontWeight.w800,
+                            color: Colors.white,
                           ),
                         ),
                       ],
                     ),
                   ),
-                  const Icon(Icons.keyboard_arrow_down_rounded, color: _kInk),
+                  const Icon(Icons.keyboard_arrow_down_rounded,
+                      color: Colors.white),
                 ],
               ),
             ),
@@ -546,7 +666,7 @@ class _DiagnosticResultsPageState extends State<DiagnosticResultsPage> {
             for (var i = 0; i < _attempts.length; i++)
               ListTile(
                 selected: _attempts[i].id == _attemptId,
-                selectedTileColor: const Color(0xFFEAF1FF),
+                selectedTileColor: const Color(0xFFFFEEE6),
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12)),
                 title: Text.rich(TextSpan(children: [
@@ -595,17 +715,17 @@ class _DiagnosticResultsPageState extends State<DiagnosticResultsPage> {
                 child: CustomPaint(
                   painter: RingPainter(
                     value: attempt.scoreInt / 100,
-                    color: _kBlue,
+                    color: _kAccent,
                     stroke: 10,
-                    track: const Color(0xFFEDF1F8),
-                    gradient: const [Color(0xFFF59E0B), Color(0xFFEF4444)],
+                    track: const Color(0xFFEDEDF0),
+                    gradient: const [Color(0xFFFF9A6B), _kAccent],
                   ),
                   child: Center(
                     child: Text(
                       '${attempt.scoreInt}%',
                       style: const TextStyle(
-                        fontSize: 26,
-                        fontWeight: FontWeight.w800,
+                        fontSize: 28,
+                        fontWeight: FontWeight.w900,
                         color: _kInk,
                       ),
                     ),
@@ -652,9 +772,9 @@ class _DiagnosticResultsPageState extends State<DiagnosticResultsPage> {
                   Expanded(
                     child: _tile(
                       icon: Icons.description_outlined,
-                      iconBg: const Color(0xFFDCE7FF),
-                      iconColor: _kBlue,
-                      soft: const Color(0xFFF1F5FF),
+                      iconBg: _kMidnight,
+                      iconColor: _kAccent,
+                      soft: _kSheet,
                       label: _t('total'),
                       value: '$total',
                       unit: unit,
@@ -698,9 +818,9 @@ class _DiagnosticResultsPageState extends State<DiagnosticResultsPage> {
                   Expanded(
                     child: _tile(
                       icon: Icons.schedule_rounded,
-                      iconBg: const Color(0xFFDCE7FF),
-                      iconColor: _kBlue,
-                      soft: const Color(0xFFF1F5FF),
+                      iconBg: _kMidnight,
+                      iconColor: _kAccent,
+                      soft: _kSheet,
                       label: _t('timeSpent'),
                       value: DiagnosticTexts.duration(
                               _locale, attempt.durationSeconds) ??
@@ -865,7 +985,7 @@ class _DiagnosticResultsPageState extends State<DiagnosticResultsPage> {
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(
-                      color: active ? _kBlue : _kBorder,
+                      color: active ? _kAccent : _kBorder,
                       width: 2,
                     ),
                   ),
@@ -877,13 +997,13 @@ class _DiagnosticResultsPageState extends State<DiagnosticResultsPage> {
                         style: const TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
-                          color: _kBlue,
+                          color: _kAccent,
                         ),
                       ),
                       Row(
                         children: [
                           const Icon(Icons.calendar_month_rounded,
-                              size: 13, color: _kBlue),
+                              size: 13, color: _kAccent),
                           const SizedBox(width: 4),
                           Text(
                             item.day.isEmpty ? '—' : item.day,
@@ -946,7 +1066,7 @@ class _DiagnosticResultsPageState extends State<DiagnosticResultsPage> {
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     const Icon(Icons.schedule_rounded,
-                                        size: 11, color: _kBlue),
+                                        size: 11, color: _kAccent),
                                     const SizedBox(width: 3),
                                     Text(
                                       duration,
@@ -990,10 +1110,10 @@ class _DiagnosticResultsPageState extends State<DiagnosticResultsPage> {
   // ── Savollar ──
 
   static const _tabs = [
-    (key: 'all', active: Color(0xFF2563EB), idle: Color(0xFFF1F5FF), count: _kBlue),
+    (key: 'all', active: _kMidnight, idle: Color(0xFFF1F1F4), count: _kInk),
     (key: 'wrong', active: Color(0xFFEF4444), idle: Color(0xFFFEF2F2), count: Color(0xFFDC2626)),
     (key: 'correct', active: Color(0xFF16A34A), idle: Color(0xFFEFFBF3), count: Color(0xFF15803D)),
-    (key: 'unanswered', active: Color(0xFF64748B), idle: Color(0xFFF4F6FA), count: Color(0xFF64748B)),
+    (key: 'unanswered', active: Color(0xFF64748B), idle: Color(0xFFF1F1F4), count: Color(0xFF64748B)),
   ];
 
   Widget _questionsCard() {
@@ -1107,7 +1227,7 @@ class _DiagnosticResultsPageState extends State<DiagnosticResultsPage> {
           if (_mistakesLoading || current == null)
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 40),
-              child: Center(child: CircularProgressIndicator(color: _kBlue)),
+              child: Center(child: CircularProgressIndicator(color: _kAccent)),
             )
           else ...[
             if (!current.hasAnswers)
@@ -1189,7 +1309,7 @@ class _DiagnosticResultsPageState extends State<DiagnosticResultsPage> {
         padding: const EdgeInsets.symmetric(horizontal: 10),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: const Color(0xFFE5EAF2)),
+          border: Border.all(color: const Color(0xFFE8E8EC)),
         ),
         child: Row(
           children: [
@@ -1231,13 +1351,13 @@ class _DiagnosticResultsPageState extends State<DiagnosticResultsPage> {
             for (final (value, label) in options)
               ListTile(
                 selected: value == current,
-                selectedTileColor: const Color(0xFFEAF1FF),
+                selectedTileColor: const Color(0xFFFFEEE6),
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12)),
                 title: Text(label,
                     style: const TextStyle(fontSize: 14, color: _kInk)),
                 trailing: value == current
-                    ? const Icon(Icons.check_rounded, color: _kBlue)
+                    ? const Icon(Icons.check_rounded, color: _kAccent)
                     : null,
                 onTap: () => Navigator.pop(sheetContext, value),
               ),
@@ -1250,7 +1370,7 @@ class _DiagnosticResultsPageState extends State<DiagnosticResultsPage> {
   // ── Mavzular bo'yicha natija ──
 
   static const _topicRows = [
-    (icon: Icons.calculate_outlined, color: Color(0xFF3B82F6), soft: Color(0xFFE0EAFF)),
+    (icon: Icons.calculate_outlined, color: _kMidnight, soft: Color(0xFFF1F1F4)),
     (icon: Icons.change_history_rounded, color: Color(0xFFF97316), soft: Color(0xFFFFEDD5)),
     (icon: Icons.straighten_rounded, color: Color(0xFF6D28D9), soft: Color(0xFFEDE9FE)),
     (icon: Icons.lightbulb_outline_rounded, color: Color(0xFF10B981), soft: Color(0xFFD1FAE5)),
@@ -1321,7 +1441,7 @@ class _DiagnosticResultsPageState extends State<DiagnosticResultsPage> {
                     child: LinearProgressIndicator(
                       value: rows[i].percent / 100,
                       minHeight: 8,
-                      backgroundColor: const Color(0xFFEDF1F8),
+                      backgroundColor: const Color(0xFFEDEDF0),
                       valueColor: AlwaysStoppedAnimation(
                           _topicRows[i % _topicRows.length].color),
                     ),
@@ -1401,7 +1521,7 @@ class _DiagnosticResultsPageState extends State<DiagnosticResultsPage> {
                       const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: const Color(0xFFE5EAF2)),
+                    border: Border.all(color: const Color(0xFFE8E8EC)),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -1483,7 +1603,7 @@ class _DiagnosticResultsPageState extends State<DiagnosticResultsPage> {
                 child: Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF1F5FF),
+                    color: const Color(0xFFFFF4EE),
                     borderRadius: BorderRadius.circular(16),
                   ),
                   child: Row(
@@ -1494,7 +1614,7 @@ class _DiagnosticResultsPageState extends State<DiagnosticResultsPage> {
                         decoration: const BoxDecoration(
                           shape: BoxShape.circle,
                           gradient: LinearGradient(
-                            colors: [Color(0xFF60A5FA), Color(0xFF2563EB)],
+                            colors: [Color(0xFFFF9A6B), Color(0xFFFF5A1F)],
                           ),
                         ),
                         child: const Icon(Icons.star_rounded,
@@ -1723,7 +1843,7 @@ class _QuestionTileState extends State<_QuestionTile> {
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: 8, vertical: 3),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFFEAF1FF),
+                                  color: const Color(0xFFFFEEE6),
                                   borderRadius: BorderRadius.circular(6),
                                 ),
                                 child: Text(
@@ -1733,7 +1853,7 @@ class _QuestionTileState extends State<_QuestionTile> {
                                   style: const TextStyle(
                                     fontSize: 11.5,
                                     fontWeight: FontWeight.w600,
-                                    color: _kBlue,
+                                    color: _kAccent,
                                   ),
                                 ),
                               ),
@@ -1748,7 +1868,7 @@ class _QuestionTileState extends State<_QuestionTile> {
                         height: 34,
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: const Color(0xFFE1E7F0)),
+                          border: Border.all(color: const Color(0xFFE8E8EC)),
                         ),
                         child: AnimatedRotation(
                           turns: _open ? 0.5 : 0,
@@ -1769,7 +1889,7 @@ class _QuestionTileState extends State<_QuestionTile> {
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
                     height: 1.4,
-                    color: Color(0xFF0F172A),
+                    color: Color(0xFF0B0D14),
                   ),
                 ),
                 if (_open && q.isChoice) ...[
@@ -1804,7 +1924,7 @@ class _QuestionTileState extends State<_QuestionTile> {
                     ? const Color(0xFFFCA5A5)
                     : rightPick
                         ? const Color(0xFF86EFAC)
-                        : const Color(0xFFE5EAF2);
+                        : const Color(0xFFE8E8EC);
                 final bg = wrongPick
                     ? const Color(0xFFFEE2E2)
                     : rightPick
@@ -1990,7 +2110,7 @@ class _SheetFrame extends StatelessWidget {
               width: 40,
               height: 5,
               decoration: BoxDecoration(
-                color: const Color(0xFFE2E8F0),
+                color: const Color(0xFFE8E8EC),
                 borderRadius: BorderRadius.circular(3),
               ),
             ),
@@ -2074,9 +2194,9 @@ class _TrendPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    const line = _kBlue;
+    const line = _kAccent;
     final grid = Paint()
-      ..color = const Color(0xFFE9EEF6)
+      ..color = const Color(0xFFEDEDF0)
       ..strokeWidth = 1;
     const tickStyle = TextStyle(fontSize: 10, color: _kSubtle);
 

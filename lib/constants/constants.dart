@@ -30,6 +30,7 @@ class AppKeys {
   static const ISLOGGEDIN='is_logged_in';
   static const DEVICE_ID = 'iq_device_id';
   static const DEVICE_REVOKED = 'iq_device_revoked';
+  static const SNOW_EFFECT = 'iq_snow_effect';
 }
 
 class Urls {

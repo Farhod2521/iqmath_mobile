@@ -12,6 +12,7 @@ import 'package:my_flutter_template/router/name_routes.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import 'core/widgets/no_connection_snackbar.dart';
+import 'core/widgets/snow_overlay.dart';
 import 'generated/l10n.dart';
 import 'injector_container.dart';
 
@@ -28,6 +29,7 @@ class _AppState extends State<App> {
     PackageInfo.fromPlatform().then((PackageInfo packageInfo) {
       sl<LocalSource>().setAppVersion(packageInfo.version);
     });
+    SnowEffect.init();
     super.initState();
   }
 
@@ -77,11 +79,24 @@ class _AppState extends State<App> {
               ),
               builder: (context, child) {
                 DevicePreview.appBuilder(context, child);
-                return Column(
+                final content = Column(
                   children: [
                     Expanded(child: child!),
                     const NoConnectionSnackbar(),
                   ],
+                );
+                // Qor effekti: mentor paneli "Boshqaruv" → "Effekt" dan yoqiladi
+                // (butun ilova ustida, bosishni to'smaydi)
+                return ValueListenableBuilder<bool>(
+                  valueListenable: SnowEffect.enabled,
+                  child: content,
+                  builder: (context, snow, content) => Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      content!,
+                      if (snow) const Positioned.fill(child: SnowOverlay()),
+                    ],
+                  ),
                 );
               },
               onGenerateRoute: AppRoutes.onGenerateRoute,
