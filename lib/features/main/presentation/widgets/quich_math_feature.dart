@@ -19,6 +19,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:my_flutter_template/core/app_bloc/app_bloc.dart';
 import 'package:my_flutter_template/core/local_source/local_source.dart';
 import 'package:my_flutter_template/injector_container.dart';
+import 'dart:io' show Platform;
+import 'package:my_flutter_template/features/main/presentation/bloc/main_bloc.dart';
+import 'package:my_flutter_template/features/main/presentation/widgets/custom_bottom_appbar.dart'
+    show kMainNavBarHeight;
 
 class QuickMathStrings {
   static const Map<String, Map<String, String>> _localizedValues = {
@@ -261,41 +265,50 @@ class _QuickMathFloatingButtonState extends State<QuickMathFloatingButton>
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<AppBloc, AppState>(
-      builder: (context, state) {
+    // Pastki menyu balandligi + tizim cheti (iOS'da menyu chetni qoplamaydi)
+    final bottomInset = Platform.isIOS ? 0.0 : MediaQuery.of(context).padding.bottom;
+    final baseBottom = kMainNavBarHeight + bottomInset + 14;
+
+    return BlocBuilder<MainBloc, MainState>(
+      buildWhen: (p, c) => p.currentPage != c.currentPage,
+      builder: (context, mainState) {
+        // Bosh sahifada yashirin — u yerda "Tez masala" plitkasi bor
+        // va tugma pastdagi kartalarni yopib qo'ymasligi kerak.
+        if (mainState.currentPage.isHome) {
+          return const Positioned(
+            right: 0,
+            bottom: 0,
+            child: SizedBox.shrink(),
+          );
+        }
         return AnimatedBuilder(
           animation: _animationController,
           builder: (context, child) {
             return Positioned(
-              bottom: 90 + _bounceAnimation.value,
+              bottom: baseBottom + _bounceAnimation.value,
               right: 20,
               child: Transform.scale(
                 scale: _scaleAnimation.value,
                 child: GestureDetector(
                   onTap: _showMathDialog,
                   child: Container(
-                    width: 64,
-                    height: 64,
+                    width: 56,
+                    height: 56,
                     decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
+                      color: const Color(0xFF0B0D14),
                       shape: BoxShape.circle,
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFF6366F1).withOpacity(0.5),
-                          blurRadius: 20,
-                          spreadRadius: 0,
-                          offset: const Offset(0, 10),
+                          color: const Color(0xFF0B0D14).withOpacity(0.25),
+                          blurRadius: 16,
+                          offset: const Offset(0, 6),
                         ),
                       ],
                     ),
                     child: const Icon(
                       CupertinoIcons.function,
                       color: Colors.white,
-                      size: 32,
+                      size: 28,
                     ),
                   ),
                 ),

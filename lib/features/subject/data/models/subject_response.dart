@@ -25,7 +25,8 @@ class SubjectResponse {
       num? questionsCount,
       num? progress,
       num? completedTopics,
-      num? inProgressTopics,}){
+      num? inProgressTopics,
+      bool? requiresPro,}){
     _id = id;
     _nameUz = nameUz;
     _nameRu = nameRu;
@@ -41,6 +42,7 @@ class SubjectResponse {
     _progress = progress;
     _completedTopics = completedTopics;
     _inProgressTopics = inProgressTopics;
+    _requiresPro = requiresPro;
 }
 
   SubjectResponse.fromJson(dynamic json) {
@@ -59,6 +61,8 @@ class SubjectResponse {
     _progress = json['progress'];
     _completedTopics = json['completed_topics'];
     _inProgressTopics = json['in_progress_topics'];
+    // Start tarifida tanlanmagan fan — faqat Start Pro'da ochiladi
+    _requiresPro = json['requires_pro'] == true;
   }
   num? _id;
   String? _nameUz;
@@ -75,6 +79,7 @@ class SubjectResponse {
   num? _progress;
   num? _completedTopics;
   num? _inProgressTopics;
+  bool? _requiresPro;
 SubjectResponse copyWith({  num? id,
   String? nameUz,
   String? nameRu,
@@ -90,6 +95,7 @@ SubjectResponse copyWith({  num? id,
   num? progress,
   num? completedTopics,
   num? inProgressTopics,
+  bool? requiresPro,
 }) => SubjectResponse(  id: id ?? _id,
   nameUz: nameUz ?? _nameUz,
   nameRu: nameRu ?? _nameRu,
@@ -105,6 +111,7 @@ SubjectResponse copyWith({  num? id,
   progress: progress ?? _progress,
   completedTopics: completedTopics ?? _completedTopics,
   inProgressTopics: inProgressTopics ?? _inProgressTopics,
+  requiresPro: requiresPro ?? _requiresPro,
 );
   num? get id => _id;
   String? get nameUz => _nameUz;
@@ -121,6 +128,7 @@ SubjectResponse copyWith({  num? id,
   num? get progress => _progress;
   num? get completedTopics => _completedTopics;
   num? get inProgressTopics => _inProgressTopics;
+  bool get requiresPro => _requiresPro ?? false;
 
   Map<String, dynamic> toJson() {
     final map = <String, dynamic>{};
@@ -139,6 +147,7 @@ SubjectResponse copyWith({  num? id,
     map['progress'] = _progress;
     map['completed_topics'] = _completedTopics;
     map['in_progress_topics'] = _inProgressTopics;
+    map['requires_pro'] = _requiresPro;
     return map;
   }
 

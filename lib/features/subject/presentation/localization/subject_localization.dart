@@ -38,7 +38,7 @@ class ChapterTopicsTranslations {
       'topicLocked': 'Mavzu yopiq',
       'topicLockedMessage': 'Ushbu mavzu hali ochilmagan. Avvalgi mavzularni tugatishingiz kerak.',
       'ok': 'OK',
-      'score': 'Score',
+      'score': 'Natija',
       'continue': 'Davom ettirish',
       'examples': 'Misollar',
       'watchVideo': 'Video ko\'rish',

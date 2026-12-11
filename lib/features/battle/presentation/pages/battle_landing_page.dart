@@ -2,15 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:my_flutter_template/core/app_bloc/app_bloc.dart';
+import 'package:my_flutter_template/core/theme/app_palette.dart';
 import 'package:my_flutter_template/features/battle/domain/usecases/battle_usecases.dart';
 import 'package:my_flutter_template/features/battle/presentation/blocs/setup/battle_setup_bloc.dart';
 import 'package:my_flutter_template/features/battle/presentation/page_args/battle_room_page_args.dart';
 import 'package:my_flutter_template/features/battle/presentation/widgets/battle_level_badge.dart';
-import 'package:my_flutter_template/features/battle/presentation/widgets/battle_theme.dart';
 import 'package:my_flutter_template/injector_container.dart';
 import 'package:my_flutter_template/router/name_routes.dart';
-
-const String _kBattleHeroBg = 'assets/images/battle-bacground.png';
 
 class BattleLandingPage extends StatelessWidget {
   const BattleLandingPage({super.key});
@@ -43,21 +41,6 @@ class _BattleLandingViewState extends State<_BattleLandingView> {
   bool _showAllRules = false;
   bool _gradeExpanded = true;
 
-  static const List<Color> _gradeColors = [
-    Color(0xFF3B82F6), // Testlar
-    Color(0xFF3B82F6), // 1
-    Color(0xFFEC4899), // 2
-    Color(0xFFF97316), // 3
-    Color(0xFF8B5CF6), // 4
-    Color(0xFFF59E0B), // 5
-    Color(0xFF22C55E), // 6
-    Color(0xFF06B6D4), // 7
-    Color(0xFFEF4444), // 8
-    Color(0xFFA855F7), // 9
-    Color(0xFFF97316), // 10
-    Color(0xFF3B82F6), // 11
-  ];
-
   @override
   void dispose() {
     _codeController.dispose();
@@ -70,11 +53,32 @@ class _BattleLandingViewState extends State<_BattleLandingView> {
     setState(() => _mode = index);
   }
 
+  /// Kartalar uchun umumiy bezak: oq (qorong'ida to'q) fon, yengil soya.
+  BoxDecoration _cardDecoration({double radius = 24}) {
+    return BoxDecoration(
+      color: AppPalette.surface,
+      borderRadius: BorderRadius.circular(radius),
+      border: AppPalette.isDark
+          ? Border.all(color: AppPalette.hairline)
+          : null,
+      boxShadow: AppPalette.isDark
+          ? null
+          : [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.04),
+                blurRadius: 18,
+                offset: const Offset(0, 6),
+              ),
+            ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<AppBloc, AppState>(
       builder: (context, appState) {
         final locale = appState.appLocale ?? 'uz';
+        final viewPadding = MediaQueryData.fromView(View.of(context)).padding;
 
         return BlocConsumer<BattleSetupBloc, BattleSetupState>(
           listenWhen: (previous, current) =>
@@ -87,39 +91,49 @@ class _BattleLandingViewState extends State<_BattleLandingView> {
             );
           },
           builder: (context, state) {
-            return Scaffold(
-              backgroundColor: BattleColors.background,
-              body: SafeArea(
-                child: Column(
-                  children: [
-                    _topBar(context, locale),
-                    Expanded(
-                      child: state.status == BattleSetupStatus.loading
-                          ? const Center(child: CircularProgressIndicator())
-                          : RefreshIndicator(
-                              onRefresh: () async {
-                                context
-                                    .read<BattleSetupBloc>()
-                                    .add(const LoadBattleSetupEvent());
-                              },
-                              child: ListView(
-                                padding:
-                                    const EdgeInsets.fromLTRB(16, 8, 16, 32),
+            final loading = state.status == BattleSetupStatus.loading;
+            return AnnotatedRegion<SystemUiOverlayStyle>(
+              value: SystemUiOverlayStyle.light,
+              child: Scaffold(
+                backgroundColor: AppPalette.sheet,
+                body: RefreshIndicator(
+                  color: AppPalette.accent,
+                  edgeOffset: viewPadding.top,
+                  onRefresh: () async {
+                    context
+                        .read<BattleSetupBloc>()
+                        .add(const LoadBattleSetupEvent());
+                  },
+                  child: ListView(
+                    padding: EdgeInsets.only(bottom: 32 + viewPadding.bottom),
+                    children: [
+                      _header(context, state, locale, viewPadding.top),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
+                        child: loading
+                            ? const Padding(
+                                padding: EdgeInsets.only(top: 60),
+                                child: Center(
+                                  child: CircularProgressIndicator(
+                                    color: AppPalette.accent,
+                                  ),
+                                ),
+                              )
+                            : Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
                                   if (state.errorMessage != null)
                                     _errorBanner(state.errorMessage!.message),
-                                  _heroCard(state, locale),
-                                  const SizedBox(height: 14),
                                   _statsRow(state, locale),
-                                  const SizedBox(height: 18),
+                                  const SizedBox(height: 16),
                                   _setupCard(context, state, locale),
-                                  const SizedBox(height: 18),
+                                  const SizedBox(height: 16),
                                   _rulesCard(locale),
                                 ],
                               ),
-                            ),
-                    ),
-                  ],
+                      ),
+                    ],
+                  ),
                 ),
               ),
             );
@@ -130,8 +144,82 @@ class _BattleLandingViewState extends State<_BattleLandingView> {
   }
 
   // ---------------------------------------------------------------------
-  // Yuqori panel — orqaga, sarlavha, reyting/tarix tugmalari
+  // Qora sarlavha: yuqori panel + reyting bloki + varaq cheti
   // ---------------------------------------------------------------------
+  Widget _header(
+    BuildContext context,
+    BattleSetupState state,
+    String locale,
+    double topInset,
+  ) {
+    final rating = state.rating;
+    return Container(
+      color: AppPalette.midnight,
+      child: Stack(
+        children: [
+          // Fon bezagi: to'q sariq nur va xira belgilar
+          Positioned(
+            top: -60,
+            right: -40,
+            child: Container(
+              width: 220,
+              height: 220,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(
+                  colors: [
+                    AppPalette.accent.withValues(alpha: 0.30),
+                    AppPalette.accent.withValues(alpha: 0.0),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          Positioned(
+            right: 18,
+            top: topInset + 70,
+            child: Icon(
+              Icons.bolt_rounded,
+              size: 120,
+              color: Colors.white.withValues(alpha: 0.04),
+            ),
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SizedBox(height: topInset),
+              _topBar(context, locale),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 14, 20, 26),
+                child: rating == null
+                    ? const SizedBox(
+                        height: 96,
+                        child: Center(
+                          child: CircularProgressIndicator(
+                            color: AppPalette.accent,
+                          ),
+                        ),
+                      )
+                    : rating.isInPlacement
+                        ? _placementProgress(rating, locale)
+                        : _ratingDetails(rating, locale),
+              ),
+              // Varaqning yumaloq cheti
+              Container(
+                height: 26,
+                decoration: BoxDecoration(
+                  color: AppPalette.sheet,
+                  borderRadius:
+                      const BorderRadius.vertical(top: Radius.circular(28)),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _topBar(BuildContext context, String locale) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
@@ -139,34 +227,41 @@ class _BattleLandingViewState extends State<_BattleLandingView> {
         children: [
           _circleIconButton(
             icon: Icons.arrow_back_ios_new_rounded,
-            iconColor: const Color(0xFF1C1C1E),
-            bgColor: const Color(0xFFF2F2F7),
+            iconColor: Colors.white,
             onTap: () => Navigator.of(context).maybePop(),
           ),
           const SizedBox(width: 12),
+          Container(
+            width: 30,
+            height: 30,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: AppPalette.accent,
+              borderRadius: BorderRadius.circular(9),
+            ),
+            child: const Icon(Icons.bolt_rounded, size: 19, color: Colors.white),
+          ),
+          const SizedBox(width: 8),
           const Text(
             'Battle',
             style: TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.w800,
-              color: BattleColors.ink,
+              fontSize: 24,
+              fontWeight: FontWeight.w900,
+              color: Colors.white,
+              letterSpacing: -0.4,
             ),
           ),
           const Spacer(),
           _circleIconButton(
             icon: Icons.emoji_events_rounded,
-            iconColor: BattleColors.primary,
-            bgColor: Colors.white,
-            shadow: true,
+            iconColor: AppPalette.accent,
             tooltip: locale == 'ru' ? 'Рейтинг' : 'Reyting',
             onTap: () => Navigator.pushNamed(context, Routes.battleLeaderboard),
           ),
           const SizedBox(width: 10),
           _circleIconButton(
             icon: Icons.history_rounded,
-            iconColor: BattleColors.primary,
-            bgColor: Colors.white,
-            shadow: true,
+            iconColor: Colors.white,
             tooltip: locale == 'ru' ? 'История' : 'Tarix',
             onTap: () => Navigator.pushNamed(context, Routes.battleHistory),
           ),
@@ -178,9 +273,7 @@ class _BattleLandingViewState extends State<_BattleLandingView> {
   Widget _circleIconButton({
     required IconData icon,
     required Color iconColor,
-    required Color bgColor,
     required VoidCallback onTap,
-    bool shadow = false,
     String? tooltip,
   }) {
     final button = Material(
@@ -196,17 +289,9 @@ class _BattleLandingViewState extends State<_BattleLandingView> {
           height: 42,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: bgColor,
+            color: Colors.white.withValues(alpha: 0.08),
             shape: BoxShape.circle,
-            boxShadow: shadow
-                ? [
-                    const BoxShadow(
-                      color: Color(0x14000000),
-                      blurRadius: 10,
-                      offset: Offset(0, 3),
-                    ),
-                  ]
-                : null,
+            border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
           ),
           child: Icon(icon, size: 19, color: iconColor),
         ),
@@ -216,81 +301,24 @@ class _BattleLandingViewState extends State<_BattleLandingView> {
   }
 
   Widget _errorBanner(String message) {
+    const red = Color(0xFFE5484D);
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFF5F5),
-        border: Border.all(color: const Color(0xFFFFD9D9)),
-        borderRadius: BorderRadius.circular(14),
+        color: red.withValues(alpha: 0.08),
+        border: Border.all(color: red.withValues(alpha: 0.25)),
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
         children: [
-          const Icon(Icons.error_outline_rounded, color: Color(0xFFE5484D), size: 18),
+          const Icon(Icons.error_outline_rounded, color: red, size: 18),
           const SizedBox(width: 8),
           Expanded(
             child: Text(message,
-                style: const TextStyle(color: Color(0xFFE5484D), fontSize: 12.5)),
+                style: const TextStyle(color: red, fontSize: 12.5)),
           ),
         ],
-      ),
-    );
-  }
-
-  // ---------------------------------------------------------------------
-  // Reyting bloki — battle-bacground.png foni bilan
-  // ---------------------------------------------------------------------
-  Widget _heroCard(BattleSetupState state, String locale) {
-    final rating = state.rating;
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: [
-          BoxShadow(
-            color: BattleColors.primary.withOpacity(0.28),
-            blurRadius: 20,
-            offset: const Offset(0, 10),
-          ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(24),
-        child: Stack(
-          children: [
-            Positioned.fill(
-              child: Image.asset(_kBattleHeroBg, fit: BoxFit.cover),
-            ),
-            // Matn o'qilishi uchun chap tomonda qorong'ulashtiruvchi qatlam —
-            // fon rasmining yorug' nur chiziqlari oq matnni yutib yuborayotgan edi.
-            Positioned.fill(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.centerLeft,
-                    end: Alignment.centerRight,
-                    colors: [
-                      Colors.black.withOpacity(0.5),
-                      Colors.black.withOpacity(0.22),
-                      Colors.transparent,
-                    ],
-                    stops: const [0.0, 0.55, 0.95],
-                  ),
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(18),
-              child: rating == null
-                  ? const SizedBox(
-                      height: 90,
-                      child: Center(
-                          child: CircularProgressIndicator(color: Colors.white)))
-                  : rating.isInPlacement
-                      ? _placementProgress(rating, locale)
-                      : _ratingDetails(rating, locale),
-            ),
-          ],
-        ),
       ),
     );
   }
@@ -300,53 +328,88 @@ class _BattleLandingViewState extends State<_BattleLandingView> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        Text(
+          locale == 'ru' ? 'ВАШ РЕЙТИНГ' : 'SIZNING REYTINGINGIZ',
+          style: TextStyle(
+            color: Colors.white.withValues(alpha: 0.5),
+            fontSize: 11,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 1.2,
+          ),
+        ),
+        const SizedBox(height: 10),
         Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            BattleLevelBadge(level: rating.level, size: 40),
-            const SizedBox(width: 12),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    const Icon(Icons.bolt_rounded, color: Colors.white, size: 18),
-                    Text(
-                      ' ${rating.elo}',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 22,
-                        fontWeight: FontWeight.w800,
+            BattleLevelBadge(level: rating.level, size: 46),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                    textBaseline: TextBaseline.alphabetic,
+                    children: [
+                      Text(
+                        '${rating.elo}',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 38,
+                          height: 1.0,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: -1,
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-                Text(
-                  locale == 'ru' ? 'ELO рейтинг' : 'ELO reyting',
-                  style: const TextStyle(color: Colors.white70, fontSize: 12),
-                ),
-              ],
+                      const SizedBox(width: 6),
+                      const Text(
+                        'ELO',
+                        style: TextStyle(
+                          color: AppPalette.accent,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
-            const Spacer(),
-            _wldChip(rating.wins, rating.losses, rating.draws),
+            _wldChip(rating.wins, rating.losses, rating.draws, locale),
           ],
         ),
         if (progress != null) ...[
-          const SizedBox(height: 14),
+          const SizedBox(height: 18),
+          Row(
+            children: [
+              Text(
+                locale == 'ru' ? 'До следующего уровня' : 'Keyingi darajagacha',
+                style: TextStyle(
+                  color: Colors.white.withValues(alpha: 0.6),
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const Spacer(),
+              Text(
+                '$progress%',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
           ClipRRect(
             borderRadius: BorderRadius.circular(6),
             child: LinearProgressIndicator(
               value: (progress / 100).clamp(0.0, 1.0),
-              minHeight: 6,
-              backgroundColor: Colors.white.withOpacity(0.25),
-              valueColor: const AlwaysStoppedAnimation(Colors.white),
+              minHeight: 7,
+              backgroundColor: Colors.white.withValues(alpha: 0.12),
+              valueColor: const AlwaysStoppedAnimation(AppPalette.accent),
             ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            locale == 'ru'
-                ? 'До следующего уровня: $progress%'
-                : "Keyingi darajagacha: $progress%",
-            style: const TextStyle(color: Colors.white70, fontSize: 11),
           ),
         ],
       ],
@@ -362,24 +425,33 @@ class _BattleLandingViewState extends State<_BattleLandingView> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
+          locale == 'ru' ? 'КВАЛИФИКАЦИЯ' : 'SARALASH',
+          style: TextStyle(
+            color: Colors.white.withValues(alpha: 0.5),
+            fontSize: 11,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 1.2,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
           locale == 'ru' ? 'Определение уровня' : 'Daraja aniqlanmoqda',
           style: const TextStyle(
             color: Colors.white,
-            fontSize: 18,
-            fontWeight: FontWeight.w800,
-            shadows: [Shadow(color: Colors.black54, blurRadius: 8, offset: Offset(0, 1))],
+            fontSize: 24,
+            fontWeight: FontWeight.w900,
+            letterSpacing: -0.4,
           ),
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: 4),
         Text(
           locale == 'ru'
               ? '${rating.matchesPlayed}/$total квалификационных матчей'
               : "${rating.matchesPlayed}/$total saralash o'yini",
-          style: const TextStyle(
-            color: Colors.white,
+          style: TextStyle(
+            color: Colors.white.withValues(alpha: 0.6),
             fontSize: 13,
             fontWeight: FontWeight.w600,
-            shadows: [Shadow(color: Colors.black45, blurRadius: 6, offset: Offset(0, 1))],
           ),
         ),
         const SizedBox(height: 16),
@@ -394,7 +466,9 @@ class _BattleLandingViewState extends State<_BattleLandingView> {
                       height: 8,
                       margin: const EdgeInsets.only(right: 4),
                       decoration: BoxDecoration(
-                        color: done ? Colors.white : Colors.white.withOpacity(0.28),
+                        color: done
+                            ? AppPalette.accent
+                            : Colors.white.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(4),
                       ),
                     ),
@@ -412,7 +486,7 @@ class _BattleLandingViewState extends State<_BattleLandingView> {
               child: Text(
                 '$pct%',
                 style: const TextStyle(
-                  color: BattleColors.primaryDark,
+                  color: AppPalette.ink,
                   fontWeight: FontWeight.w800,
                   fontSize: 12.5,
                 ),
@@ -424,8 +498,9 @@ class _BattleLandingViewState extends State<_BattleLandingView> {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           decoration: BoxDecoration(
-            color: Colors.black.withOpacity(0.28),
+            color: Colors.white.withValues(alpha: 0.06),
             borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
           ),
           child: Row(
             children: [
@@ -433,11 +508,12 @@ class _BattleLandingViewState extends State<_BattleLandingView> {
                 width: 26,
                 height: 26,
                 alignment: Alignment.center,
-                decoration: const BoxDecoration(
-                  color: Color(0xFFF59E0B),
-                  shape: BoxShape.circle,
+                decoration: BoxDecoration(
+                  color: AppPalette.accent,
+                  borderRadius: BorderRadius.circular(8),
                 ),
-                child: const Icon(Icons.bolt_rounded, color: Colors.white, size: 15),
+                child: const Icon(Icons.bolt_rounded,
+                    color: Colors.white, size: 15),
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -447,13 +523,12 @@ class _BattleLandingViewState extends State<_BattleLandingView> {
                           ? 'Осталось ещё $left игры, чтобы определить ваш уровень!'
                           : "Yana $left ta o'yin qolsin, sizning darajangiz aniqlanadi!")
                       : (locale == 'ru'
-                          ? 'Квалификация тавершена!'
+                          ? 'Квалификация завершена!'
                           : 'Saralash yakunlandi!'),
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
-                    shadows: [Shadow(color: Colors.black45, blurRadius: 4, offset: Offset(0, 1))],
                   ),
                 ),
               ),
@@ -464,20 +539,48 @@ class _BattleLandingViewState extends State<_BattleLandingView> {
     );
   }
 
-  Widget _wldChip(int wins, int losses, int draws) {
+  Widget _wldChip(int wins, int losses, int draws, String locale) {
+    Widget cell(String value, String label, Color color) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            value,
+            style: TextStyle(
+              color: color,
+              fontSize: 14,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
+          Text(
+            label,
+            style: TextStyle(
+              color: Colors.white.withValues(alpha: 0.45),
+              fontSize: 9.5,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      );
+    }
+
+    final ru = locale == 'ru';
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.15),
-        borderRadius: BorderRadius.circular(12),
+        color: Colors.white.withValues(alpha: 0.06),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
       ),
-      child: Text(
-        '$wins/$losses/$draws',
-        style: const TextStyle(
-          color: Colors.white,
-          fontSize: 12,
-          fontWeight: FontWeight.w700,
-        ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          cell('$wins', ru ? 'П' : 'G', AppPalette.accent),
+          const SizedBox(width: 12),
+          cell('$losses', ru ? 'Пр' : 'M', Colors.white),
+          const SizedBox(width: 12),
+          cell('$draws', ru ? 'Н' : 'D', Colors.white),
+        ],
       ),
     );
   }
@@ -493,74 +596,71 @@ class _BattleLandingViewState extends State<_BattleLandingView> {
 
     final items = [
       (
-        Icons.groups_rounded,
-        const Color(0xFF3B82F6),
+        Icons.sports_esports_rounded,
         locale == 'ru' ? 'Матчи' : "O'yinlar",
-        '$total'
+        '$total',
       ),
       (
         Icons.percent_rounded,
-        const Color(0xFF3B82F6),
-        locale == 'ru' ? 'Победы' : "G'alaba %",
-        '${winRate.round()}%'
+        locale == 'ru' ? 'Победы' : "G'alaba",
+        '${winRate.round()}%',
       ),
       (
         Icons.local_fire_department_rounded,
-        const Color(0xFFF97316),
-        locale == 'ru' ? 'Серия побед' : 'Ketma-ket',
-        '$streak'
+        locale == 'ru' ? 'Серия' : 'Ketma-ket',
+        '$streak',
       ),
     ];
 
     return Row(
-      children: items
-          .map(
-            (item) => Expanded(
-              child: Container(
-                margin: const EdgeInsets.symmetric(horizontal: 4),
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color(0xFF0E1A4C).withOpacity(0.05),
-                      blurRadius: 10,
-                      offset: const Offset(0, 3),
+      children: [
+        for (var i = 0; i < items.length; i++) ...[
+          if (i > 0) const SizedBox(width: 10),
+          Expanded(
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+              decoration: _cardDecoration(radius: 20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 34,
+                    height: 34,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: AppPalette.midnight,
+                      borderRadius: BorderRadius.circular(11),
+                      border: Border.fromBorderSide(AppPalette.darkTileSide),
                     ),
-                  ],
-                ),
-                child: Column(
-                  children: [
-                    Container(
-                      width: 36,
-                      height: 36,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: item.$2.withOpacity(0.12),
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(item.$1, size: 18, color: item.$2),
+                    child: Icon(items[i].$1, size: 17, color: AppPalette.accent),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    items[i].$3,
+                    style: TextStyle(
+                      fontSize: 20,
+                      height: 1.0,
+                      fontWeight: FontWeight.w900,
+                      color: AppPalette.text,
                     ),
-                    const SizedBox(height: 8),
-                    Text(
-                      item.$4,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w800,
-                        color: BattleColors.ink,
-                      ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    items[i].$2,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: AppPalette.muted,
                     ),
-                    Text(
-                      item.$3,
-                      style: const TextStyle(fontSize: 10.5, color: BattleColors.muted),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
-          )
-          .toList(),
+          ),
+        ],
+      ],
     );
   }
 
@@ -571,17 +671,7 @@ class _BattleLandingViewState extends State<_BattleLandingView> {
     final bloc = context.read<BattleSetupBloc>();
 
     return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(22),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF0E1A4C).withOpacity(0.05),
-            blurRadius: 16,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
+      decoration: _cardDecoration(),
       child: Column(
         children: [
           Padding(
@@ -600,8 +690,8 @@ class _BattleLandingViewState extends State<_BattleLandingView> {
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: const Color(0xFFF3F5F9),
-        borderRadius: BorderRadius.circular(16),
+        color: AppPalette.iconBg,
+        borderRadius: BorderRadius.circular(18),
       ),
       child: Row(
         children: [
@@ -613,7 +703,7 @@ class _BattleLandingViewState extends State<_BattleLandingView> {
               onTap: () => _switchTab(0),
             ),
           ),
-          const SizedBox(width: 6),
+          const SizedBox(width: 4),
           Expanded(
             child: _modeButton(
               icon: Icons.group_add_rounded,
@@ -639,29 +729,17 @@ class _BattleLandingViewState extends State<_BattleLandingView> {
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(vertical: 12),
         decoration: BoxDecoration(
-          gradient: selected
-              ? const LinearGradient(
-                  colors: BattleColors.actionGradient,
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                )
-              : null,
-          color: selected ? null : Colors.transparent,
-          borderRadius: BorderRadius.circular(13),
-          boxShadow: selected
-              ? [
-                  BoxShadow(
-                    color: BattleColors.actionGradient.last.withOpacity(0.35),
-                    blurRadius: 10,
-                    offset: const Offset(0, 4),
-                  ),
-                ]
-              : null,
+          color: selected ? AppPalette.text : Colors.transparent,
+          borderRadius: BorderRadius.circular(14),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, size: 16, color: selected ? Colors.white : BattleColors.muted),
+            Icon(
+              icon,
+              size: 16,
+              color: selected ? AppPalette.accent : AppPalette.muted,
+            ),
             const SizedBox(width: 6),
             Flexible(
               child: Text(
@@ -669,14 +747,58 @@ class _BattleLandingViewState extends State<_BattleLandingView> {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w800,
                   fontSize: 12.5,
-                  color: selected ? Colors.white : BattleColors.muted,
+                  color: selected ? AppPalette.onText : AppPalette.muted,
                 ),
               ),
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _primaryButton({
+    required String label,
+    required bool enabled,
+    required bool busy,
+    required VoidCallback onPressed,
+  }) {
+    return SizedBox(
+      width: double.infinity,
+      child: ElevatedButton(
+        onPressed: enabled ? onPressed : null,
+        style: ElevatedButton.styleFrom(
+          elevation: 0,
+          backgroundColor: AppPalette.accent,
+          disabledBackgroundColor: AppPalette.track,
+          foregroundColor: Colors.white,
+          disabledForegroundColor: AppPalette.muted,
+          padding: const EdgeInsets.symmetric(vertical: 16),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+          ),
+        ),
+        child: busy
+            ? const SizedBox(
+                height: 20,
+                width: 20,
+                child:
+                    CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+              )
+            : Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    label,
+                    style: const TextStyle(
+                        fontWeight: FontWeight.w800, fontSize: 15),
+                  ),
+                  const SizedBox(width: 8),
+                  const Icon(Icons.arrow_forward_rounded, size: 18),
+                ],
+              ),
       ),
     );
   }
@@ -688,7 +810,7 @@ class _BattleLandingViewState extends State<_BattleLandingView> {
     String locale,
   ) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -698,8 +820,8 @@ class _BattleLandingViewState extends State<_BattleLandingView> {
               ? _gradeGrid(state, bloc)
               : _gradeCollapsed(state),
           if (state.selectedGrade != null) ...[
-            const SizedBox(height: 20),
-            _sectionLabel(locale == 'ru' ? '2. Выберите предметы' : '2. Fan(lar)ni tanlang'),
+            const SizedBox(height: 22),
+            _stepHeader(2, locale == 'ru' ? 'Выберите предметы' : 'Fan(lar)ni tanlang'),
             const SizedBox(height: 10),
             ...state.subjectsForSelectedGrade.map((subject) {
               final selected = state.selectedSubjectIds.contains(subject.id);
@@ -710,15 +832,18 @@ class _BattleLandingViewState extends State<_BattleLandingView> {
                     HapticFeedback.selectionClick();
                     bloc.add(ToggleSubjectEvent(subject.id));
                   },
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 150),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
                     decoration: BoxDecoration(
                       color: selected
-                          ? BattleColors.primary.withOpacity(0.08)
-                          : const Color(0xFFF9FAFB),
-                      borderRadius: BorderRadius.circular(14),
+                          ? AppPalette.accent.withValues(alpha: 0.08)
+                          : AppPalette.iconBg,
+                      borderRadius: BorderRadius.circular(16),
                       border: Border.all(
-                        color: selected ? BattleColors.primary : Colors.transparent,
+                        color: selected ? AppPalette.accent : Colors.transparent,
+                        width: 1.5,
                       ),
                     ),
                     child: Row(
@@ -727,16 +852,18 @@ class _BattleLandingViewState extends State<_BattleLandingView> {
                           selected
                               ? Icons.check_circle_rounded
                               : Icons.circle_outlined,
-                          size: 18,
-                          color: selected ? BattleColors.primary : BattleColors.muted,
+                          size: 19,
+                          color: selected ? AppPalette.accent : AppPalette.muted,
                         ),
                         const SizedBox(width: 10),
-                        Text(
-                          subject.name(locale),
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w600,
-                            fontSize: 13,
-                            color: BattleColors.ink,
+                        Expanded(
+                          child: Text(
+                            subject.name(locale),
+                            style: TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 13.5,
+                              color: AppPalette.text,
+                            ),
                           ),
                         ),
                       ],
@@ -745,8 +872,9 @@ class _BattleLandingViewState extends State<_BattleLandingView> {
                 ),
               );
             }),
-            const SizedBox(height: 20),
-            _sectionLabel(locale == 'ru' ? '3. Настройки' : '3. Qo\'shimcha sozlamalar'),
+            const SizedBox(height: 22),
+            _stepHeader(
+                3, locale == 'ru' ? 'Настройки' : 'Qo\'shimcha sozlamalar'),
             const SizedBox(height: 10),
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -771,34 +899,11 @@ class _BattleLandingViewState extends State<_BattleLandingView> {
               ],
             ),
             const SizedBox(height: 20),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: state.canCreateRoom
-                    ? () => bloc.add(const CreateBattleRoomEvent())
-                    : null,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: BattleColors.primary,
-                  disabledBackgroundColor: const Color(0xFFE7EEFB),
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 15),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                ),
-                child: state.isSubmitting
-                    ? const SizedBox(
-                        height: 20,
-                        width: 20,
-                        child: CircularProgressIndicator(
-                            strokeWidth: 2, color: Colors.white),
-                      )
-                    : Text(
-                        locale == 'ru' ? 'Начать Battle' : 'Battle boshlash',
-                        style: const TextStyle(
-                            fontWeight: FontWeight.w700, fontSize: 14.5),
-                      ),
-              ),
+            _primaryButton(
+              label: locale == 'ru' ? 'Начать Battle' : 'Battle boshlash',
+              enabled: state.canCreateRoom,
+              busy: state.isSubmitting,
+              onPressed: () => bloc.add(const CreateBattleRoomEvent()),
             ),
           ],
         ],
@@ -806,46 +911,55 @@ class _BattleLandingViewState extends State<_BattleLandingView> {
     );
   }
 
-  Widget _gradeStepHeader(String locale) {
+  Widget _stepHeader(int step, String title) {
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Container(
           width: 24,
           height: 24,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: BattleColors.primary.withOpacity(0.12),
-            shape: BoxShape.circle,
+            color: AppPalette.midnight,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.fromBorderSide(AppPalette.darkTileSide),
           ),
-          child: const Text(
-            '1',
-            style: TextStyle(
-              fontWeight: FontWeight.w800,
+          child: Text(
+            '$step',
+            style: const TextStyle(
+              fontWeight: FontWeight.w900,
               fontSize: 12.5,
-              color: BattleColors.primary,
+              color: AppPalette.accent,
             ),
           ),
         ),
-        const SizedBox(width: 8),
-        Text(
-          locale == 'ru' ? 'Выберите класс' : 'Sinfni tanlang',
-          style: const TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w800,
-            color: BattleColors.ink,
+        const SizedBox(width: 9),
+        Flexible(
+          child: Text(
+            title,
+            style: TextStyle(
+              fontSize: 14.5,
+              fontWeight: FontWeight.w800,
+              color: AppPalette.text,
+            ),
           ),
         ),
-        const Spacer(),
-        const Icon(Icons.school_rounded, size: 15, color: BattleColors.muted),
-        const SizedBox(width: 4),
-        Flexible(
+      ],
+    );
+  }
+
+  Widget _gradeStepHeader(String locale) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _stepHeader(1, locale == 'ru' ? 'Выберите класс' : 'Sinfni tanlang'),
+        const SizedBox(height: 4),
+        Padding(
+          padding: const EdgeInsets.only(left: 33),
           child: Text(
             locale == 'ru'
                 ? 'С каким классом хотите сразиться?'
                 : 'Qaysi sinf bilan bellashmoqchisiz?',
-            textAlign: TextAlign.right,
-            style: const TextStyle(fontSize: 10, color: BattleColors.muted),
+            style: const TextStyle(fontSize: 11.5, color: AppPalette.muted),
           ),
         ),
       ],
@@ -856,19 +970,19 @@ class _BattleLandingViewState extends State<_BattleLandingView> {
     final grades = state.availableGrades;
     return GridView.builder(
       shrinkWrap: true,
+      padding: EdgeInsets.zero,
       physics: const NeverScrollableScrollPhysics(),
       itemCount: grades.length,
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 4,
         mainAxisSpacing: 8,
         crossAxisSpacing: 8,
-        childAspectRatio: 0.86,
+        childAspectRatio: 0.9,
       ),
       itemBuilder: (context, index) {
         final grade = grades[index];
         final isTestlar = int.tryParse(grade) == null;
         final selected = state.selectedGrade == grade;
-        final color = _gradeColors[index % _gradeColors.length];
 
         return GestureDetector(
           onTap: () {
@@ -879,44 +993,37 @@ class _BattleLandingViewState extends State<_BattleLandingView> {
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 150),
             decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(16),
+              color: selected ? AppPalette.midnight : AppPalette.iconBg,
+              borderRadius: BorderRadius.circular(18),
               border: Border.all(
-                color: selected ? BattleColors.primary : const Color(0xFFF0F0F0),
-                width: selected ? 2 : 1,
+                color: selected ? AppPalette.accent : Colors.transparent,
+                width: 1.5,
               ),
-              boxShadow: selected
-                  ? [
-                      BoxShadow(
-                        color: BattleColors.primary.withOpacity(0.18),
-                        blurRadius: 10,
-                        offset: const Offset(0, 3),
-                      ),
-                    ]
-                  : null,
             ),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 isTestlar
-                    ? Icon(Icons.menu_book_rounded, size: 26, color: color)
+                    ? const Icon(Icons.menu_book_rounded,
+                        size: 26, color: AppPalette.accent)
                     : Text(
                         grade,
                         style: TextStyle(
-                          fontSize: 24,
+                          fontSize: 26,
+                          height: 1.1,
                           fontWeight: FontWeight.w900,
-                          color: color,
+                          color: selected ? Colors.white : AppPalette.text,
                         ),
                       ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 3),
                 Text(
-                  isTestlar ? 'Testlar-sinf' : '$grade-sinf',
+                  isTestlar ? 'Testlar' : 'sinf',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 10,
+                  style: TextStyle(
+                    fontSize: 10.5,
                     fontWeight: FontWeight.w700,
-                    color: BattleColors.ink,
+                    color: selected ? AppPalette.accent : AppPalette.muted,
                   ),
                 ),
               ],
@@ -929,8 +1036,6 @@ class _BattleLandingViewState extends State<_BattleLandingView> {
 
   Widget _gradeCollapsed(BattleSetupState state) {
     final grade = state.selectedGrade!;
-    final index = state.availableGrades.indexOf(grade);
-    final color = _gradeColors[(index < 0 ? 0 : index) % _gradeColors.length];
     final isTestlar = int.tryParse(grade) == null;
 
     return GestureDetector(
@@ -939,46 +1044,56 @@ class _BattleLandingViewState extends State<_BattleLandingView> {
         setState(() => _gradeExpanded = true);
       },
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
         decoration: BoxDecoration(
-          color: const Color(0xFFF9FAFB),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: BattleColors.primary.withOpacity(0.3)),
+          color: AppPalette.iconBg,
+          borderRadius: BorderRadius.circular(16),
         ),
         child: Row(
           children: [
             Container(
-              width: 32,
-              height: 32,
+              width: 36,
+              height: 36,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: color.withOpacity(0.12),
-                borderRadius: BorderRadius.circular(10),
+                color: AppPalette.midnight,
+                borderRadius: BorderRadius.circular(11),
+                border: Border.fromBorderSide(AppPalette.darkTileSide),
               ),
               child: isTestlar
-                  ? Icon(Icons.menu_book_rounded, size: 16, color: color)
+                  ? const Icon(Icons.menu_book_rounded,
+                      size: 17, color: AppPalette.accent)
                   : Text(
                       grade,
-                      style: TextStyle(
-                        fontWeight: FontWeight.w800,
-                        fontSize: 14,
-                        color: color,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w900,
+                        fontSize: 15,
+                        color: AppPalette.accent,
                       ),
                     ),
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: 12),
             Expanded(
               child: Text(
-                isTestlar ? 'Testlar-sinf' : '$grade-sinf',
-                style: const TextStyle(
-                  fontWeight: FontWeight.w700,
-                  fontSize: 13,
-                  color: BattleColors.ink,
+                isTestlar ? 'Testlar' : '$grade-sinf',
+                style: TextStyle(
+                  fontWeight: FontWeight.w800,
+                  fontSize: 14,
+                  color: AppPalette.text,
                 ),
               ),
             ),
-            const Icon(Icons.keyboard_arrow_down_rounded,
-                size: 20, color: BattleColors.muted),
+            Container(
+              width: 28,
+              height: 28,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: AppPalette.surface,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(Icons.keyboard_arrow_down_rounded,
+                  size: 18, color: AppPalette.text),
+            ),
           ],
         ),
       ),
@@ -992,76 +1107,65 @@ class _BattleLandingViewState extends State<_BattleLandingView> {
     String locale,
   ) {
     return Padding(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _sectionLabel(
-              locale == 'ru' ? 'Код комнаты' : 'Xona kodi'),
-          const SizedBox(height: 10),
+          _stepHeader(1, locale == 'ru' ? 'Код комнаты' : 'Xona kodi'),
+          const SizedBox(height: 4),
+          Padding(
+            padding: const EdgeInsets.only(left: 33),
+            child: Text(
+              locale == 'ru'
+                  ? 'Введите код, который отправил друг'
+                  : "Do'stingiz yuborgan kodni kiriting",
+              style: const TextStyle(fontSize: 11.5, color: AppPalette.muted),
+            ),
+          ),
+          const SizedBox(height: 12),
           TextField(
             controller: _codeController,
             textCapitalization: TextCapitalization.characters,
             maxLength: 8,
-            style: const TextStyle(
-              fontWeight: FontWeight.w800,
-              fontSize: 20,
+            cursorColor: AppPalette.accent,
+            style: TextStyle(
+              fontWeight: FontWeight.w900,
+              fontSize: 22,
               letterSpacing: 6,
+              color: AppPalette.text,
             ),
             textAlign: TextAlign.center,
             decoration: InputDecoration(
               counterText: '',
               hintText: 'ABC123',
+              hintStyle: TextStyle(
+                color: AppPalette.muted.withValues(alpha: 0.6),
+                fontWeight: FontWeight.w800,
+                letterSpacing: 6,
+              ),
               filled: true,
-              fillColor: const Color(0xFFF9FAFB),
+              fillColor: AppPalette.iconBg,
+              contentPadding: const EdgeInsets.symmetric(vertical: 18),
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(18),
                 borderSide: BorderSide.none,
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(18),
+                borderSide:
+                    const BorderSide(color: AppPalette.accent, width: 1.5),
               ),
             ),
             onChanged: (value) => bloc.add(ChangeJoinCodeEvent(value)),
           ),
           const SizedBox(height: 20),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              onPressed: state.canJoinRoom
-                  ? () => bloc.add(const JoinBattleRoomEvent())
-                  : null,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: BattleColors.primary,
-                disabledBackgroundColor: const Color(0xFFE7EEFB),
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(vertical: 15),
-                shape:
-                    RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-              ),
-              child: state.isSubmitting
-                  ? const SizedBox(
-                      height: 20,
-                      width: 20,
-                      child: CircularProgressIndicator(
-                          strokeWidth: 2, color: Colors.white),
-                    )
-                  : Text(
-                      locale == 'ru' ? 'Присоединиться' : 'Xonaga qo\'shilish',
-                      style:
-                          const TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5),
-                    ),
-            ),
+          _primaryButton(
+            label: locale == 'ru' ? 'Присоединиться' : 'Xonaga qo\'shilish',
+            enabled: state.canJoinRoom,
+            busy: state.isSubmitting,
+            onPressed: () => bloc.add(const JoinBattleRoomEvent()),
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _sectionLabel(String text) {
-    return Text(
-      text,
-      style: const TextStyle(
-        fontSize: 13,
-        fontWeight: FontWeight.w800,
-        color: BattleColors.ink,
       ),
     );
   }
@@ -1076,9 +1180,8 @@ class _BattleLandingViewState extends State<_BattleLandingView> {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: const Color(0xFFF9FAFB),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFF0F0F0)),
+        color: AppPalette.iconBg,
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1090,7 +1193,7 @@ class _BattleLandingViewState extends State<_BattleLandingView> {
             style: const TextStyle(
               fontSize: 10.5,
               fontWeight: FontWeight.w600,
-              color: BattleColors.muted,
+              color: AppPalette.muted,
             ),
           ),
           const SizedBox(height: 4),
@@ -1098,18 +1201,20 @@ class _BattleLandingViewState extends State<_BattleLandingView> {
             child: DropdownButton<int>(
               value: value,
               isExpanded: true,
-              icon: const Icon(Icons.keyboard_arrow_down_rounded,
-                  size: 18, color: BattleColors.muted),
+              dropdownColor: AppPalette.surface,
+              borderRadius: BorderRadius.circular(14),
+              icon: Icon(Icons.keyboard_arrow_down_rounded,
+                  size: 18, color: AppPalette.text),
               items: options
                   .map(
                     (o) => DropdownMenuItem(
                       value: o,
                       child: Text(
                         '$o',
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w800,
-                          fontSize: 15,
-                          color: BattleColors.ink,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w900,
+                          fontSize: 16,
+                          color: AppPalette.text,
                         ),
                       ),
                     ),
@@ -1131,23 +1236,20 @@ class _BattleLandingViewState extends State<_BattleLandingView> {
   Widget _rulesCard(String locale) {
     final rules = locale == 'ru'
         ? const [
-            (Icons.access_time_filled_rounded, Color(0xFFEF4444),
+            (Icons.access_time_filled_rounded,
                 'Оба игрока отвечают на одинаковые вопросы одновременно.'),
-            (Icons.bolt_rounded, Color(0xFFF59E0B),
+            (Icons.bolt_rounded,
                 'Побеждает игрок, который отвечает быстро и правильно.'),
-            (Icons.star_rounded, Color(0xFF3B82F6),
-                'Неправильные ответы также учитываются.'),
-            (Icons.trending_up_rounded, Color(0xFF8B5CF6),
-                'Результат влияет на ваш ELO-рейтинг.'),
+            (Icons.star_rounded, 'Неправильные ответы также учитываются.'),
+            (Icons.trending_up_rounded, 'Результат влияет на ваш ELO-рейтинг.'),
           ]
         : const [
-            (Icons.access_time_filled_rounded, Color(0xFFEF4444),
+            (Icons.access_time_filled_rounded,
                 "Ikkala o'yinchi bir xil savollarga bir vaqtda javob beradi."),
-            (Icons.bolt_rounded, Color(0xFFF59E0B),
+            (Icons.bolt_rounded,
                 "Tez va to'g'ri javob bergan o'yinchi g'alaba qozonadi."),
-            (Icons.star_rounded, Color(0xFF3B82F6),
-                'Xato javoblar hisobga olinadi.'),
-            (Icons.trending_up_rounded, Color(0xFF8B5CF6),
+            (Icons.star_rounded, 'Xato javoblar hisobga olinadi.'),
+            (Icons.trending_up_rounded,
                 "Natija sizning ELO reytingingizga ta'sir qiladi."),
           ];
 
@@ -1155,38 +1257,42 @@ class _BattleLandingViewState extends State<_BattleLandingView> {
 
     return Container(
       padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(22),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF0E1A4C).withOpacity(0.05),
-            blurRadius: 16,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
+      decoration: _cardDecoration(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(Icons.shield_rounded, size: 18, color: BattleColors.primary),
-              const SizedBox(width: 8),
+              Container(
+                width: 34,
+                height: 34,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: AppPalette.midnight,
+                  borderRadius: BorderRadius.circular(11),
+                  border: Border.fromBorderSide(AppPalette.darkTileSide),
+                ),
+                child: const Icon(Icons.shield_rounded,
+                    size: 17, color: AppPalette.accent),
+              ),
+              const SizedBox(width: 10),
               Expanded(
                 child: Text(
                   locale == 'ru' ? 'Правила игры' : "O'yin qoidalari",
-                  style: const TextStyle(
-                      fontSize: 14, fontWeight: FontWeight.w800, color: BattleColors.ink),
+                  style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w800,
+                      color: AppPalette.text),
                 ),
               ),
               if (rules.length > 3)
                 GestureDetector(
                   onTap: () => setState(() => _showAllRules = !_showAllRules),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
                     decoration: BoxDecoration(
-                      color: BattleColors.primary.withOpacity(0.08),
+                      color: AppPalette.text,
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Row(
@@ -1194,21 +1300,21 @@ class _BattleLandingViewState extends State<_BattleLandingView> {
                       children: [
                         Text(
                           _showAllRules
-                              ? (locale == 'ru' ? 'Свернуть' : 'Kamroq ko\'rish')
-                              : (locale == 'ru' ? 'Смотреть все' : "Barchasini ko'rish"),
-                          style: const TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                            color: BattleColors.primary,
+                              ? (locale == 'ru' ? 'Свернуть' : 'Yopish')
+                              : (locale == 'ru' ? 'Все' : 'Barchasi'),
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w800,
+                            color: AppPalette.onText,
                           ),
                         ),
-                        const SizedBox(width: 2),
+                        const SizedBox(width: 3),
                         Icon(
                           _showAllRules
                               ? Icons.keyboard_arrow_up_rounded
-                              : Icons.arrow_forward_rounded,
-                          size: 14,
-                          color: BattleColors.primary,
+                              : Icons.keyboard_arrow_down_rounded,
+                          size: 15,
+                          color: AppPalette.onText,
                         ),
                       ],
                     ),
@@ -1217,35 +1323,57 @@ class _BattleLandingViewState extends State<_BattleLandingView> {
             ],
           ),
           const SizedBox(height: 14),
-          ...visibleRules.map(
-            (rule) => Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    width: 24,
-                    height: 24,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: rule.$2.withOpacity(0.12),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(rule.$1, size: 13, color: rule.$2),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.only(top: 3),
-                      child: Text(
-                        rule.$3,
-                        style: const TextStyle(
-                            fontSize: 12.5, color: BattleColors.muted, height: 1.4),
+          AnimatedSize(
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeOutCubic,
+            alignment: Alignment.topCenter,
+            child: Column(
+              children: [
+                for (var i = 0; i < visibleRules.length; i++)
+                  Padding(
+                    padding: EdgeInsets.only(
+                        bottom: i == visibleRules.length - 1 ? 0 : 10),
+                    child: Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: AppPalette.iconBg,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            width: 28,
+                            height: 28,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: AppPalette.surface,
+                              borderRadius: BorderRadius.circular(9),
+                            ),
+                            child: Icon(visibleRules[i].$1,
+                                size: 15, color: AppPalette.accent),
+                          ),
+                          const SizedBox(width: 11),
+                          Expanded(
+                            child: Padding(
+                              padding: const EdgeInsets.only(top: 4),
+                              child: Text(
+                                visibleRules[i].$2,
+                                style: TextStyle(
+                                  fontSize: 12.5,
+                                  height: 1.4,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppPalette.text
+                                      .withValues(alpha: 0.75),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
-                ],
-              ),
+              ],
             ),
           ),
         ],

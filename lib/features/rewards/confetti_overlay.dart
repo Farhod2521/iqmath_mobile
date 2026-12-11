@@ -29,12 +29,12 @@ class _Piece {
         color = _colors[r.nextInt(_colors.length)];
 
   static const _colors = [
-    Color(0xFF1D6BFF),
+    Color(0xFFFF5A1F),
     Color(0xFF22C55E),
     Color(0xFFF59E0B),
     Color(0xFFEF4444),
-    Color(0xFFA855F7),
-    Color(0xFF06B6D4),
+    Color(0xFFFF8A4C),
+    Color(0xFFFFFFFF),
     Color(0xFFFACC15),
   ];
 

@@ -7,6 +7,7 @@ import 'package:mask_text_input_formatter/mask_text_input_formatter.dart';
 import '../../../../core/app_bloc/app_bloc.dart';
 import '../../../../core/device/device_widgets.dart';
 import '../../../../core/local_source/local_source.dart';
+import '../../../../core/theme/app_palette.dart';
 import '../../../../core/widgets/custom_loading_indicator.dart';
 import '../../../../core/widgets/top_notification.dart';
 import '../../../../injector_container.dart';
@@ -15,16 +16,15 @@ import '../bloc/auth_bloc.dart';
 import '../mixins/auth_page_mixin.dart';
 import '../page_args/auth_args.dart';
 
-/// Auth sahifa dizayni uchun ranglar
-const Color _kPrimary = Color(0xFF2563EB);
-const Color _kPrimaryDark = Color(0xFF1D4ED8);
-const Color _kPrimaryLight = Color(0xFF3B82F6);
-const Color _kInk = Color(0xFF0F172A);
-const Color _kMuted = Color(0xFF64748B);
-const Color _kFieldFill = Color(0xFFFAFCFF);
-const Color _kBorder = Color(0xFFE4ECFA);
-const Color _kScaffold = Color(0xFFF1F6FE);
-const Color _kSoftBlue = Color(0xFFF2F7FF);
+/// Auth sahifa ranglari — qora sarlavha + har doim oq forma (qorong'i rejimda ham)
+const Color _kPrimary = AppPalette.accent;
+const Color _kInk = AppPalette.ink;
+const Color _kMuted = AppPalette.muted;
+const Color _kFieldFill = Color(0xFFF1F1F4);
+const Color _kBorder = Color(0xFFEDEDF0);
+const Color _kScaffold = Colors.white;
+const Color _kSoftBlue = Color(0xFFFFEEE6);
+const Color _kTrack = Color(0xFFE8E8EC);
 const Color _kError = Color(0xFFDC3545);
 
 class AuthPage extends StatefulWidget {
@@ -240,14 +240,14 @@ class _AuthPageState extends State<AuthPage> with AuthPageMixin {
       isScrollControlled: true,
       builder: (BuildContext context) {
         return Container(
-          decoration: const BoxDecoration(
-            color: Colors.white,
+          decoration: BoxDecoration(
+            color: _kScaffold,
             borderRadius: BorderRadius.only(
               topLeft: Radius.circular(24),
               topRight: Radius.circular(24),
             ),
           ),
-          padding: const EdgeInsets.all(24),
+          padding: EdgeInsets.all(24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -257,21 +257,21 @@ class _AuthPageState extends State<AuthPage> with AuthPageMixin {
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: Colors.grey.shade300,
+                    color: _kTrack,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
               ),
-              const Gap(20),
+              Gap(20),
               Text(
                 AuthPageLocalization.get('selectRole', locale),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
                   color: _kInk,
                 ),
               ),
-              const Gap(16),
+              Gap(16),
               ...roles.map((role) => GestureDetector(
                     onTap: () {
                       setState(() {
@@ -286,9 +286,9 @@ class _AuthPageState extends State<AuthPage> with AuthPageMixin {
                     },
                     child: Container(
                       width: double.infinity,
-                      padding: const EdgeInsets.symmetric(
+                      padding: EdgeInsets.symmetric(
                           vertical: 16, horizontal: 16),
-                      margin: const EdgeInsets.only(bottom: 8),
+                      margin: EdgeInsets.only(bottom: 8),
                       decoration: BoxDecoration(
                         color: selectedRole == role ? _kSoftBlue : _kFieldFill,
                         borderRadius: BorderRadius.circular(14),
@@ -304,7 +304,7 @@ class _AuthPageState extends State<AuthPage> with AuthPageMixin {
                             color: selectedRole == role ? _kPrimary : _kMuted,
                             size: 20,
                           ),
-                          const Gap(12),
+                          Gap(12),
                           Text(
                             role,
                             style: TextStyle(
@@ -313,9 +313,9 @@ class _AuthPageState extends State<AuthPage> with AuthPageMixin {
                               color: selectedRole == role ? _kPrimary : _kInk,
                             ),
                           ),
-                          const Spacer(),
+                          Spacer(),
                           if (selectedRole == role)
-                            const Icon(
+                            Icon(
                               Icons.check,
                               color: _kPrimary,
                               size: 20,
@@ -324,7 +324,7 @@ class _AuthPageState extends State<AuthPage> with AuthPageMixin {
                       ),
                     ),
                   )),
-              const Gap(20),
+              Gap(20),
             ],
           ),
         );
@@ -339,14 +339,14 @@ class _AuthPageState extends State<AuthPage> with AuthPageMixin {
       isScrollControlled: true,
       builder: (BuildContext context) {
         return Container(
-          decoration: const BoxDecoration(
-            color: Colors.white,
+          decoration: BoxDecoration(
+            color: _kScaffold,
             borderRadius: BorderRadius.only(
               topLeft: Radius.circular(24),
               topRight: Radius.circular(24),
             ),
           ),
-          padding: const EdgeInsets.all(24),
+          padding: EdgeInsets.all(24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -356,21 +356,21 @@ class _AuthPageState extends State<AuthPage> with AuthPageMixin {
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: Colors.grey.shade300,
+                    color: _kTrack,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
               ),
-              const Gap(20),
+              Gap(20),
               Text(
                 AuthPageLocalization.get('selectClass', locale),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
                   color: _kInk,
                 ),
               ),
-              const Gap(16),
+              Gap(16),
               Flexible(
                 child: SingleChildScrollView(
                   child: Column(
@@ -384,9 +384,9 @@ class _AuthPageState extends State<AuthPage> with AuthPageMixin {
                               },
                               child: Container(
                                 width: double.infinity,
-                                padding: const EdgeInsets.symmetric(
+                                padding: EdgeInsets.symmetric(
                                     vertical: 16, horizontal: 16),
-                                margin: const EdgeInsets.only(bottom: 8),
+                                margin: EdgeInsets.only(bottom: 8),
                                 decoration: BoxDecoration(
                                   color: selectedGrade == grade
                                       ? _kSoftBlue
@@ -408,7 +408,7 @@ class _AuthPageState extends State<AuthPage> with AuthPageMixin {
                                           : _kMuted,
                                       size: 20,
                                     ),
-                                    const Gap(12),
+                                    Gap(12),
                                     Text(
                                       locale == 'ru'
                                           ? '$grade класс'
@@ -421,9 +421,9 @@ class _AuthPageState extends State<AuthPage> with AuthPageMixin {
                                             : _kInk,
                                       ),
                                     ),
-                                    const Spacer(),
+                                    Spacer(),
                                     if (selectedGrade == grade)
-                                      const Icon(
+                                      Icon(
                                         Icons.check,
                                         color: _kPrimary,
                                         size: 20,
@@ -436,7 +436,7 @@ class _AuthPageState extends State<AuthPage> with AuthPageMixin {
                   ),
                 ),
               ),
-              const Gap(20),
+              Gap(20),
             ],
           ),
         );
@@ -538,10 +538,10 @@ class _AuthPageState extends State<AuthPage> with AuthPageMixin {
             }
           },
           child: AnnotatedRegion<SystemUiOverlayStyle>(
-            value: const SystemUiOverlayStyle(
+            value: SystemUiOverlayStyle(
               statusBarColor: Colors.transparent,
-              statusBarIconBrightness: Brightness.dark,
-              statusBarBrightness: Brightness.light,
+              statusBarIconBrightness: Brightness.light,
+              statusBarBrightness: Brightness.dark,
             ),
             child: Scaffold(
               backgroundColor: _kScaffold,
@@ -550,17 +550,17 @@ class _AuthPageState extends State<AuthPage> with AuthPageMixin {
                 behavior: HitTestBehavior.opaque,
                 onTap: () => FocusScope.of(context).unfocus(),
                 child: SingleChildScrollView(
-                  physics: const ClampingScrollPhysics(),
+                  physics: ClampingScrollPhysics(),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       _buildHero(locale),
                       Transform.translate(
-                        offset: const Offset(0, -28),
+                        offset: Offset(0, -28),
                         child: Column(
                           children: [
                             _buildAuthCard(locale),
-                            const Gap(24),
+                            Gap(24),
                             _buildProtectedBadge(locale),
                             Gap(24 + MediaQuery.of(context).padding.bottom),
                           ],
@@ -583,61 +583,79 @@ class _AuthPageState extends State<AuthPage> with AuthPageMixin {
   Widget _buildHero(String locale) {
     final width = MediaQuery.of(context).size.width;
     final topPadding = MediaQuery.of(context).padding.top;
-    final heroHeight = (width / 1.5).clamp(270.0, 350.0) + topPadding;
+    final bodyHeight = (width * 0.76).clamp(270.0, 350.0);
+    final heroHeight = bodyHeight + topPadding;
 
+    // "sizning\nkelajagingiz\nuchun!" — oxirgi qator oq, qolgani to'q sariq
+    final highlight = AuthPageLocalization.get('heroTitleHighlight', locale);
+    final cut = highlight.lastIndexOf('\n');
+    final orangePart = cut > 0 ? highlight.substring(0, cut + 1) : highlight;
+    final whitePart = cut > 0 ? highlight.substring(cut + 1) : '';
+
+    final t = topPadding;
     return SizedBox(
       height: heroHeight,
       width: double.infinity,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          Image.asset(
-            'assets/images/background.png',
-            fit: BoxFit.cover,
-            alignment: Alignment.centerRight,
-          ),
-          Padding(
-            padding: EdgeInsets.only(
-              top: topPadding + 10,
-              left: 24,
-              right: 24,
-              bottom: 36,
+      child: ColoredBox(
+        // Fon rasmining qora rangi bilan bir xil — chegara ko'rinmasin
+        color: const Color(0xFF04050C),
+        child: Stack(
+          clipBehavior: Clip.hardEdge,
+          children: [
+            // Fon rasmi: yoy, matematik belgilar va "iQ" kitobi
+            // (o'ngga joylangan, chap cheti fonga yumshoq qo'shilib ketadi)
+            Positioned(
+              right: 0,
+              bottom: 14,
+              width: width * 0.86,
+              child: ShaderMask(
+                blendMode: BlendMode.dstIn,
+                shaderCallback: (rect) => const LinearGradient(
+                  begin: Alignment.centerLeft,
+                  end: Alignment.centerRight,
+                  colors: [Colors.transparent, Colors.black],
+                  stops: [0.0, 0.3],
+                ).createShader(rect),
+                child: ShaderMask(
+                  blendMode: BlendMode.dstIn,
+                  shaderCallback: (rect) => const LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Colors.transparent, Colors.black],
+                    stops: [0.0, 0.12],
+                  ).createShader(rect),
+                  child: Image.asset(
+                    'assets/images/login_hero_bg.webp',
+                    fit: BoxFit.fitWidth,
+                  ),
+                ),
+              ),
             ),
-            child: FractionallySizedBox(
-              widthFactor: 0.74,
-              alignment: Alignment.centerLeft,
+            // Logo va sarlavha
+            Positioned(
+              left: 24,
+              top: t + bodyHeight * 0.12,
+              width: width * 0.56,
               child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       Container(
-                        width: 48,
-                        height: 48,
-                        decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            colors: [_kPrimaryLight, _kPrimaryDark],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          ),
-                          borderRadius: BorderRadius.circular(13),
-                          boxShadow: [
-                            BoxShadow(
-                              color: _kPrimary.withValues(alpha: 0.28),
-                              blurRadius: 10,
-                              offset: const Offset(0, 4),
-                            ),
-                          ],
-                        ),
+                        width: 42,
+                        height: 42,
                         alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: AppPalette.accent,
+                          borderRadius: BorderRadius.circular(11),
+                        ),
                         child: const Text(
                           'iQ',
                           style: TextStyle(
-                            fontSize: 20,
+                            fontSize: 19,
                             height: 1,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w800,
                             color: Colors.white,
                             letterSpacing: -0.5,
                           ),
@@ -647,42 +665,52 @@ class _AuthPageState extends State<AuthPage> with AuthPageMixin {
                       const Text(
                         'MATH',
                         style: TextStyle(
-                          fontSize: 30,
+                          fontSize: 28,
                           height: 1.1,
-                          fontWeight: FontWeight.w800,
-                          color: _kInk,
+                          fontWeight: FontWeight.w900,
+                          color: Colors.white,
                           letterSpacing: -0.3,
                         ),
                       ),
                     ],
                   ),
-                  const Gap(12),
-                  RichText(
-                    text: TextSpan(
-                      style: const TextStyle(
-                        fontSize: 24,
-                        height: 1.22,
-                        fontWeight: FontWeight.w800,
+                  const Gap(14),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: RichText(
+                      text: TextSpan(
+                        style: const TextStyle(
+                          fontSize: 29,
+                          height: 1.14,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: -0.5,
+                        ),
+                        children: [
+                          TextSpan(
+                            text: AuthPageLocalization.get(
+                                    'heroTitlePrefix', locale)
+                                .trimRight(),
+                            style: const TextStyle(color: Colors.white),
+                          ),
+                          const TextSpan(text: '\n'),
+                          TextSpan(
+                            text: orangePart,
+                            style: const TextStyle(color: AppPalette.accent),
+                          ),
+                          TextSpan(
+                            text: whitePart,
+                            style: const TextStyle(color: Colors.white),
+                          ),
+                        ],
                       ),
-                      children: [
-                        TextSpan(
-                          text:
-                              AuthPageLocalization.get('heroTitlePrefix', locale),
-                          style: const TextStyle(color: _kInk),
-                        ),
-                        TextSpan(
-                          text: AuthPageLocalization.get(
-                              'heroTitleHighlight', locale),
-                          style: const TextStyle(color: _kPrimary),
-                        ),
-                      ],
                     ),
                   ),
                 ],
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -693,9 +721,9 @@ class _AuthPageState extends State<AuthPage> with AuthPageMixin {
   Widget _buildAuthCard(String locale) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
-      decoration: const BoxDecoration(
-        color: Colors.white,
+      padding: EdgeInsets.fromLTRB(20, 24, 20, 24),
+      decoration: BoxDecoration(
+        color: _kScaffold,
         borderRadius: BorderRadius.only(
           topLeft: Radius.circular(28),
           topRight: Radius.circular(28),
@@ -705,10 +733,10 @@ class _AuthPageState extends State<AuthPage> with AuthPageMixin {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _buildTabs(locale),
-          const Gap(22),
+          Gap(22),
           if (selectedAuthType == 'register') ...[
                   _fieldLabel(AuthPageLocalization.get('fullName', locale)),
-                  const Gap(8),
+                  Gap(8),
                   _iconField(
                     icon: Icons.person_outline,
                     hasError: _nameError != null,
@@ -719,7 +747,7 @@ class _AuthPageState extends State<AuthPage> with AuthPageMixin {
                       style: _inputTextStyle,
                       cursorColor: _kPrimary,
                       cursorWidth: 1.6,
-                      cursorRadius: const Radius.circular(2),
+                      cursorRadius: Radius.circular(2),
                       decoration: _innerDecoration(
                         AuthPageLocalization.get('enterName', locale),
                       ),
@@ -731,10 +759,10 @@ class _AuthPageState extends State<AuthPage> with AuthPageMixin {
                     ),
                   ),
                   _helperOrError(error: _nameError),
-                  const Gap(18),
+                  Gap(18),
                 ],
                 _fieldLabel(AuthPageLocalization.get('phoneNumber', locale)),
-                const Gap(8),
+                Gap(8),
                 _iconField(
                   icon: Icons.phone_in_talk_outlined,
                   hasError: _phoneError != null,
@@ -746,7 +774,7 @@ class _AuthPageState extends State<AuthPage> with AuthPageMixin {
                     style: _inputTextStyle,
                     cursorColor: _kPrimary,
                     cursorWidth: 1.6,
-                    cursorRadius: const Radius.circular(2),
+                    cursorRadius: Radius.circular(2),
                     decoration: _innerDecoration("(__) ___-__-__").copyWith(
                       prefixText: "+998 ",
                       prefixStyle: _inputTextStyle,
@@ -766,10 +794,10 @@ class _AuthPageState extends State<AuthPage> with AuthPageMixin {
                   ),
                 ),
                 _helperOrError(error: _phoneError),
-                const Gap(18),
+                Gap(18),
                 if (selectedAuthType == 'register') ...[
                   _fieldLabel(AuthPageLocalization.get('role', locale)),
-                  const Gap(8),
+                  Gap(8),
                   _selectorField(
                     icon: selectedRole != null
                         ? _getRoleIcon(selectedRole!)
@@ -781,9 +809,9 @@ class _AuthPageState extends State<AuthPage> with AuthPageMixin {
                   ),
                   if (selectedRole ==
                       AuthPageLocalization.get('student', locale)) ...[
-                    const Gap(18),
+                    Gap(18),
                     _fieldLabel(AuthPageLocalization.get('class', locale)),
-                    const Gap(8),
+                    Gap(8),
                     _selectorField(
                       icon: Icons.school_outlined,
                       text: selectedGrade != null
@@ -795,11 +823,11 @@ class _AuthPageState extends State<AuthPage> with AuthPageMixin {
                       onTap: () => _showGradeBottomSheet(locale),
                     ),
                   ],
-                  const Gap(24),
+                  Gap(24),
                 ],
                 if (selectedAuthType == 'login') ...[
                   _fieldLabel(AuthPageLocalization.get('password', locale)),
-                  const Gap(8),
+                  Gap(8),
                   _iconField(
                     icon: Icons.lock_outline_rounded,
                     hasError: _passwordError != null,
@@ -811,7 +839,7 @@ class _AuthPageState extends State<AuthPage> with AuthPageMixin {
                       style: _inputTextStyle,
                       cursorColor: _kPrimary,
                       cursorWidth: 1.6,
-                      cursorRadius: const Radius.circular(2),
+                      cursorRadius: Radius.circular(2),
                       decoration: _innerDecoration(
                         AuthPageLocalization.get('enterPassword', locale),
                       ),
@@ -838,7 +866,7 @@ class _AuthPageState extends State<AuthPage> with AuthPageMixin {
                     ),
                   ),
                   _helperOrError(error: _passwordError),
-                  const Gap(16),
+                  Gap(16),
                   Row(
                     children: [
                       SizedBox(
@@ -856,23 +884,23 @@ class _AuthPageState extends State<AuthPage> with AuthPageMixin {
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(6),
                           ),
-                          side: const BorderSide(
-                            color: Color(0xFF94A3B8),
+                          side: BorderSide(
+                            color: AppPalette.muted,
                             width: 1.6,
                           ),
                           activeColor: _kPrimary,
                         ),
                       ),
-                      const Gap(10),
+                      Gap(10),
                       Text(
                         AuthPageLocalization.get('rememberMe', locale),
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w500,
                           color: _kInk,
                         ),
                       ),
-                      const Spacer(),
+                      Spacer(),
                       TextButton(
                         onPressed: () {
                           Navigator.pushNamed(
@@ -888,7 +916,7 @@ class _AuthPageState extends State<AuthPage> with AuthPageMixin {
                         ),
                         child: Text(
                           AuthPageLocalization.get('forgotPassword', locale),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
                           ),
@@ -896,15 +924,15 @@ class _AuthPageState extends State<AuthPage> with AuthPageMixin {
                       ),
                     ],
                   ),
-                  const Gap(24),
+                  Gap(24),
                 ],
                 _buildSubmitButton(locale),
                 if (selectedAuthType == 'register') ...[
-                  const Gap(16),
+                  Gap(16),
                   RichText(
                     textAlign: TextAlign.center,
                     text: TextSpan(
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
                         color: _kMuted,
                         height: 1.5,
@@ -915,7 +943,7 @@ class _AuthPageState extends State<AuthPage> with AuthPageMixin {
                         ),
                         TextSpan(
                           text: AuthPageLocalization.get('termsOfUse', locale),
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: _kPrimary,
                             fontWeight: FontWeight.w600,
                           ),
@@ -926,7 +954,7 @@ class _AuthPageState extends State<AuthPage> with AuthPageMixin {
                         TextSpan(
                           text:
                               AuthPageLocalization.get('privacyPolicy', locale),
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: _kPrimary,
                             fontWeight: FontWeight.w600,
                           ),
@@ -947,10 +975,16 @@ class _AuthPageState extends State<AuthPage> with AuthPageMixin {
   // Tab: Tizimga kirish / Ro'yxatdan o'tish
   // ---------------------------------------------------------------------------
   Widget _buildTabs(String locale) {
-    return SizedBox(
-      height: 56,
+    return Container(
+      height: 58,
       width: double.infinity,
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: _kFieldFill,
+        borderRadius: BorderRadius.circular(29),
+      ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _tabItem(
             label: AuthPageLocalization.get('systemEnter', locale),
@@ -983,36 +1017,23 @@ class _AuthPageState extends State<AuthPage> with AuthPageMixin {
   }) {
     return Expanded(
       child: GestureDetector(
-        onTap: onTap,
+        onTap: () {
+          if (!isActive) HapticFeedback.selectionClick();
+          onTap();
+        },
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
-          height: 56,
           decoration: BoxDecoration(
-            gradient: isActive
-                ? const LinearGradient(
-                    colors: [_kPrimaryLight, _kPrimaryDark],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  )
-                : null,
-            borderRadius: BorderRadius.circular(18),
-            boxShadow: isActive
-                ? [
-                    BoxShadow(
-                      color: _kPrimary.withOpacity(0.30),
-                      blurRadius: 12,
-                      offset: const Offset(0, 4),
-                    ),
-                  ]
-                : null,
+            color: isActive ? _kInk : Colors.transparent,
+            borderRadius: BorderRadius.circular(25),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Icon(
                 icon,
-                size: 20,
-                color: isActive ? Colors.white : _kMuted,
+                size: 19,
+                color: isActive ? Colors.white : AppPalette.muted,
               ),
               const Gap(8),
               Flexible(
@@ -1022,8 +1043,8 @@ class _AuthPageState extends State<AuthPage> with AuthPageMixin {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                    color: isActive ? Colors.white : _kMuted,
+                    fontWeight: FontWeight.w800,
+                    color: isActive ? Colors.white : AppPalette.muted,
                   ),
                 ),
               ),
@@ -1037,7 +1058,7 @@ class _AuthPageState extends State<AuthPage> with AuthPageMixin {
   // ---------------------------------------------------------------------------
   // Input yordamchilari
   // ---------------------------------------------------------------------------
-  static const TextStyle _inputTextStyle = TextStyle(
+  static TextStyle get _inputTextStyle => TextStyle(
     fontSize: 16,
     fontWeight: FontWeight.w500,
     color: _kInk,
@@ -1046,7 +1067,7 @@ class _AuthPageState extends State<AuthPage> with AuthPageMixin {
   Widget _fieldLabel(String text) {
     return Text(
       text,
-      style: const TextStyle(
+      style: TextStyle(
         fontSize: 15,
         fontWeight: FontWeight.w700,
         color: _kInk,
@@ -1057,10 +1078,10 @@ class _AuthPageState extends State<AuthPage> with AuthPageMixin {
   InputDecoration _innerDecoration(String hint) {
     return InputDecoration(
       hintText: hint,
-      hintStyle: const TextStyle(
+      hintStyle: TextStyle(
         fontSize: 16,
         fontWeight: FontWeight.w400,
-        color: Color(0xFF9AA7BC),
+        color: AppPalette.muted,
       ),
       isDense: true,
       // Global inputDecorationTheme'da `filled: true` va kulrang fillColor bor —
@@ -1069,7 +1090,7 @@ class _AuthPageState extends State<AuthPage> with AuthPageMixin {
       fillColor: Colors.transparent,
       hoverColor: Colors.transparent,
       // Theme'dagi minHeight/maxHeight 56 cheklovini ham bekor qilamiz.
-      constraints: const BoxConstraints(),
+      constraints: BoxConstraints(),
       border: InputBorder.none,
       enabledBorder: InputBorder.none,
       focusedBorder: InputBorder.none,
@@ -1080,7 +1101,7 @@ class _AuthPageState extends State<AuthPage> with AuthPageMixin {
     );
   }
 
-  /// Chap tomonda ko'k ikonka kvadrati bo'lgan input
+  /// Chap tomonda qora ikonka kvadrati (to'q sariq ikonka) bo'lgan input
   Widget _iconField({
     required IconData icon,
     required Widget child,
@@ -1088,47 +1109,41 @@ class _AuthPageState extends State<AuthPage> with AuthPageMixin {
     required bool isFocused,
     Widget? trailing,
   }) {
-    return Container(
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 150),
       height: 64,
       decoration: BoxDecoration(
-        color: hasError ? const Color(0xFFFFF6F6) : _kFieldFill,
-        borderRadius: BorderRadius.circular(18),
+        color: hasError ? _kError.withValues(alpha: 0.06) : _kFieldFill,
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(
           color: hasError
               ? _kError
               : isFocused
-                  ? _kPrimary
-                  : _kBorder,
-          width: hasError || isFocused ? 1.4 : 1,
+                  ? AppPalette.accent
+                  : Colors.transparent,
+          width: 1.5,
         ),
       ),
       child: Row(
         children: [
-          Container(
-            width: 48,
-            height: 48,
-            margin: const EdgeInsets.only(left: 7, right: 12),
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [_kPrimaryLight, _kPrimaryDark],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.circular(14),
-              boxShadow: [
-                BoxShadow(
-                  color: _kPrimary.withOpacity(0.25),
-                  blurRadius: 8,
-                  offset: const Offset(0, 3),
-                ),
-              ],
-            ),
-            child: Icon(icon, color: Colors.white, size: 22),
-          ),
+          _fieldTile(icon),
           Expanded(child: child),
           if (trailing != null) trailing else const Gap(12),
         ],
       ),
+    );
+  }
+
+  Widget _fieldTile(IconData icon) {
+    return Container(
+      width: 48,
+      height: 48,
+      margin: const EdgeInsets.only(left: 7, right: 12),
+      decoration: BoxDecoration(
+        color: AppPalette.midnight,
+        borderRadius: BorderRadius.circular(15),
+      ),
+      child: Icon(icon, color: AppPalette.accent, size: 22),
     );
   }
 
@@ -1145,41 +1160,28 @@ class _AuthPageState extends State<AuthPage> with AuthPageMixin {
         height: 64,
         decoration: BoxDecoration(
           color: _kFieldFill,
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: isSelected ? _kPrimary : _kBorder,
-            width: isSelected ? 1.4 : 1,
+            color: isSelected ? AppPalette.accent : Colors.transparent,
+            width: 1.5,
           ),
         ),
         child: Row(
           children: [
-            Container(
-              width: 48,
-              height: 48,
-              margin: const EdgeInsets.only(left: 7, right: 12),
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [_kPrimaryLight, _kPrimaryDark],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: Icon(icon, color: Colors.white, size: 22),
-            ),
+            _fieldTile(icon),
             Expanded(
               child: Text(
                 text,
                 style: TextStyle(
                   fontSize: 16,
-                  fontWeight: FontWeight.w500,
-                  color: isSelected ? _kInk : const Color(0xFF9AA7BC),
+                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                  color: isSelected ? _kInk : AppPalette.muted,
                 ),
               ),
             ),
             const Icon(
               Icons.keyboard_arrow_down_rounded,
-              color: _kMuted,
+              color: AppPalette.muted,
               size: 24,
             ),
             const Gap(12),
@@ -1191,9 +1193,9 @@ class _AuthPageState extends State<AuthPage> with AuthPageMixin {
 
   Widget _helperOrError({String? error, String? helper}) {
     final text = error ?? helper;
-    if (text == null) return const SizedBox.shrink();
+    if (text == null) return SizedBox.shrink();
     return Padding(
-      padding: const EdgeInsets.only(top: 8, left: 4),
+      padding: EdgeInsets.only(top: 8, left: 4),
       child: Text(
         text,
         style: TextStyle(
@@ -1223,21 +1225,14 @@ class _AuthPageState extends State<AuthPage> with AuthPageMixin {
             height: 62,
             width: double.infinity,
             decoration: BoxDecoration(
-              gradient: enabled
-                  ? const LinearGradient(
-                      colors: [_kPrimaryLight, _kPrimaryDark],
-                      begin: Alignment.centerLeft,
-                      end: Alignment.centerRight,
-                    )
-                  : null,
-              color: enabled ? null : const Color(0xFFD8E1F0),
-              borderRadius: BorderRadius.circular(18),
+              color: enabled ? AppPalette.accent : _kTrack,
+              borderRadius: BorderRadius.circular(31),
               boxShadow: enabled
                   ? [
                       BoxShadow(
-                        color: _kPrimary.withOpacity(0.32),
-                        blurRadius: 18,
-                        offset: const Offset(0, 8),
+                        color: AppPalette.accent.withValues(alpha: 0.38),
+                        blurRadius: 22,
+                        offset: const Offset(0, 10),
                       ),
                     ]
                   : null,
@@ -1258,9 +1253,8 @@ class _AuthPageState extends State<AuthPage> with AuthPageMixin {
                             : AuthPageLocalization.get('registration', locale),
                         style: TextStyle(
                           fontSize: 17,
-                          fontWeight: FontWeight.w700,
-                          color:
-                              enabled ? Colors.white : const Color(0xFF8B9BB4),
+                          fontWeight: FontWeight.w900,
+                          color: enabled ? Colors.white : AppPalette.muted,
                         ),
                       ),
                       Positioned(
@@ -1269,16 +1263,16 @@ class _AuthPageState extends State<AuthPage> with AuthPageMixin {
                           width: 46,
                           height: 46,
                           decoration: BoxDecoration(
-                            color:
-                                Colors.white.withOpacity(enabled ? 0.22 : 0.35),
+                            color: Colors.white
+                                .withValues(alpha: enabled ? 1.0 : 0.5),
                             shape: BoxShape.circle,
                           ),
                           child: Icon(
                             Icons.arrow_forward_rounded,
                             size: 22,
                             color: enabled
-                                ? Colors.white
-                                : const Color(0xFF8B9BB4),
+                                ? AppPalette.accent
+                                : AppPalette.muted,
                           ),
                         ),
                       ),
@@ -1295,22 +1289,15 @@ class _AuthPageState extends State<AuthPage> with AuthPageMixin {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Container(
-            width: 22,
-            height: 22,
-            decoration: const BoxDecoration(
-              color: _kPrimary,
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(Icons.check, color: Colors.white, size: 14),
-          ),
+          const Icon(Icons.verified_user_outlined,
+              color: AppPalette.accent, size: 20),
           const Gap(8),
           Text(
             AuthPageLocalization.get('dataProtected', locale),
             style: const TextStyle(
               fontSize: 14,
-              fontWeight: FontWeight.w500,
-              color: _kPrimary,
+              fontWeight: FontWeight.w600,
+              color: AppPalette.muted,
             ),
           ),
         ],

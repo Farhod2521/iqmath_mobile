@@ -59,7 +59,10 @@ class _AppState extends State<App> {
               title: 'my_flutter_template',
               debugShowCheckedModeBanner: false,
               navigatorKey: rootNavigatorKey,
-              themeMode: state.themeMode,
+              // Qorong'i rejim AppPalette orqali sahifalarning o'zida qo'llanadi
+              // (qarang: core/theme/app_palette.dart). Dark ThemeData yoqilsa,
+              // hali moslashtirilmagan sahifalarda matnlar ko'rinmay qoladi.
+              themeMode: ThemeMode.light,
               theme: state.lightTheme,
               darkTheme: state.darkTheme,
               onUnknownRoute: (settings) => PageRouteBuilder(

@@ -1,5 +1,4 @@
-import 'package:my_flutter_template/core/theme/app_text_style.dart';
-import 'package:my_flutter_template/core/theme/colors/app_colors.dart';
+import 'package:my_flutter_template/core/theme/app_palette.dart';
 import 'package:my_flutter_template/generated/l10n.dart';
 import 'package:flutter/cupertino.dart';
 
@@ -13,14 +12,12 @@ class BiometricsWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final localization = AppLocalization.of(context);
     return Container(
-      height: 50,
-      width: 256,
+      height: 54,
+      width: 270,
+      padding: const EdgeInsets.only(left: 18, right: 8),
       decoration: BoxDecoration(
-        color: context.color.bg1,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(
-          color: context.color.mainText5,
-        ),
+        color: AppPalette.iconBg,
+        borderRadius: BorderRadius.circular(27),
       ),
       child: FittedBox(
         fit: BoxFit.scaleDown,
@@ -30,13 +27,16 @@ class BiometricsWidget extends StatelessWidget {
           children: [
             Text(
               localization.turn_on_biometric,
-              style: context.textStyle.fontSize16FontWeight500.copyWith(
-                color: context.color.secondaryColor,
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
+                color: AppPalette.text,
               ),
             ),
+            const SizedBox(width: 12),
             CupertinoSwitch(
               value: value,
-              activeColor: context.color.primaryColor1,
+              activeColor: AppPalette.accent,
               onChanged: onChanged,
             ),
           ],

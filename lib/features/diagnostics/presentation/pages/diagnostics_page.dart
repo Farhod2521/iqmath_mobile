@@ -7,7 +7,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:gap/gap.dart';
-import 'package:my_flutter_template/core/theme/colors/app_colors.dart';
 import 'package:my_flutter_template/features/diagnostics/data/models/subject.dart';
 
 import '../../../../constants/constants.dart';
@@ -172,29 +171,19 @@ class _DiagnosticsPageState extends State<DiagnosticsPage> {
             leading: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
+                // Ilova uslubi: qora quti, to'q sariq ikonka
                 Container(
-                  padding: const EdgeInsets.all(6),
+                  padding: const EdgeInsets.all(7),
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFF007AFF), Color(0xFF5856D6)],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
+                    color: const Color(0xFF0B0D14),
                     borderRadius: BorderRadius.circular(12),
-                    boxShadow: [
-                      BoxShadow(
-                        color: const Color(0xFF007AFF).withValues(alpha: 0.3),
-                        blurRadius: 8,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
                   ),
                   child: SvgPicture.asset(
                     Assets.svgChartDiagram,
-                    colorFilter: ColorFilter.mode(
-                        context.color.white, BlendMode.srcIn),
-                    width: 28,
-                    height: 28,
+                    colorFilter: const ColorFilter.mode(
+                        Color(0xFFFF5A1F), BlendMode.srcIn),
+                    width: 26,
+                    height: 26,
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -202,9 +191,9 @@ class _DiagnosticsPageState extends State<DiagnosticsPage> {
                   DiagnosticTexts.get(locale, 'diagnostics'),
                   style: const TextStyle(
                     fontSize: 24,
-                    fontWeight: FontWeight.w600,
-                    color: CupertinoColors.black,
-                    letterSpacing: 0.3,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF0B0D14),
+                    letterSpacing: -0.5,
                   ),
                 ),
               ],
@@ -311,8 +300,8 @@ class _DiagnosticsPageState extends State<DiagnosticsPage> {
             CupertinoButton(
               onPressed: _fetchSubjects,
               padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 12),
-              borderRadius: BorderRadius.circular(12),
-              color: const Color(0xFF007AFF),
+              borderRadius: BorderRadius.circular(24),
+              color: const Color(0xFF0B0D14),
               child: Text(
                 DiagnosticTexts.get(locale, 'reload'),
                 style: const TextStyle(fontWeight: FontWeight.w600),
@@ -524,28 +513,11 @@ class _DiagnosticCardState extends State<_DiagnosticCard>
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               ClipRRect(
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(17),
                 child: AspectRatio(
                   aspectRatio: 1920 / 819,
-                  child: Container(
-                    color: const Color(0xFFF4F7FC),
-                    child: subject.imageUz.isNotEmpty
-                        ? Image.network(
-                            'https://api.iqmath.uz${subject.imageUz}',
-                            fit: BoxFit.contain,
-                            loadingBuilder: (context, child, progress) =>
-                                progress == null
-                                    ? child
-                                    : const Center(
-                                        child: CupertinoActivityIndicator(
-                                            radius: 9)),
-                            errorBuilder: (_, __, ___) => Icon(
-                                CupertinoIcons.book_fill,
-                                color: accent.withValues(alpha: 0.6)),
-                          )
-                        : Icon(CupertinoIcons.book_fill,
-                            color: accent.withValues(alpha: 0.6)),
-                  ),
+                  // Ilovaning o'z muqovasi (Kurslar sahifasi bilan bir xil)
+                  child: BookCover(subject: name, gradeLabel: gradeLabel),
                 ),
               ),
               Expanded(

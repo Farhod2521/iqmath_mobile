@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart';
-import 'package:my_flutter_template/core/extension/extensions.dart';
 import 'package:my_flutter_template/core/app_bloc/app_bloc.dart';
-import 'package:my_flutter_template/core/theme/colors/app_colors.dart';
+import 'package:my_flutter_template/core/theme/app_palette.dart';
+import 'package:my_flutter_template/core/widgets/swords_icon.dart';
 import 'package:my_flutter_template/features/main/presentation/bloc/main_bloc.dart';
 import 'package:my_flutter_template/features/main/presentation/pages/main_page.dart';
 import 'package:my_flutter_template/router/app_routes.dart';
@@ -13,12 +13,12 @@ import 'dart:io' show Platform;
 import '../../../../generated/l10n.dart';
 import '../../../../injector_container.dart';
 
-const String _navImgHome = 'assets/images/navbar1.png';
-const String _navImgCourses = 'assets/images/navbar2.png';
-const String _navImgDiagnostics = 'assets/images/navbar3.png';
-const String _navImgBattle = 'assets/images/navbar4.png';
-// Bo'sh chetlari kesilgan versiya — kubok va barglar to'liq, kattaroq ko'rinadi
-const String _navImgLiga = 'assets/images/navbar_liga_fit.png';
+/// Pastki menyuning balandligi (tizim chetidan tashqari).
+/// Bosh sahifa ham shu qiymat bo'yicha joy qoldiradi.
+const double kMainNavBarHeight = 64;
+
+const Color _kNavMuted = AppPalette.muted;
+const Color _kNavAccent = AppPalette.accent;
 
 class CustomBottomAppBar extends StatefulWidget {
   final List<Destination> destinations;
@@ -40,7 +40,7 @@ class _CustomBottomAppBarState extends State<CustomBottomAppBar> {
   @override
   Widget build(BuildContext context) {
     final localization = AppLocalization.of(context);
-    double bottomAppBarHeight = 82.0.width;
+    const double bottomAppBarHeight = kMainNavBarHeight;
 
     // MediaQuery orqali viewInsets va padding ni olamiz
     final viewInsets = MediaQuery.of(context).viewInsets.bottom;
@@ -56,21 +56,28 @@ class _CustomBottomAppBarState extends State<CustomBottomAppBar> {
     final coursesTitle = isRu ? 'Курсы' : widget.destinations[1].title;
     final testTitle = isRu ? 'Тест' : 'Test';
 
+    // Yorug'/qorong'i rejim almashganda menyu qayta chiziladi
+    context.select<AppBloc, ThemeMode?>((bloc) => bloc.state.themeMode);
+
     return BlocBuilder<MainBloc, MainState>(
       builder: (context, state) {
         return Container(
           height: bottomAppBarHeight + additionalPadding,
-          color: Colors.white,
           padding: EdgeInsets.only(bottom: additionalPadding),
+          decoration: BoxDecoration(
+            color: AppPalette.surface,
+            border: Border(top: BorderSide(color: AppPalette.hairline)),
+          ),
           child: Container(
             height: bottomAppBarHeight,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            padding: const EdgeInsets.symmetric(horizontal: 8),
             child: LayoutBuilder(builder: (context, constraints) {
               return Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   BottomAppItem(
-                    imageAsset: _navImgHome,
+                    icon: const Icon(Icons.home_outlined),
+                    selectedIcon: const Icon(Icons.home_rounded),
                     title: homeTitle,
                     isSelected: state.currentPage.isHome,
                     itemIndex: 0,
@@ -92,7 +99,8 @@ class _CustomBottomAppBarState extends State<CustomBottomAppBar> {
                     },
                   ),
                   BottomAppItem(
-                    imageAsset: _navImgCourses,
+                    icon: const Icon(Icons.menu_book_outlined),
+                    selectedIcon: const Icon(Icons.menu_book_rounded),
                     title: coursesTitle,
                     isSelected: state.currentPage.isSubject,
                     itemIndex: 1,
@@ -109,7 +117,8 @@ class _CustomBottomAppBarState extends State<CustomBottomAppBar> {
                     },
                   ),
                   BottomAppItem(
-                    imageAsset: _navImgDiagnostics,
+                    icon: const Icon(Icons.assignment_outlined),
+                    selectedIcon: const Icon(Icons.assignment_rounded),
                     title: testTitle,
                     isSelected: state.currentPage.isDiagnostics,
                     itemIndex: 2,
@@ -127,8 +136,7 @@ class _CustomBottomAppBarState extends State<CustomBottomAppBar> {
                   ),
                   // Matematik Liga — saytdagi /dashboard/student/liga (alohida sahifa sifatida ochiladi)
                   BottomAppItem(
-                    imageAsset: _navImgLiga,
-                    iconWidth: 50,
+                    icon: const Icon(Icons.emoji_events_outlined),
                     title: context.read<AppBloc>().state.appLocale == 'ru' ? 'Лига' : 'Liga',
                     isSelected: false,
                     itemIndex: 3,
@@ -140,7 +148,7 @@ class _CustomBottomAppBarState extends State<CustomBottomAppBar> {
                     },
                   ),
                   BottomAppItem(
-                    imageAsset: _navImgBattle,
+                    icon: const SwordsIcon(size: 24, color: _kNavMuted),
                     title: 'Battle',
                     isSelected: false,
                     itemIndex: 3,
@@ -169,11 +177,10 @@ class BottomAppItem extends StatelessWidget {
   final bool isSelected;
   final VoidCallback onTap;
   final VoidCallback? onLongPress;
-  final String imageAsset;
-  final double iconSize;
 
-  /// Keng rasmlar uchun (masalan, Liga kubogi barglari bilan); berilmasa — kvadrat
-  final double? iconWidth;
+  /// Ingichka chiziqli ikonka; tanlanganda [selectedIcon] (berilsa) ko'rsatiladi.
+  final Widget icon;
+  final Widget? selectedIcon;
   final int itemIndex;
 
   const BottomAppItem({
@@ -182,16 +189,14 @@ class BottomAppItem extends StatelessWidget {
     required this.isSelected,
     required this.onTap,
     required this.itemIndex,
-    required this.imageAsset,
+    required this.icon,
+    this.selectedIcon,
     this.onLongPress,
-    this.iconSize = 32,
-    this.iconWidth,
   });
 
   @override
   Widget build(BuildContext context) {
-    final Color selectedColor = context.color.primaryColor1;
-    const Color unselectedTextColor = Color(0xFF8A8A8E);
+    final color = isSelected ? AppPalette.text : _kNavMuted;
 
     return Expanded(
       child: Semantics(
@@ -207,43 +212,37 @@ class BottomAppItem extends StatelessWidget {
             HapticFeedback.vibrate();
             onLongPress?.call();
           },
-          borderRadius: BorderRadius.circular(16),
           splashColor: Colors.transparent,
           highlightColor: Colors.transparent,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-              decoration: BoxDecoration(
-                color: isSelected
-                    ? selectedColor.withOpacity(0.12)
-                    : Colors.transparent,
-                borderRadius: BorderRadius.circular(14),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              IconTheme(
+                data: IconThemeData(size: 24, color: color),
+                child: isSelected ? (selectedIcon ?? icon) : icon,
               ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Image.asset(
-                    imageAsset,
-                    height: iconSize,
-                    width: iconWidth ?? iconSize,
-                    fit: BoxFit.contain,
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                      color: isSelected ? selectedColor : unselectedTextColor,
-                    ),
-                  ),
-                ],
+              const SizedBox(height: 3),
+              Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                  color: color,
+                ),
               ),
-            ),
+              const SizedBox(height: 4),
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                width: 4,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: isSelected ? _kNavAccent : Colors.transparent,
+                  shape: BoxShape.circle,
+                ),
+              ),
+            ],
           ),
         ),
       ),

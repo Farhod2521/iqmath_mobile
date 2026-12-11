@@ -3,13 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:my_flutter_template/core/theme/app_palette.dart';
 
-const Color _kPrimary = Color(0xFF2563EB);
-const Color _kKeyBg = Color(0xFFEEF3FF);
-const Color _kKeyText = Color(0xFF0F172A);
-const Color _kIcon = Color(0xFF475569);
+/// Ilova uslubi: kulrang tugma, bosilganda to'q sariq + oq raqam.
+const Color _kPrimary = AppPalette.accent;
 
-/// Dumaloq raqam tugmasi: oddiy holatda och ko'k, bosilganda to'q ko'k + oq raqam.
+/// Dumaloq raqam tugmasi: oddiy holatda och kulrang, bosilganda to'q sariq + oq raqam.
 class ButtonItem extends StatefulWidget {
   final int? number;
   final String? icon;
@@ -50,10 +49,10 @@ class _ButtonItemState extends State<ButtonItem> {
     final isEmpty = widget.number == null && widget.icon == null;
     if (isEmpty) return const SizedBox(width: 72, height: 72);
 
-    // Backspace bosilganda ko'k bo'lmaydi — faqat biroz quyuqlashadi
+    // Backspace bosilganda rangli bo'lmaydi — faqat biroz quyuqlashadi
     final bg = _pressed
-        ? (isBackspace ? const Color(0xFFDDE6FB) : _kPrimary)
-        : (isBackspace ? Colors.transparent : _kKeyBg);
+        ? (isBackspace ? AppPalette.track : _kPrimary)
+        : (isBackspace ? Colors.transparent : AppPalette.iconBg);
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
@@ -88,7 +87,8 @@ class _ButtonItemState extends State<ButtonItem> {
               ? SvgPicture.asset(
                   widget.icon!,
                   fit: BoxFit.scaleDown,
-                  colorFilter: const ColorFilter.mode(_kIcon, BlendMode.srcIn),
+                  colorFilter:
+                      ColorFilter.mode(AppPalette.text, BlendMode.srcIn),
                   height: 26,
                   width: 26,
                 )
@@ -97,7 +97,7 @@ class _ButtonItemState extends State<ButtonItem> {
                   style: TextStyle(
                     fontSize: 26,
                     fontWeight: FontWeight.w600,
-                    color: _pressed ? Colors.white : _kKeyText,
+                    color: _pressed ? Colors.white : AppPalette.text,
                     height: 1,
                   ),
                   child: Text(widget.number.toString()),

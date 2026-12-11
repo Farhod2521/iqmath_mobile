@@ -104,17 +104,12 @@ class DeviceIcon extends StatelessWidget {
       width: 44,
       height: 44,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
-        color: active ? null : const Color(0xFFCBD5E1),
-        gradient: active
-            ? const LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [Color(0xFF60A5FA), Color(0xFF2563EB)],
-              )
-            : null,
+        borderRadius: BorderRadius.circular(14),
+        color: active ? const Color(0xFF0B0D14) : const Color(0xFFE8E8EC),
       ),
-      child: Icon(_icon, color: Colors.white, size: 22),
+      child: Icon(_icon,
+          color: active ? const Color(0xFFFF5A1F) : const Color(0xFF8A8F98),
+          size: 22),
     );
   }
 }

@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_shake_animated/flutter_shake_animated.dart';
+import 'package:my_flutter_template/core/theme/app_palette.dart';
 
-const Color _kPrimary = Color(0xFF2563EB);
-const Color _kBoxBg = Color(0xFFF1F5FF);
-const Color _kBoxBorder = Color(0xFFE2E8F5);
-const Color _kDot = Color(0xFF0F172A);
 const Color _kError = Color(0xFFDC3545);
 
-/// 4 ta katak: to'ldirilgani ichida nuqta, navbatdagisi ko'k ramkada.
+/// 4 ta katak: to'ldirilgani ichida nuqta, navbatdagisi qora (qorong'i
+/// rejimda oq) ramkada, to'ldirilganlari to'q sariq ramkada.
 class PinIndicator extends StatelessWidget {
   final List<int> pin;
   final bool isCorrectPin;
@@ -32,10 +30,10 @@ class PinIndicator extends StatelessWidget {
           final borderColor = !isCorrectPin
               ? _kError
               : active
-                  ? _kPrimary
+                  ? AppPalette.text
                   : filled
-                      ? _kPrimary.withOpacity(0.35)
-                      : _kBoxBorder;
+                      ? AppPalette.accent.withValues(alpha: 0.6)
+                      : AppPalette.hairline;
 
           return Padding(
             padding: const EdgeInsets.symmetric(horizontal: 7),
@@ -46,16 +44,16 @@ class PinIndicator extends StatelessWidget {
               width: 46,
               decoration: BoxDecoration(
                 color: !isCorrectPin
-                    ? const Color(0xFFFFF1F2)
+                    ? _kError.withValues(alpha: 0.08)
                     : active
-                        ? Colors.white
-                        : _kBoxBg,
+                        ? AppPalette.surface
+                        : AppPalette.iconBg,
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(color: borderColor, width: active ? 2 : 1.5),
-                boxShadow: active && isCorrectPin
+                boxShadow: active && isCorrectPin && !AppPalette.isDark
                     ? [
                         BoxShadow(
-                          color: _kPrimary.withOpacity(0.18),
+                          color: AppPalette.ink.withValues(alpha: 0.10),
                           blurRadius: 12,
                           offset: const Offset(0, 4),
                         ),
@@ -72,7 +70,7 @@ class PinIndicator extends StatelessWidget {
                     width: 10,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: isCorrectPin ? _kDot : _kError,
+                      color: isCorrectPin ? AppPalette.text : _kError,
                     ),
                   ),
                 ),

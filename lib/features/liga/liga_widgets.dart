@@ -2,16 +2,17 @@ import 'package:flutter/material.dart';
 
 /// Liga ranglari — saytdagi (#1F7AEC, #191C1D, #64748B ...) bilan bir xil
 class LigaColors {
-  static const primary = Color(0xFF1F7AEC);
-  static const primarySoft = Color(0xFFEAF3FF);
-  static const ink = Color(0xFF191C1D);
-  static const muted = Color(0xFF64748B);
-  static const text = Color(0xFF475569);
-  static const border = Color(0xFFE6ECF7);
-  static const rowBorder = Color(0xFFE3EAF6);
-  static const soft = Color(0xFFF7FAFE);
-  static const chip = Color(0xFFF1F5FB);
-  static const bg = Color(0xFFF5F8FE);
+  // Ilovaning qora + to'q sariq palitrasi (AppPalette bilan bir xil)
+  static const primary = Color(0xFFFF5A1F);
+  static const primarySoft = Color(0xFFFFEEE6);
+  static const ink = Color(0xFF0B0D14);
+  static const muted = Color(0xFF8A8F98);
+  static const text = Color(0xFF4A4F58);
+  static const border = Color(0xFFEDEDF0);
+  static const rowBorder = Color(0xFFEDEDF0);
+  static const soft = Color(0xFFF5F5F7);
+  static const chip = Color(0xFFF1F1F4);
+  static const bg = Color(0xFFF5F5F7);
   static const green = Color(0xFF15803D);
   static const greenSoft = Color(0xFFE7F8EF);
   static const red = Color(0xFFDC2626);
@@ -37,7 +38,7 @@ class LigaCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(24),
         border: Border.all(color: LigaColors.border),
         boxShadow: [
-          BoxShadow(color: LigaColors.primary.withOpacity(0.10), blurRadius: 30, offset: const Offset(0, 14)),
+          BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 18, offset: const Offset(0, 6)),
         ],
       ),
       child: child,
@@ -64,7 +65,7 @@ class LigaCardHead extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: LigaColors.ink)),
+              Text(title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: LigaColors.ink)),
               if (text != null)
                 Text(text!, style: const TextStyle(fontSize: 13, color: LigaColors.muted, height: 1.3)),
             ],
@@ -77,7 +78,7 @@ class LigaCardHead extends StatelessWidget {
 }
 
 class LigaIconBox extends StatelessWidget {
-  const LigaIconBox({super.key, required this.icon, this.size = 44, this.color = LigaColors.primary, this.bg = LigaColors.primarySoft});
+  const LigaIconBox({super.key, required this.icon, this.size = 44, this.color = LigaColors.primary, this.bg = LigaColors.ink});
 
   final IconData icon;
   final double size;
@@ -117,7 +118,7 @@ class LigaMedal extends StatelessWidget {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: medal ? null : const Color(0xFFEEF3FA),
+        color: medal ? null : LigaColors.chip,
         gradient: medal
             ? LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: _gradients[place - 1])
             : null,
@@ -130,7 +131,8 @@ class LigaMedal extends StatelessWidget {
   }
 }
 
-/// Sahifa boshi: ikonka, sarlavha, izoh va o'ngda kubok rasmi (saytdagi LigaHero)
+/// Sahifa boshi: qora karta — orqaga tugmasi, sarlavha, izoh va o'ngda
+/// to'q sariq kubok bezagi (ilovaning yangi qora + to'q sariq uslubi)
 class LigaHero extends StatelessWidget {
   const LigaHero({super.key, required this.title, required this.subtitle, this.onBack});
 
@@ -138,72 +140,118 @@ class LigaHero extends StatelessWidget {
   final String subtitle;
   final VoidCallback? onBack;
 
+  static Widget _tile(Widget child, {required double size, required double angle, bool accent = false}) {
+    return Transform.rotate(
+      angle: angle,
+      child: Container(
+        width: size,
+        height: size,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: accent ? LigaColors.primary : Colors.white.withOpacity(0.04),
+          borderRadius: BorderRadius.circular(size * 0.28),
+          border: accent ? null : Border.all(color: Colors.white.withOpacity(0.14), width: 1.2),
+          boxShadow: accent
+              ? [BoxShadow(color: LigaColors.primary.withOpacity(0.45), blurRadius: 22, offset: const Offset(0, 8))]
+              : null,
+        ),
+        child: child,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 132,
+      height: 140,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
-        gradient: const LinearGradient(
-          begin: Alignment.centerLeft,
-          end: Alignment.centerRight,
-          colors: [Colors.white, Color(0xFFEFF5FF), Color(0xFFDDEAFF)],
-        ),
-        border: Border.all(color: LigaColors.border),
+        color: LigaColors.ink,
+        borderRadius: BorderRadius.circular(26),
       ),
       clipBehavior: Clip.antiAlias,
       child: Stack(
         children: [
+          // To'q sariq nur
           Positioned(
-            right: -24,
+            right: -50,
+            top: -50,
+            child: Container(
+              width: 220,
+              height: 220,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(colors: [
+                  LigaColors.primary.withOpacity(0.32),
+                  LigaColors.primary.withOpacity(0.0),
+                ]),
+              ),
+            ),
+          ),
+          // Kubok va belgilar
+          Positioned(
+            right: 0,
             top: 0,
             bottom: 0,
-            child: ShaderMask(
-              // Rasm chapga qarab yumshoq so'nadi
-              shaderCallback: (rect) => const LinearGradient(
-                begin: Alignment.centerLeft,
-                end: Alignment.center,
-                colors: [Colors.transparent, Colors.black],
-              ).createShader(rect),
-              blendMode: BlendMode.dstIn,
-              child: Image.asset('assets/images/liga_student_hero.webp', fit: BoxFit.cover, width: 220),
+            width: 130,
+            child: IgnorePointer(
+              child: Stack(
+                children: [
+                  Positioned(
+                    right: 26,
+                    top: 34,
+                    child: _tile(const Icon(Icons.emoji_events_rounded, color: Colors.white, size: 38),
+                        size: 66, angle: 0.12, accent: true),
+                  ),
+                  Positioned(
+                    right: 92,
+                    top: 14,
+                    child: _tile(Icon(Icons.star_rounded, color: Colors.white.withOpacity(0.5), size: 18),
+                        size: 34, angle: -0.2),
+                  ),
+                  Positioned(
+                    right: 6,
+                    bottom: 8,
+                    child: _tile(Icon(Icons.workspace_premium_rounded, color: Colors.white.withOpacity(0.5), size: 18),
+                        size: 36, angle: 0.22),
+                  ),
+                ],
+              ),
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(14, 14, 120, 14),
-            child: Row(
+            padding: const EdgeInsets.fromLTRB(14, 14, 128, 14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (onBack != null) ...[
+                if (onBack != null)
                   Material(
-                    color: Colors.white,
-                    shape: const CircleBorder(),
+                    color: Colors.white.withOpacity(0.08),
+                    shape: CircleBorder(side: BorderSide(color: Colors.white.withOpacity(0.08))),
                     child: InkWell(
                       customBorder: const CircleBorder(),
                       onTap: onBack,
-                      child: const Padding(
-                        padding: EdgeInsets.all(9),
-                        child: Icon(Icons.arrow_back_rounded, size: 22, color: LigaColors.ink),
+                      child: const SizedBox(
+                        width: 40,
+                        height: 40,
+                        child: Icon(Icons.arrow_back_rounded, size: 21, color: Colors.white),
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 10),
-                ] else ...[
-                  const LigaIconBox(icon: Icons.emoji_events_outlined, size: 52),
-                  const SizedBox(width: 12),
+                  )
+                else
+                  const LigaIconBox(icon: Icons.emoji_events_outlined, size: 40, bg: Color(0x14FFFFFF)),
+                const Spacer(),
+                Text(title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                        fontSize: 23, fontWeight: FontWeight.w900, color: Colors.white, height: 1.15, letterSpacing: -0.3)),
+                if (subtitle.isNotEmpty) ...[
+                  const SizedBox(height: 3),
+                  Text(subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white.withOpacity(0.55))),
                 ],
-                Expanded(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(title,
-                          maxLines: 2,
-                          style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: LigaColors.ink, height: 1.15)),
-                      const SizedBox(height: 4),
-                      Text(subtitle, style: const TextStyle(fontSize: 13.5, color: LigaColors.text)),
-                    ],
-                  ),
-                ),
               ],
             ),
           ),
@@ -245,14 +293,14 @@ class LigaButton extends StatelessWidget {
         elevation: 0,
         minimumSize: const Size(0, 46),
         padding: const EdgeInsets.symmetric(horizontal: 18),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       ),
       child: busy
           ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white))
           : Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(label, style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700)),
+                Text(label, style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800)),
                 if (icon != null) ...[const SizedBox(width: 6), Icon(icon, size: 18)],
               ],
             ),
@@ -301,11 +349,11 @@ Future<bool> showLigaDialog(
                       onPressed: () => Navigator.of(context).pop(false),
                       style: OutlinedButton.styleFrom(
                         minimumSize: const Size(0, 46),
-                        side: const BorderSide(color: Color(0xFFDFE6F2)),
+                        side: const BorderSide(color: LigaColors.border),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                       ),
                       child: Text(cancelLabel,
-                          style: const TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF334155))),
+                          style: const TextStyle(fontWeight: FontWeight.w700, color: LigaColors.ink)),
                     ),
                   ),
                   const SizedBox(width: 10),

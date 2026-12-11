@@ -1,42 +1,54 @@
-import 'package:flutter/cupertino.dart';
+﻿import 'dart:io' show Platform;
+import 'dart:math' as math;
+
+import 'package:flutter/cupertino.dart' show showCupertinoDialog;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:my_flutter_template/core/local_source/local_source.dart';
 import 'package:my_flutter_template/core/app_bloc/app_bloc.dart';
+import 'package:my_flutter_template/core/local_source/local_source.dart';
+import 'package:my_flutter_template/core/theme/app_palette.dart';
+import 'package:my_flutter_template/core/widgets/dash_ui.dart' show asInt;
+import 'package:my_flutter_template/core/widgets/hero_grid_painter.dart';
+import 'package:my_flutter_template/core/widgets/swords_icon.dart';
+import 'package:my_flutter_template/features/home/presentation/pages/home/widgets/payment_screen.dart'
+    show TarifRejasiScreen;
+import 'package:my_flutter_template/features/home/presentation/widgets/notifications_popup.dart';
 import 'package:my_flutter_template/features/home_dashboard/data/models/home_dashboard_model.dart';
 import 'package:my_flutter_template/features/home_dashboard/domain/usecases/get_home_dashboard_usecase.dart';
+import 'package:my_flutter_template/features/liga/liga_api.dart';
 import 'package:my_flutter_template/features/main/presentation/bloc/main_bloc.dart';
+import 'package:my_flutter_template/features/main/presentation/widgets/custom_bottom_appbar.dart'
+    show kMainNavBarHeight;
+import 'package:my_flutter_template/features/main/presentation/widgets/quich_math_feature.dart'
+    show QuickMathDialog;
+import 'package:my_flutter_template/features/rewards/rewards_api.dart';
 import 'package:my_flutter_template/features/subject/data/models/topic_model.dart';
 import 'package:my_flutter_template/features/subject/presentation/widget/topic_card.dart'
     show QuestionPageArguments;
-import 'package:my_flutter_template/generated/assets.dart';
-import 'package:my_flutter_template/features/home/presentation/widgets/notifications_popup.dart';
-import 'package:my_flutter_template/features/home/presentation/pages/home/widgets/payment_screen.dart'
-    show TarifRejasiScreen;
 import 'package:my_flutter_template/injector_container.dart';
 import 'package:my_flutter_template/router/app_routes.dart';
 import 'package:my_flutter_template/router/name_routes.dart';
-import 'package:my_flutter_template/features/rewards/rewards_api.dart';
 
-/// Bosh sahifa ranglari
-const Color _kInk = Color(0xFF0F172A);
-const Color _kMuted = Color(0xFF64748B);
-const Color _kPrimary = Color(0xFF2563EB);
-const Color _kIconBg = Color(0xFFEAF1FE);
-const Color _kBgTop = Color(0xFFE9F0FB);
-const Color _kBgBottom = Color(0xFFF7FAFE);
+/// Bosh sahifa ranglari — qora / oq / bitta to'q sariq aksent.
+/// Hero va Battle plitkasi har doim qora; och varaq, plitkalar va ulardagi
+/// matnlar yorug'/qorong'i rejimga qarab o'zgaradi (qarang: [AppPalette]).
+const Color _kMidnight = AppPalette.midnight;
+const Color _kWhite = Colors.white;
+const Color _kInk = AppPalette.ink;
+const Color _kMuted = AppPalette.muted;
+const Color _kAccent = AppPalette.accent;
+Color get _kSheet => AppPalette.sheet;
+Color get _kSurface => AppPalette.surface;
+Color get _kText => AppPalette.text;
+Color get _kTrack => AppPalette.track;
 
-/// 3D illyustratsiyalar — `assets/images/` ichidagi raqamli PNG'lar.
-/// 1, 2, 3 allaqachon mavjud; 4–7 qo'shilishi bilan avtomatik ko'rinadi
-/// (mavjud bo'lmasa ikonka fallback ishlaydi).
-const String _imgCourses = 'assets/images/1.png'; // kitoblar + bitiruv shapkasi
-const String _imgDiagnostics = 'assets/images/2.png'; // planshet + belgilar
-const String _imgAlgebra = 'assets/images/3.png'; // kitoblar + x²
-const String _imgBattle = 'assets/images/4.png'; // battle uchun
-const String _imgTariffBanner = 'assets/images/tariff_banner.webp'; // tarif banneri foni
-const String _imgAiBackground =
-    'assets/images/ai-background.png'; // AI banner foni
+const double _kRadius = 22;
+const double _kSide = 20;
+const double _kGap = 10;
+
+/// Bento qismining balandligi (Battle | Liga + Bugungi maqsad).
+const double _kBentoHeight = 172;
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -47,11 +59,13 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   late Future<HomeDashboardModel?> _dashboardFuture;
+  late Future<Map<String, dynamic>?> _ligaFuture;
 
   @override
   void initState() {
     super.initState();
     _dashboardFuture = _loadDashboard();
+    _ligaFuture = _loadLiga();
     GolStore.refresh();
   }
 
@@ -61,20 +75,31 @@ class _HomePageState extends State<HomePage> {
     return result.fold((_) => null, (data) => data);
   }
 
+  Future<Map<String, dynamic>?> _loadLiga() async {
+    try {
+      return await LigaApi.current();
+    } catch (_) {
+      return null;
+    }
+  }
+
   Future<void> _refresh() async {
     HapticFeedback.lightImpact();
     setState(() {
       _dashboardFuture = _loadDashboard();
+      _ligaFuture = _loadLiga();
     });
     GolStore.refresh();
+    TariffService.load(locale: context.read<AppBloc>().state.appLocale ?? 'uz');
     await _dashboardFuture;
   }
 
+  // ---------------------------------------------------------------------------
+  // Navigatsiya
+  // ---------------------------------------------------------------------------
   void _openProfile() {
     HapticFeedback.lightImpact();
-    // Logotibga bosilganda pastdagi navbar tabini almashtirish o'rniga —
-    // chap tomondan slayd bo'lib ochiladigan drawer sifatida ko'rsatiladi
-    // (profil endi alohida bottom-nav tabi emas).
+    // Profil — chap tomondan ochiladigan drawer (bottom-nav tabi emas).
     mainScaffoldKey.currentState?.openDrawer();
   }
 
@@ -83,11 +108,32 @@ class _HomePageState extends State<HomePage> {
     context.read<MainBloc>().add(MainPageChangeEvent(page));
   }
 
-  /// "Davom etish" bosilganda — frontenddagi
-  /// /dashboard/student/subjects/{subjectId}/{chapterId}/{topicId} bilan
-  /// bir xil — to'g'ridan-to'g'ri o'sha mavzuning savollariga o'tkazadi.
-  /// QuestionPage faqat `topic.id`ni o'qiydi, shu sababli boshqa
-  /// maydonlar uchun to'liq TopicModel qayta so'ralmaydi.
+  void _pushRoute(String route) {
+    HapticFeedback.lightImpact();
+    Navigator.pushNamed(mainRootNavigatorKey.currentContext!, route);
+  }
+
+  void _openTariffPlans() {
+    HapticFeedback.lightImpact();
+    Navigator.of(mainRootNavigatorKey.currentContext!).push(
+      MaterialPageRoute(builder: (_) => const TarifRejasiScreen()),
+    );
+  }
+
+  /// Suzuvchi f(x) tugmasi bosh sahifada yashirin — shu plitka uning o'rnida.
+  void _openQuickMath() {
+    HapticFeedback.lightImpact();
+    showCupertinoDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const QuickMathDialog(),
+    );
+  }
+
+  /// "Davom etish" — frontenddagi
+  /// /dashboard/student/subjects/{subjectId}/{chapterId}/{topicId} bilan bir xil:
+  /// to'g'ridan-to'g'ri o'sha mavzuning savollariga o'tkazadi.
+  /// QuestionPage faqat `topic.id`ni o'qiydi.
   void _openContinueLearning(
     ContinueLearningModel? continueLearning,
     String locale,
@@ -122,104 +168,156 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  void _showComingSoon() {
-    HapticFeedback.selectionClick();
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text("Tez orada"),
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
-  }
-
+  // ---------------------------------------------------------------------------
+  // Matnlar
+  // ---------------------------------------------------------------------------
   String _t(String locale, String key) {
     const uz = {
-      'continueLabel': 'DAVOM ETING',
-      'startPrompt': "O'qishni boshlang",
+      'hello': 'Salom,',
+      'continueLabel': 'Davom etamiz',
+      'startLabel': 'Boshlaymiz',
+      'startTitle': "O'qishni boshlang",
+      'startMeta': 'Kurslardan birini tanlang',
       'continueButton': 'Davom etish',
+      'startButton': 'Kurslarni ochish',
+      'chapter': "bo'lim",
+      'battle': 'Battle',
+      'battleSub': "Do'stingiz bilan 1:1",
+      'battleStart': 'Boshlash',
+      'new': 'Yangi',
+      'liga': 'Liga',
+      'ligaJoin': "Qo'shiling",
+      'points': 'ball',
+      'goal': 'Bugungi maqsad',
+      'problems': 'masala',
       'courses': 'Kurslar',
-      'coursesSub': 'Bilimingizni oshiring',
-      'battle': 'Battle',
-      'battleSub': "Do'stlaringiz bilan bellashing",
       'diagnostics': 'Diagnostika',
-      'diagnosticsSub': 'Bilim darajangizni testing orqali biling',
-      'new': 'YANGI',
-      'grade7': '7-sinf Algebra',
-      'grade7Sub': "O'rganishni davom ettiring",
-      'view': "Ko'rish",
-      'premiumTitle': 'AI yordamchi',
-      'premiumSubtitle': "Matematikani mukammal o'rganing! Tez kunda",
-      'premiumButton': 'Batafsil',
+      'calculator': 'Kalkulyator',
+      'quickMath': 'Tez masala',
+      'yourPlan': 'Tarifingiz',
+      'active': 'FAOL',
+      'trial': 'SINOV',
+      'noPlan': "Tarif yo'q",
+      'noPlanSub': 'Barcha darslar ochiladi',
+      'daysLeft': 'kun qoldi',
+      'until': 'gacha',
+      'extend': 'Uzaytirish',
+      'choose': 'Tarif tanlash',
+      'loadFailed': 'Yuklanmadi',
+      'loadFailedSub': "Internetni tekshirib, qayta urinib ko'ring",
+      'retry': 'Qayta urinish',
     };
-
     const ru = {
-      'continueLabel': 'ПРОДОЛЖИТЬ',
-      'startPrompt': 'Начните обучение',
+      'hello': 'Привет,',
+      'continueLabel': 'Продолжим',
+      'startLabel': 'Начнём',
+      'startTitle': 'Начните обучение',
+      'startMeta': 'Выберите один из курсов',
       'continueButton': 'Продолжить',
-      'courses': 'Курсы',
-      'coursesSub': 'Повышайте свои знания',
+      'startButton': 'Открыть курсы',
+      'chapter': 'раздел',
       'battle': 'Battle',
-      'battleSub': 'Сражайтесь с друзьями',
+      'battleSub': 'С другом 1 на 1',
+      'battleStart': 'Начать',
+      'new': 'Новое',
+      'liga': 'Лига',
+      'ligaJoin': 'Присоединяйтесь',
+      'points': 'балл',
+      'goal': 'Цель на сегодня',
+      'problems': 'задач',
+      'courses': 'Курсы',
       'diagnostics': 'Диагностика',
-      'diagnosticsSub': 'Узнайте свой уровень через тест',
-      'new': 'НОВОЕ',
-      'grade7': '7-класс Алгебра',
-      'grade7Sub': 'Продолжайте обучение',
-      'view': 'Открыть',
-      'premiumTitle': 'AI помощник',
-      'premiumSubtitle': 'Изучайте математику идеально! Уже скоро',
-      'premiumButton': 'Подробнее',
+      'calculator': 'Калькулятор',
+      'quickMath': 'Быстрая задача',
+      'yourPlan': 'Ваш тариф',
+      'active': 'АКТИВЕН',
+      'trial': 'ПРОБНЫЙ',
+      'noPlan': 'Нет тарифа',
+      'noPlanSub': 'Откроются все уроки',
+      'daysLeft': 'дн. осталось',
+      'until': 'до',
+      'extend': 'Продлить',
+      'choose': 'Выбрать тариф',
+      'loadFailed': 'Не загружено',
+      'loadFailedSub': 'Проверьте интернет и попробуйте снова',
+      'retry': 'Повторить',
     };
-
-    final map = locale == 'ru' ? ru : uz;
-    return map[key] ?? key;
+    return (locale == 'ru' ? ru : uz)[key] ?? key;
   }
 
+  // ---------------------------------------------------------------------------
+  // Sahifa: hamma narsa bitta ekranga sig'adi (aylantirish yo'q).
+  // Faqat juda past ekranlarda bento eng kichik o'lchamida qolib,
+  // sahifa aylantiriladigan bo'ladi.
+  // ---------------------------------------------------------------------------
   @override
   Widget build(BuildContext context) {
+    // Ichki navigator MediaQuery padding'ini olib tashlaydi —
+    // shu sababli tizim chetlari to'g'ridan-to'g'ri ekrandan olinadi.
+    final viewPadding = MediaQueryData.fromView(View.of(context)).padding;
+    final navHeight =
+        kMainNavBarHeight + (Platform.isIOS ? 0.0 : viewPadding.bottom);
+
     return BlocBuilder<AppBloc, AppState>(
       builder: (context, state) {
         final locale = state.appLocale ?? 'uz';
 
-        return Scaffold(
-          backgroundColor: _kBgBottom,
-          body: DecoratedBox(
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [_kBgTop, _kBgBottom],
-                stops: [0.0, 0.45],
-              ),
-            ),
-            child: SafeArea(
-              bottom: false,
-              child: CustomScrollView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                slivers: [
-                  CupertinoSliverRefreshControl(onRefresh: _refresh),
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          _buildTopBar(locale),
-                          const SizedBox(height: 16),
-                          _buildTariffBanner(locale),
-                          const SizedBox(height: 16),
-                          _buildPrimaryCards(locale),
-                          const SizedBox(height: 14),
-                          _buildSecondaryCards(locale),
-                          const SizedBox(height: 20),
-                          _buildAiBanner(locale),
-                        ],
-                      ),
+        return AnnotatedRegion<SystemUiOverlayStyle>(
+          value: SystemUiOverlayStyle.light,
+          child: Scaffold(
+            backgroundColor: _kSheet,
+            body: FutureBuilder<HomeDashboardModel?>(
+              future: _dashboardFuture,
+              builder: (context, snapshot) {
+                final data = snapshot.data;
+                return RefreshIndicator(
+                  onRefresh: _refresh,
+                  color: _kAccent,
+                  backgroundColor: _kSurface,
+                  edgeOffset: viewPadding.top,
+                  child: CustomScrollView(
+                    physics: const AlwaysScrollableScrollPhysics(
+                      parent: ClampingScrollPhysics(),
                     ),
+                    slivers: [
+                      SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            // Ortiqcha bo'sh joyni hero oladi — pastdagi
+                            // kartalar doim o'z tabiiy o'lchamida qoladi.
+                            Expanded(
+                              child: _buildHero(locale, data, viewPadding.top),
+                            ),
+                            Padding(
+                              padding: EdgeInsets.fromLTRB(
+                                _kSide,
+                                0,
+                                _kSide,
+                                navHeight + 12,
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  SizedBox(
+                                    height: _kBentoHeight,
+                                    child: _buildBento(locale, data?.header),
+                                  ),
+                                  const SizedBox(height: _kGap),
+                                  _buildQuickActions(locale),
+                                  const SizedBox(height: _kGap),
+                                  _buildTariffTile(locale),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
-                  const SliverToBoxAdapter(child: SizedBox(height: 120)),
-                ],
-              ),
+                );
+              },
             ),
           ),
         );
@@ -228,69 +326,158 @@ class _HomePageState extends State<HomePage> {
   }
 
   // ---------------------------------------------------------------------------
-  // Yuqori panel: avatar + salomlashuv, bildirishnoma, til va statistika kartasi
+  // HERO: salomlashuv, streak, bildirishnoma va "Davom etamiz"
   // ---------------------------------------------------------------------------
-  String _h(String locale, String key) {
-    const uz = {
-      'hello': 'Salom,',
-    };
-    const ru = {
-      'hello': 'Привет,',
-    };
-    return (locale == 'ru' ? ru : uz)[key] ?? key;
-  }
+  Widget _buildHero(String locale, HomeDashboardModel? data, double topInset) {
+    final header = data?.header;
+    final storedName = sl<LocalSource>().getFirstName() ?? '';
+    final name = (header?.firstName.isNotEmpty ?? false)
+        ? header!.firstName
+        : _greetingName(storedName);
 
-  Widget _buildTopBar(String locale) {
-    return FutureBuilder<HomeDashboardModel?>(
-      future: _dashboardFuture,
-      builder: (context, snapshot) {
-        final data = snapshot.data;
-        final header = data?.header;
-        final storedName = sl<LocalSource>().getFirstName() ?? '';
-        final name = (header?.firstName.isNotEmpty ?? false)
-            ? header!.firstName
-            : _greetingName(storedName);
+    final cl = data?.continueLearning;
+    final hasCourse = cl != null && cl.topicId != null;
+    final percent = (cl?.percent ?? 0).clamp(0, 100);
+    final title = hasCourse
+        ? (cl.chapterName(locale).isNotEmpty
+            ? cl.chapterName(locale)
+            : cl.subjectName(locale))
+        : _t(locale, 'startTitle');
+    final meta = hasCourse
+        ? [
+            if (cl.subjectName(locale).isNotEmpty) cl.subjectName(locale),
+            if (cl.chapterOrder != null)
+              '${cl.chapterOrder}-${_t(locale, 'chapter')}',
+            '$percent%',
+          ].join(' · ')
+        : _t(locale, 'startMeta');
 
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                _avatar(storedName.isNotEmpty ? storedName : name),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        _h(locale, 'hello'),
-                        style: const TextStyle(fontSize: 14, color: _kMuted),
+    return ColoredBox(
+      color: _kMidnight,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          const Positioned.fill(
+            child: CustomPaint(painter: HeroGridPainter()),
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: EdgeInsets.fromLTRB(_kSide, topInset + 10, 14, 0),
+                child: Row(
+                  children: [
+                    _avatar(storedName.isNotEmpty ? storedName : name),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            _t(locale, 'hello'),
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: _kWhite.withOpacity(0.6),
+                            ),
+                          ),
+                          Text(
+                            name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 22,
+                              fontWeight: FontWeight.w800,
+                              color: _kWhite,
+                              letterSpacing: -0.4,
+                              height: 1.2,
+                            ),
+                          ),
+                        ],
                       ),
-                      Text(
-                        name.isEmpty ? '' : '$name!',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.w800,
-                          color: _kInk,
-                          height: 1.2,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      _buyPlanButton(locale),
-                    ],
-                  ),
+                    ),
+                    _streakChip(header?.streakDays ?? 0),
+                    const SizedBox(width: 4),
+                    _bellButton(locale),
+                  ],
                 ),
-                const SizedBox(width: 8),
-                _bellButton(locale),
-                const SizedBox(width: 8),
-                _languageButton(locale),
-              ],
-            ),
-          ],
-        );
-      },
+              ),
+              const SizedBox(height: 16),
+              const Spacer(flex: 3),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(_kSide, 0, 96, 0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      _t(locale, hasCourse ? 'continueLabel' : 'startLabel'),
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                        color: _kWhite.withOpacity(0.6),
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 34,
+                        fontWeight: FontWeight.w800,
+                        color: _kWhite,
+                        letterSpacing: -1.2,
+                        height: 1.05,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      meta,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                        color: _kWhite.withOpacity(0.6),
+                      ),
+                    ),
+                    if (hasCourse) ...[
+                      const SizedBox(height: 12),
+                      _bar(
+                        value: percent / 100,
+                        track: _kWhite.withOpacity(0.15),
+                        height: 4,
+                      ),
+                    ],
+                    const SizedBox(height: 16),
+                    _pillButton(
+                      label: _t(
+                        locale,
+                        hasCourse ? 'continueButton' : 'startButton',
+                      ),
+                      onTap: () => _openContinueLearning(cl, locale),
+                      background: _kWhite,
+                      foreground: _kInk,
+                      large: true,
+                      arrow: true,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 18),
+              const Spacer(flex: 2),
+              // Och varaqning yumaloq yuqori burchaklari
+              Container(
+                height: 24,
+                decoration: BoxDecoration(
+                  color: _kSheet,
+                  borderRadius:
+                      const BorderRadius.vertical(top: Radius.circular(26)),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 
@@ -303,344 +490,386 @@ class _HomePageState extends State<HomePage> {
   }
 
   Widget _avatar(String fullName) {
-    final letters = fullName
-        .split(' ')
-        .where((p) => p.isNotEmpty)
-        .take(2)
-        .map((p) => p[0].toUpperCase())
-        .join();
+    final parts = fullName.split(' ').where((p) => p.isNotEmpty).toList();
+    // Familiya + ism bo'lsa ism harfi, aks holda birinchi harf
+    final source =
+        parts.length > 1 ? parts[1] : (parts.isEmpty ? '' : parts[0]);
+    final letter = source.isEmpty ? '?' : source[0].toUpperCase();
     return GestureDetector(
       onTap: _openProfile,
       child: Container(
-        width: 62,
-        height: 62,
-        padding: const EdgeInsets.all(3),
-        decoration: BoxDecoration(
-          color: Colors.white,
+        width: 48,
+        height: 48,
+        alignment: Alignment.center,
+        decoration: const BoxDecoration(
+          color: _kWhite,
           shape: BoxShape.circle,
-          boxShadow: [
-            BoxShadow(
-              color: const Color(0xFF2563EB).withOpacity(0.18),
-              blurRadius: 16,
-              offset: const Offset(0, 6),
-            ),
-          ],
         ),
-        child: Container(
-          alignment: Alignment.center,
-          decoration: const BoxDecoration(
-            shape: BoxShape.circle,
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [Color(0xFF7DB4FF), Color(0xFF2563EB)],
-            ),
+        child: Text(
+          letter,
+          style: const TextStyle(
+            color: _kInk,
+            fontSize: 20,
+            fontWeight: FontWeight.w800,
           ),
-          child: Text(
-            letters.isEmpty ? '?' : letters,
+        ),
+      ),
+    );
+  }
+
+  Widget _streakChip(int days) {
+    return Container(
+      height: 42,
+      padding: const EdgeInsets.symmetric(horizontal: 14),
+      decoration: BoxDecoration(
+        color: _kWhite.withOpacity(0.08),
+        borderRadius: BorderRadius.circular(21),
+        border: Border.all(color: _kWhite.withOpacity(0.10)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(
+            Icons.local_fire_department_rounded,
+            size: 21,
+            color: _kAccent,
+          ),
+          const SizedBox(width: 5),
+          Text(
+            '$days',
             style: const TextStyle(
-              color: Colors.white,
-              fontSize: 20,
-              fontWeight: FontWeight.w800,
+              fontSize: 17,
+              fontWeight: FontWeight.w700,
+              color: _kWhite,
+              fontFeatures: [FontFeature.tabularFigures()],
             ),
           ),
-        ),
-      ),
-    );
-  }
-
-  Widget _roundWhite({
-    required Widget child,
-    required void Function(Rect anchor) onTap,
-  }) {
-    return Builder(
-      builder: (buttonContext) => Material(
-        color: Colors.white,
-        shape: const StadiumBorder(),
-        elevation: 0,
-        child: InkWell(
-          customBorder: const StadiumBorder(),
-          onTap: () {
-            HapticFeedback.lightImpact();
-            // Tugmaning ekrandagi o'rni — ochiladigan oyna shu tugma ostida chiqadi
-            final box = buttonContext.findRenderObject() as RenderBox;
-            onTap(box.localToGlobal(Offset.zero) & box.size);
-          },
-          child: Container(
-            height: 46,
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(23),
-              boxShadow: [
-                BoxShadow(
-                  color: const Color(0xFF0E1A4C).withOpacity(0.06),
-                  blurRadius: 12,
-                  offset: const Offset(0, 3),
-                ),
-              ],
-            ),
-            child: Center(child: child),
-          ),
-        ),
-      ),
-    );
-  }
-
-  /// Ism ostidagi "Tarif sotib olish" tugmasi — to'lov oynasiga to'g'ridan-to'g'ri kirish
-  /// Tarif sotib olingan bo'lsa — tarif nomi va qolgan kunlar, aks holda "Tarif sotib olish".
-  Widget _buyPlanButton(String locale) {
-    return ListenableBuilder(
-      listenable: Listenable.merge([
-        TariffService.isPaid,
-        TariffService.isPro,
-        TariffService.daysLeft,
-        TariffService.tariffName,
-      ]),
-      builder: (context, _) => LayoutBuilder(
-        // Juda tor ekranda qisqa yozuv, baribir sig'masa ellipsis bilan qisqaradi.
-        builder: (context, constraints) {
-          final compact = constraints.maxWidth < 150;
-          final String label;
-          if (TariffService.isPaid.value == true) {
-            final rawName = TariffService.tariffName.value.trim();
-            final name = rawName.isNotEmpty
-                ? rawName
-                : (TariffService.isPro.value == true ? 'Start Pro' : 'Start');
-            final days = TariffService.daysLeft.value;
-            label = compact || days <= 0
-                ? name
-                : '$name · $days ${locale == 'ru' ? 'дн.' : 'kun'}';
-          } else {
-            label = locale == 'ru'
-                ? (compact ? 'Тариф' : 'Купить тариф')
-                : (compact ? 'Tarif' : 'Tarif sotib olish');
-          }
-          return _buyPlanButtonBody(label);
-        },
-      ),
-    );
-  }
-
-  Widget _buyPlanButtonBody(String label) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(18),
-        onTap: () {
-          HapticFeedback.lightImpact();
-          Navigator.of(mainRootNavigatorKey.currentContext!).push(
-            MaterialPageRoute(builder: (_) => const TarifRejasiScreen()),
-          );
-        },
-        child: Ink(
-          height: 34,
-          padding: const EdgeInsets.only(left: 4, right: 10),
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [Color(0xFFFFC233), Color(0xFFFF8A00), Color(0xFFFF6A00)],
-            ),
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: Colors.white.withOpacity(0.6), width: 1),
-            boxShadow: [
-              BoxShadow(
-                color: const Color(0xFFFF7A00).withOpacity(0.35),
-                blurRadius: 12,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 26,
-                height: 26,
-                decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.28),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(Icons.workspace_premium_rounded, size: 17, color: Colors.white),
-              ),
-              const SizedBox(width: 6),
-              Flexible(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w800,
-                    color: Colors.white,
-                    letterSpacing: 0.1,
-                    shadows: [Shadow(color: Color(0x33000000), blurRadius: 2, offset: Offset(0, 1))],
-                  ),
-                ),
-              ),
-              const SizedBox(width: 2),
-              const Icon(Icons.chevron_right_rounded, size: 18, color: Colors.white),
-            ],
-          ),
-        ),
+        ],
       ),
     );
   }
 
   Widget _bellButton(String locale) {
-    return _roundWhite(
-      onTap: (anchor) => showNotificationsPopup(
-        context,
-        anchor: anchor,
-        locale: locale,
-        onOpenAll: () => Navigator.pushNamed(
-          mainRootNavigatorKey.currentContext!,
-          Routes.notification,
+    return Builder(
+      builder: (buttonContext) => Material(
+        color: Colors.transparent,
+        shape: const CircleBorder(),
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: () {
+            HapticFeedback.lightImpact();
+            // Oyna shu tugma ostida ochiladi
+            final box = buttonContext.findRenderObject() as RenderBox;
+            showNotificationsPopup(
+              context,
+              anchor: box.localToGlobal(Offset.zero) & box.size,
+              locale: locale,
+              onOpenAll: () => Navigator.pushNamed(
+                mainRootNavigatorKey.currentContext!,
+                Routes.notification,
+              ),
+            );
+          },
+          child: SizedBox(
+            width: 48,
+            height: 48,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                const Icon(
+                  Icons.notifications_none_rounded,
+                  size: 29,
+                  color: _kWhite,
+                ),
+                Positioned(
+                  right: 12,
+                  top: 11,
+                  child: Container(
+                    width: 8,
+                    height: 8,
+                    decoration: const BoxDecoration(
+                      color: _kAccent,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          const Icon(Icons.notifications_none_rounded, size: 24, color: _kInk),
-          Positioned(
-            right: 1,
-            top: 1,
-            child: Container(
-              width: 8,
-              height: 8,
-              decoration: BoxDecoration(
-                color: const Color(0xFFEF4444),
-                shape: BoxShape.circle,
-                border: Border.all(color: Colors.white, width: 1.5),
-              ),
-            ),
-          ),
-        ],
-      ),
     );
   }
 
-  /// Til tugmasi: bosilganda ostida UZ / RU tanlash ro'yxati ochiladi
-  Future<void> _openLanguageMenu(Rect anchor, String locale) async {
-    final overlay = Overlay.of(context).context.findRenderObject() as RenderBox;
-    final selected = await showMenu<String>(
-      context: context,
-      color: Colors.white,
-      elevation: 10,
-      shadowColor: const Color(0x330E1A4C),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-      constraints: const BoxConstraints(minWidth: 170),
-      position: RelativeRect.fromRect(
-        Rect.fromLTWH(anchor.left, anchor.bottom + 6, anchor.width, 0),
-        Offset.zero & overlay.size,
-      ),
-      items: [
-        _languageItem('uz', "O'zbekcha", Assets.pngUzbek, locale == 'uz'),
-        _languageItem('ru', 'Русский', Assets.pngRussia, locale == 'ru'),
+  // ---------------------------------------------------------------------------
+  // BENTO: Battle (katta qora) + Liga + Bugungi maqsad.
+  // Bo'sh qolgan balandlikni to'liq egallaydi.
+  // ---------------------------------------------------------------------------
+  Widget _buildBento(String locale, HomeHeaderModel? header) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(child: _battleTile(locale)),
+        const SizedBox(width: _kGap),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(child: _ligaTile(locale)),
+              const SizedBox(height: _kGap),
+              Expanded(child: _goalTile(locale, header)),
+            ],
+          ),
+        ),
       ],
     );
-    if (!mounted || selected == null || selected == locale) return;
-    context.read<AppBloc>().add(AppChangeLocale(selected));
   }
 
-  PopupMenuItem<String> _languageItem(
-      String value, String title, String flag, bool isSelected) {
-    return PopupMenuItem<String>(
-      value: value,
-      height: 48,
-      child: Row(
+  Widget _battleTile(String locale) {
+    return _tile(
+      color: _kMidnight,
+      side: AppPalette.darkTileSide,
+      onTap: () => _pushRoute(Routes.battle),
+      padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          ClipOval(
-            child: Image.asset(flag, width: 24, height: 24, fit: BoxFit.cover),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const SwordsIcon(size: 32, color: _kWhite),
+              const Spacer(),
+              _badge(_t(locale, 'new'), _kAccent, _kWhite),
+            ],
           ),
-          const SizedBox(width: 10),
+          const SizedBox(height: 8),
+          Text(
+            _t(locale, 'battle'),
+            style: const TextStyle(
+              fontSize: 24,
+              fontWeight: FontWeight.w800,
+              color: _kWhite,
+              letterSpacing: -0.6,
+              height: 1.15,
+            ),
+          ),
+          Text(
+            _t(locale, 'battleSub'),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 12.5,
+              color: _kWhite.withOpacity(0.65),
+            ),
+          ),
+          const Spacer(),
+          _pillButton(
+            label: _t(locale, 'battleStart'),
+            onTap: () => _pushRoute(Routes.battle),
+            background: _kWhite,
+            foreground: _kInk,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _ligaTile(String locale) {
+    return _tile(
+      onTap: () => _pushRoute(Routes.liga),
+      child: FutureBuilder<Map<String, dynamic>?>(
+        future: _ligaFuture,
+        builder: (context, snapshot) {
+          final data = snapshot.data;
+          final joined = data?['joined'] == true;
+          final rank =
+              joined && data?['rank'] != null ? asInt(data!['rank']) : null;
+          final points = joined ? asInt(data!['points']) : null;
+          final loading = snapshot.connectionState == ConnectionState.waiting;
+
+          return Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    _label(_t(locale, 'liga')),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.baseline,
+                        textBaseline: TextBaseline.alphabetic,
+                        children: [
+                          Text(
+                            loading ? '…' : (rank != null ? '#$rank' : '—'),
+                            style: TextStyle(
+                              fontSize: 32,
+                              fontWeight: FontWeight.w800,
+                              color: _kText,
+                              letterSpacing: -1,
+                              height: 1.15,
+                              fontFeatures: const [FontFeature.tabularFigures()],
+                            ),
+                          ),
+                          if (!loading) ...[
+                            const SizedBox(width: 6),
+                            Text(
+                              rank != null
+                                  ? '$points ${_t(locale, 'points')}'
+                                  : _t(locale, 'ligaJoin'),
+                              style: TextStyle(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w700,
+                                color: _kAccent,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(
+                Icons.emoji_events_outlined,
+                size: 30,
+                color: _kText,
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _goalTile(String locale, HomeHeaderModel? header) {
+    final done = header?.dailyDone ?? 0;
+    final target = header?.dailyTarget ?? 5;
+    final dots = math.min(target, 7);
+    final lit = math.min(done, dots);
+
+    return _tile(
+      onTap: () => _switchMainPage(MainPages.subjects),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          _label(_t(locale, 'goal')),
+          const SizedBox(height: 4),
+          Row(
+            children: [
+              Expanded(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    '$done/$target ${_t(locale, 'problems')}',
+                    style: TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w800,
+                      color: _kText,
+                      letterSpacing: -0.3,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 6),
+              for (var i = 0; i < dots; i++)
+                Container(
+                  width: 7,
+                  height: 7,
+                  margin: EdgeInsets.only(left: i == 0 ? 0 : 4),
+                  decoration: BoxDecoration(
+                    color: i < lit ? _kAccent : _kTrack,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // Tezkor tugmalar: 4 ta kichik plitka
+  // ---------------------------------------------------------------------------
+  Widget _buildQuickActions(String locale) {
+    final items = <(Widget, String, VoidCallback)>[
+      (
+        Icon(Icons.menu_book_outlined, size: 26, color: _kText),
+        _t(locale, 'courses'),
+        () => _switchMainPage(MainPages.subjects),
+      ),
+      (
+        Icon(Icons.track_changes_rounded, size: 26, color: _kText),
+        _t(locale, 'diagnostics'),
+        () => _switchMainPage(MainPages.diagnostics),
+      ),
+      (
+        Icon(Icons.calculate_outlined, size: 26, color: _kText),
+        _t(locale, 'calculator'),
+        () => _pushRoute(Routes.calculator),
+      ),
+      (
+        Text(
+          'f(x)',
+          style: TextStyle(
+            fontSize: 20,
+            fontStyle: FontStyle.italic,
+            fontWeight: FontWeight.w500,
+            color: _kText,
+            fontFamily: 'serif',
+            height: 1.1,
+          ),
+        ),
+        _t(locale, 'quickMath'),
+        _openQuickMath,
+      ),
+    ];
+
+    return Row(
+      children: [
+        for (var i = 0; i < items.length; i++) ...[
+          if (i > 0) const SizedBox(width: _kGap),
           Expanded(
-            child: Text(
-              title,
-              style: TextStyle(
-                fontSize: 15,
-                fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                color: isSelected ? _kPrimary : _kInk,
+            child: _tile(
+              onTap: items[i].$3,
+              padding: const EdgeInsets.fromLTRB(4, 16, 4, 13),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SizedBox(height: 28, child: Center(child: items[i].$1)),
+                  const SizedBox(height: 9),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      items[i].$2,
+                      maxLines: 1,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: _kText,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
-          if (isSelected)
-            const Icon(Icons.check_circle_rounded, size: 20, color: _kPrimary),
         ],
-      ),
+      ],
     );
   }
-
-  Widget _languageButton(String locale) {
-    return _roundWhite(
-      onTap: (anchor) => _openLanguageMenu(anchor, locale),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          ClipOval(
-            child: Image.asset(
-              locale == 'ru' ? Assets.pngRussia : Assets.pngUzbek,
-              width: 22,
-              height: 22,
-              fit: BoxFit.cover,
-            ),
-          ),
-          const SizedBox(width: 6),
-          Text(
-            locale == 'ru' ? 'RU' : 'UZ',
-            style: const TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w700,
-              color: _kInk,
-            ),
-          ),
-          const SizedBox(width: 2),
-          const Icon(Icons.keyboard_arrow_down_rounded, size: 18, color: _kInk),
-        ],
-      ),
-    );
-  }
-
 
   // ---------------------------------------------------------------------------
-  // Tarif banneri: joriy tarif nomi, qolgan kunlar, tugash sanasi va progress.
+  // Tarif plitkasi (ixcham): joriy tarif, tugash sanasi, qolgan kunlar.
   // Tarif yo'q / tugagan bo'lsa — tarif tanlashga chaqiradi.
-  // Bosilganda tarif rejasi ekrani ochiladi.
   // ---------------------------------------------------------------------------
-  String _tb(String locale, String key) {
-    const uz = {
-      'myPlan': 'MENING TARIFIM',
-      'trial': 'SINOV MUDDATI',
-      'noPlan': "TARIF YO'Q",
-      'noPlanTitle': 'Tarifni faollashtiring',
-      'noPlanSub': 'Barcha darslar va imkoniyatlar ochiladi',
-      'endsOn': 'Tugash sanasi',
-      'daysLeft': 'kun qoldi',
-      'extend': 'Uzaytirish',
-      'choose': 'Tarif tanlash',
-    };
-    const ru = {
-      'myPlan': 'МОЙ ТАРИФ',
-      'trial': 'ПРОБНЫЙ ПЕРИОД',
-      'noPlan': 'НЕТ ТАРИФА',
-      'noPlanTitle': 'Активируйте тариф',
-      'noPlanSub': 'Откроются все уроки и возможности',
-      'endsOn': 'Действует до',
-      'daysLeft': 'дн. осталось',
-      'extend': 'Продлить',
-      'choose': 'Выбрать тариф',
-    };
-    return (locale == 'ru' ? ru : uz)[key] ?? key;
-  }
-
-  void _openTariffPlans() {
-    HapticFeedback.lightImpact();
-    Navigator.of(mainRootNavigatorKey.currentContext!).push(
-      MaterialPageRoute(builder: (_) => const TarifRejasiScreen()),
-    );
-  }
-
-  Widget _buildTariffBanner(String locale) {
+  Widget _buildTariffTile(String locale) {
     return ListenableBuilder(
       listenable: Listenable.merge([
         TariffService.isPaid,
@@ -649,9 +878,13 @@ class _HomePageState extends State<HomePage> {
         TariffService.tariffName,
         TariffService.endDate,
         TariffService.totalDays,
+        TariffService.loadFailed,
       ]),
       builder: (context, _) {
-        final isLoading = TariffService.isPaid.value == null;
+        // Yuklanmagan va so'rov xato bilan tugagan — "…" o'rniga qayta urinish
+        final failed = TariffService.isPaid.value == null &&
+            TariffService.loadFailed.value;
+        final isLoading = TariffService.isPaid.value == null && !failed;
         final isPaid = TariffService.isPaid.value == true;
         final days = TariffService.daysLeft.value;
         final isTrial = !isPaid && days > 0;
@@ -664,201 +897,94 @@ class _HomePageState extends State<HomePage> {
             ? rawName
             : (TariffService.isPro.value == true ? 'Start Pro' : 'Start');
 
-        // Tugashiga 3 kun yoki kam qolsa — ogohlantiruvchi to'q sariq rang
-        final warn = hasPlan && days <= 3;
-        final accent = warn ? const Color(0xFFFF7A00) : _kPrimary;
-
-        final String chip;
-        final String title;
-        final String subtitle;
-        if (isLoading) {
-          chip = _tb(locale, 'myPlan');
-          title = '...';
-          subtitle = '';
-        } else if (hasPlan) {
-          chip = _tb(locale, isPaid ? 'myPlan' : 'trial');
-          title = planName;
-          subtitle = endDate.isNotEmpty
-              ? '${_tb(locale, 'endsOn')}: $endDate'
-              : '';
+        final String title = failed
+            ? _t(locale, 'loadFailed')
+            : isLoading
+                ? '…'
+                : (hasPlan ? planName : _t(locale, 'noPlan'));
+        final String caption;
+        if (failed) {
+          caption = _t(locale, 'loadFailedSub');
+        } else if (!hasPlan) {
+          caption = isLoading ? '' : _t(locale, 'noPlanSub');
+        } else if (endDate.isEmpty) {
+          caption = '$days ${_t(locale, 'daysLeft')}';
         } else {
-          chip = _tb(locale, 'noPlan');
-          title = _tb(locale, 'noPlanTitle');
-          subtitle = _tb(locale, 'noPlanSub');
+          caption = locale == 'ru'
+              ? '$days ${_t(locale, 'daysLeft')} · ${_t(locale, 'until')} $endDate'
+              : '$days ${_t(locale, 'daysLeft')} · $endDate ${_t(locale, 'until')}';
         }
         final progress =
             total > 0 ? (days / total).clamp(0.0, 1.0).toDouble() : null;
 
-        return GestureDetector(
-          onTap: _openTariffPlans,
-          child: Container(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(24),
-              boxShadow: [
-                BoxShadow(
-                  color: const Color(0xFF1B2FA8).withOpacity(0.22),
-                  blurRadius: 22,
-                  offset: const Offset(0, 8),
-                ),
-              ],
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(24),
-              child: SizedBox(
-                height: 172,
-                width: double.infinity,
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    Image.asset(
-                      _imgTariffBanner,
-                      fit: BoxFit.cover,
-                      alignment: Alignment.centerRight,
-                      cacheWidth: 1400,
-                      errorBuilder: (_, __, ___) => const DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [Color(0xFFEAF1FF), Color(0xFFD9DEFF)],
+        void retry() {
+          HapticFeedback.lightImpact();
+          TariffService.load(locale: locale);
+        }
+
+        return _tile(
+          onTap: failed ? retry : _openTariffPlans,
+          padding: const EdgeInsets.fromLTRB(16, 12, 14, 14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _label(_t(locale, 'yourPlan')),
+              Row(
+                children: [
+                  Expanded(
+                    child: Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 26,
+                              fontWeight: FontWeight.w800,
+                              color: _kText,
+                              letterSpacing: -0.8,
+                              height: 1.2,
+                            ),
                           ),
                         ),
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 11,
-                              vertical: 5,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(16),
-                            ),
-                            child: Text(
-                              chip,
-                              style: TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w800,
-                                color: accent,
-                                letterSpacing: 0.5,
-                              ),
-                            ),
-                          ),
-                          SizedBox(
-                            width: MediaQuery.of(context).size.width * 0.5,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  title,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.w800,
-                                    color: _kInk,
-                                    letterSpacing: -0.3,
-                                  ),
-                                ),
-                                if (subtitle.isNotEmpty) ...[
-                                  const SizedBox(height: 3),
-                                  Text(
-                                    subtitle,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w500,
-                                      color: _kMuted,
-                                    ),
-                                  ),
-                                ],
-                                if (hasPlan) ...[
-                                  const SizedBox(height: 8),
-                                  Row(
-                                    children: [
-                                      if (progress != null) ...[
-                                        ClipRRect(
-                                          borderRadius:
-                                              BorderRadius.circular(3),
-                                          child: SizedBox(
-                                            width: 70,
-                                            height: 5,
-                                            child: LinearProgressIndicator(
-                                              value: progress,
-                                              backgroundColor:
-                                                  const Color(0xFFE7EEFB),
-                                              valueColor:
-                                                  AlwaysStoppedAnimation(
-                                                      accent),
-                                            ),
-                                          ),
-                                        ),
-                                        const SizedBox(width: 6),
-                                      ],
-                                      Flexible(
-                                        child: Text(
-                                          '$days ${_tb(locale, 'daysLeft')}',
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: TextStyle(
-                                            fontSize: 11,
-                                            fontWeight: FontWeight.w700,
-                                            color: accent,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                                const SizedBox(height: 10),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 13,
-                                    vertical: 7,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: accent,
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Text(
-                                        _tb(locale,
-                                            isPaid ? 'extend' : 'choose'),
-                                        style: const TextStyle(
-                                          fontSize: 11.5,
-                                          fontWeight: FontWeight.w700,
-                                          color: Colors.white,
-                                        ),
-                                      ),
-                                      const SizedBox(width: 5),
-                                      const Icon(
-                                        Icons.arrow_forward_rounded,
-                                        size: 13,
-                                        color: Colors.white,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
+                        if (hasPlan) ...[
+                          const SizedBox(width: 8),
+                          _badge(
+                            _t(locale, isPaid ? 'active' : 'trial'),
+                            _kAccent,
+                            _kWhite,
                           ),
                         ],
-                      ),
+                      ],
                     ),
-                  ],
-                ),
+                  ),
+                  const SizedBox(width: 8),
+                  if (!isLoading)
+                    _pillButton(
+                      label: _t(
+                          locale,
+                          failed ? 'retry' : (isPaid ? 'extend' : 'choose')),
+                      onTap: failed ? retry : _openTariffPlans,
+                      background: _kText,
+                      foreground: AppPalette.onText,
+                    ),
+                ],
               ),
-            ),
+              if (hasPlan && progress != null) ...[
+                const SizedBox(height: 10),
+                _bar(value: progress, track: _kTrack, height: 6),
+              ],
+              if (caption.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                Text(
+                  caption,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 12.5, color: _kMuted),
+                ),
+              ],
+            ],
           ),
         );
       },
@@ -866,404 +992,117 @@ class _HomePageState extends State<HomePage> {
   }
 
   // ---------------------------------------------------------------------------
-  // 1-qator: Kurslar + Kalkulyator
+  // Umumiy kichik vidjetlar
   // ---------------------------------------------------------------------------
-  Widget _buildPrimaryCards(String locale) {
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Expanded(
-            child: _featureCard(
-              onTap: () => _switchMainPage(MainPages.subjects),
-              title: _t(locale, 'courses'),
-              subtitle: _t(locale, 'coursesSub'),
-              linkText: _t(locale, 'view'),
-              image: _imgCourses,
-              fallbackIcon: Icons.menu_book_rounded,
-            ),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: _featureCard(
-              // Kalkulyator endi pastdagi suzuvchi f(x) tugmasi orqali
-              // har doim ochiq — shu o'rinni "Battle" egallaydi.
-              onTap: () => Navigator.pushNamed(
-                mainRootNavigatorKey.currentContext!,
-                Routes.battle,
-              ),
-              title: _t(locale, 'battle'),
-              subtitle: _t(locale, 'battleSub'),
-              linkText: _t(locale, 'view'),
-              image: _imgBattle,
-              fallbackIcon: Icons.emoji_events_rounded,
-              badge: _t(locale, 'new'),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // ---------------------------------------------------------------------------
-  // 2-qator: Diagnostika + davom etayotgan kurs
-  // ---------------------------------------------------------------------------
-  Widget _buildSecondaryCards(String locale) {
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Expanded(
-            child: _featureCard(
-              onTap: () => _switchMainPage(MainPages.diagnostics),
-              title: _t(locale, 'diagnostics'),
-              subtitle: _t(locale, 'diagnosticsSub'),
-              linkText: _t(locale, 'view'),
-              image: _imgDiagnostics,
-              fallbackIcon: Icons.fact_check_rounded,
-            ),
-          ),
-          const SizedBox(width: 14),
-          // Davom etayotgan kurs — o'quvchining oxirgi o'qigan fani va progressi
-          Expanded(
-            child: FutureBuilder<HomeDashboardModel?>(
-              future: _dashboardFuture,
-              builder: (context, snapshot) {
-                final continueLearning = snapshot.data?.continueLearning;
-                final subjectTitle =
-                    continueLearning?.subjectName(locale) ?? '';
-                final percent =
-                    (continueLearning?.percent ?? 0).clamp(0, 100);
-                return _featureCard(
-                  onTap: () => _openContinueLearning(continueLearning, locale),
-                  title: subjectTitle.isNotEmpty
-                      ? subjectTitle
-                      : _t(locale, 'startPrompt'),
-                  subtitle: _t(locale, 'grade7Sub'),
-                  linkText: _t(locale, 'continueButton'),
-                  image: _imgAlgebra,
-                  fallbackIcon: Icons.functions_rounded,
-                  progress: percent / 100,
-                );
-              },
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  /// 2x2 gridning universal kartasi
-  Widget _featureCard({
+  Widget _tile({
+    required Widget child,
     required VoidCallback onTap,
-    required String title,
-    required String subtitle,
-    required String linkText,
-    required String image,
-    required IconData fallbackIcon,
-    String? badge,
-    double? progress,
+    Color? color,
+    BorderSide side = BorderSide.none,
+    EdgeInsets padding = const EdgeInsets.fromLTRB(16, 12, 12, 12),
   }) {
     return Material(
-      color: Colors.transparent,
+      color: color ?? _kSurface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(_kRadius),
+        side: side,
+      ),
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(24),
-        child: Ink(
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(24),
-            boxShadow: [
-              BoxShadow(
-                color: const Color(0xFF0E1A4C).withOpacity(0.07),
-                blurRadius: 20,
-                offset: const Offset(0, 6),
-              ),
-            ],
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(24),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 14, 16),
-              child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Row(
-                        children: [
-                          _illustration(
-                            image,
-                            fallbackIcon,
-                            size: 52,
-                          ),
-                          if (badge != null) ...[
-                            const Spacer(),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 5,
-                              ),
-                              decoration: BoxDecoration(
-                                color: _kIconBg,
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Text(
-                                badge,
-                                style: const TextStyle(
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w800,
-                                  color: _kPrimary,
-                                  letterSpacing: 0.4,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                      const SizedBox(height: 14),
-                      Text(
-                        title,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 19,
-                          fontWeight: FontWeight.w800,
-                          color: _kInk,
-                          letterSpacing: -0.5,
-                          height: 1.15,
-                        ),
-                      ),
-                      if (progress != null) ...[
-                        const SizedBox(height: 10),
-                        _progressRow(progress),
-                      ],
-                      const SizedBox(height: 8),
-                      Text(
-                        subtitle,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w400,
-                          color: _kMuted,
-                          height: 1.35,
-                        ),
-                      ),
-                      const SizedBox(height: 14),
-                      Row(
-                        children: [
-                          Text(
-                            linkText,
-                            style: const TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                              color: _kPrimary,
-                            ),
-                          ),
-                          const SizedBox(width: 5),
-                          const Icon(
-                            Icons.arrow_forward_rounded,
-                            size: 14,
-                            color: _kPrimary,
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
+        child: Padding(padding: padding, child: child),
       ),
     );
   }
 
-  Widget _progressRow(double progress) {
-    return Row(
-      children: [
-        Expanded(
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(4),
-            child: SizedBox(
-              height: 6,
-              child: LinearProgressIndicator(
-                value: progress.clamp(0.0, 1.0),
-                backgroundColor: const Color(0xFFE7EEFB),
-                valueColor: const AlwaysStoppedAnimation(_kPrimary),
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(width: 8),
-        Text(
-          '${(progress * 100).round()}%',
-          style: const TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w700,
-            color: _kPrimary,
-          ),
-        ),
-      ],
+  Widget _label(String text) {
+    return Text(
+      text,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: const TextStyle(
+        fontSize: 12.5,
+        fontWeight: FontWeight.w500,
+        color: _kMuted,
+      ),
     );
   }
 
-  // ---------------------------------------------------------------------------
-  // AI yordamchi banneri
-  // ---------------------------------------------------------------------------
-  Widget _buildAiBanner(String locale) {
-    return GestureDetector(
-      // AI yordamchi hali tayyor emas ("Tez kunda")
-      onTap: _showComingSoon,
-      child: Container(
-        // Vertikal jihatdan ixchamlashtirildi; rasm butun kenglikni egallaydi
-        height: 148,
-        width: double.infinity,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(24),
-          boxShadow: [
-            BoxShadow(
-              color: const Color(0xFF3B2BC9).withOpacity(0.26),
-              blurRadius: 22,
-              offset: const Offset(0, 8),
-            ),
-          ],
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(24),
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              // Fon: ai-background.png — 100% kenglik, o'ngdagi robot ko'rinib turadi
-              Image.asset(
-                _imgAiBackground,
-                fit: BoxFit.cover,
-                alignment: Alignment.center,
-                cacheWidth: 1100,
-                errorBuilder: (_, __, ___) => const DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [Color(0xFF3B2BC9), Color(0xFF1B2FA8)],
-                    ),
-                  ),
-                ),
-              ),
-              // Matn kontrasti uchun chapdan yengil qoraytirish
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.centerLeft,
-                    end: Alignment.centerRight,
-                    colors: [
-                      const Color(0xFF221FA8).withOpacity(0.55),
-                      const Color(0xFF221FA8).withOpacity(0.18),
-                      Colors.transparent,
-                    ],
-                    stops: const [0.0, 0.45, 0.8],
-                  ),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(18, 14, 12, 14),
-                child: Row(
-                  children: [
-                    Expanded(
-                      flex: 53,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            _t(locale, 'premiumTitle'),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 21,
-                              fontWeight: FontWeight.w800,
-                              color: Colors.white,
-                              letterSpacing: -0.5,
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            _t(locale, 'premiumSubtitle'),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w400,
-                              color: Colors.white.withOpacity(0.88),
-                              height: 1.3,
-                            ),
-                          ),
-                          const SizedBox(height: 12),
-                          Container(
-                            padding: const EdgeInsets.fromLTRB(16, 9, 12, 9),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  _t(locale, 'premiumButton'),
-                                  style: const TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w700,
-                                    color: Color(0xFF1B2FA8),
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                const Icon(
-                                  Icons.arrow_forward_rounded,
-                                  size: 15,
-                                  color: Color(0xFF1B2FA8),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    // O'ng tomon robot uchun bo'sh qoladi
-                    const Spacer(flex: 47),
-                  ],
-                ),
-              ),
-            ],
-          ),
+  Widget _badge(String text, Color background, Color foreground) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Text(
+        text,
+        style: TextStyle(
+          fontSize: 10.5,
+          fontWeight: FontWeight.w700,
+          color: foreground,
+          letterSpacing: 0.2,
         ),
       ),
     );
   }
 
-  /// PNG illyustratsiya; fayl hali qo'shilmagan bo'lsa — ikonka bilan almashadi.
-  Widget _illustration(
-    String asset,
-    IconData fallbackIcon, {
-    required double size,
-    Color? fallbackColor,
+  Widget _bar({
+    required double value,
+    required Color track,
+    double height = 4,
   }) {
-    return Image.asset(
-      asset,
-      width: size,
-      height: size,
-      fit: BoxFit.contain,
-      // PNG'lar ~1200px, ekranda esa 100px atrofida — dekodlashni cheklaymiz
-      cacheWidth: (size * 3).round(),
-      errorBuilder: (_, __, ___) => SizedBox(
-        width: size,
-        height: size,
-        child: Center(
-          child: Icon(
-            fallbackIcon,
-            size: size * 0.55,
-            color: (fallbackColor ?? _kPrimary).withOpacity(0.35),
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(height),
+      child: SizedBox(
+        height: height,
+        child: LinearProgressIndicator(
+          value: value.clamp(0.0, 1.0),
+          backgroundColor: track,
+          valueColor: const AlwaysStoppedAnimation(_kAccent),
+        ),
+      ),
+    );
+  }
+
+  Widget _pillButton({
+    required String label,
+    required VoidCallback onTap,
+    required Color background,
+    required Color foreground,
+    bool large = false,
+    bool arrow = false,
+  }) {
+    return Material(
+      color: background,
+      shape: const StadiumBorder(),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: large ? 22 : 15,
+            vertical: large ? 12 : 8,
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: large ? 15 : 13.5,
+                  fontWeight: FontWeight.w700,
+                  color: foreground,
+                ),
+              ),
+              if (arrow) ...[
+                const SizedBox(width: 8),
+                Icon(Icons.arrow_forward_rounded, size: 19, color: foreground),
+              ],
+            ],
           ),
         ),
       ),
     );
   }
 }
-

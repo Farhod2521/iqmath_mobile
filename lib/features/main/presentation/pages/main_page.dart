@@ -1,7 +1,6 @@
 import 'package:my_flutter_template/core/theme/colors/app_colors.dart';
 import 'package:my_flutter_template/features/main/presentation/pages/destination_page.dart';
 import 'package:my_flutter_template/features/profile/presentation/pages/profile_page.dart';
-import 'package:my_flutter_template/features/main/presentation/widgets/quich_math_feature.dart';
 import 'package:my_flutter_template/features/main/presentation/widgets/version_checker.dart';
 import 'package:my_flutter_template/generated/assets.dart';
 import 'package:my_flutter_template/generated/l10n.dart';
@@ -271,6 +270,8 @@ class _MainPageState extends State<MainPage> with TickerProviderStateMixin {
             key: mainScaffoldKey,
             drawer: const Drawer(
               width: double.infinity,
+              // To'liq ekranli profil — yumaloq burchaklarsiz
+              shape: RoundedRectangleBorder(),
               child: ProfilePage(),
             ),
             drawerEnableOpenDragGesture: false,
@@ -297,7 +298,6 @@ class _MainPageState extends State<MainPage> with TickerProviderStateMixin {
                     );
                   }).toList(),
                 ),
-                QuickMathFloatingButton(),
                 Positioned(
                   bottom: 0,
                   left: 0,

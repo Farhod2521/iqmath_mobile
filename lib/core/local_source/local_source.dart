@@ -11,7 +11,10 @@ class LocalSource {
     // qurilma deb hisoblanadi va 2 ta qurilma cheklovida joy egallaydi.
     final deviceId = getDeviceId();
     final deviceRevoked = getDeviceRevoked();
+    // Yorug'/qorong'i rejim — qurilma sozlamasi, hisobdan chiqqanda ham qoladi
+    final themeMode = getThemeMode();
     await box.clear();
+    if (themeMode != null) setThemeMode(themeMode);
     if (deviceId != null && deviceId.isNotEmpty) setDeviceId(deviceId);
     if (deviceRevoked) setDeviceRevoked(true);
   }
@@ -56,6 +59,15 @@ class LocalSource {
 
   String? getLocale() {
     return box.get(AppKeys.LOCALE);
+  }
+
+  /// 'light' yoki 'dark'
+  void setThemeMode(String mode) {
+    box.put(AppKeys.THEMEMODE, mode);
+  }
+
+  String? getThemeMode() {
+    return box.get(AppKeys.THEMEMODE);
   }
 
   void setRefreshToken(String refreshToken) {

@@ -4011,8 +4011,8 @@ class _QuestionPageState extends State<QuestionPage> with QuestionMixin {
                   },
                 ),
               ),
-              // "Mentorga yuborish" — faqat Start Pro tarifida (Start'da mentor yordami yo'q)
-              if (TariffService.isPro.value == true)
+              // "Mentorga yuborish" — Start Pro'da doim, Start'da — mentor "Boshqaruv"da yoqqan bo'lsa
+              if (TariffService.canSendMentor.value == true)
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: const BoxDecoration(

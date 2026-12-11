@@ -1,11 +1,14 @@
+import 'dart:io' show Platform;
 import 'dart:math' as math;
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:gap/gap.dart';
-import 'package:my_flutter_template/core/theme/colors/app_colors.dart';
+import 'package:my_flutter_template/core/theme/app_palette.dart';
+import 'package:my_flutter_template/core/widgets/hero_grid_painter.dart';
+import 'package:my_flutter_template/features/main/presentation/widgets/custom_bottom_appbar.dart'
+    show kMainNavBarHeight;
 import 'package:my_flutter_template/core/utils/base_utils.dart';
 import 'package:my_flutter_template/features/home/presentation/pages/home/widgets/payment_screen.dart';
 import 'package:my_flutter_template/features/subject/data/models/subject_response.dart';
@@ -14,7 +17,6 @@ import 'package:my_flutter_template/generated/l10n.dart';
 import 'package:my_flutter_template/router/app_routes.dart';
 import 'package:my_flutter_template/router/name_routes.dart';
 import '../../../../core/app_bloc/app_bloc.dart';
-import '../../../../generated/assets.dart';
 import '../bloc/subject_bloc/subject_bloc.dart';
 import '../widget/book_card_widget.dart';
 import 'package:flutter/material.dart';
@@ -54,6 +56,9 @@ class SubjectPage extends StatefulWidget {
 class _SubjectPageState extends State<SubjectPage> {
   final Map<int, GlobalKey> _sectionKeys = {};
 
+  /// Statistika kartasida ko'rsatilayotgan fan (sections indeksi)
+  int? _selectedStats;
+
   @override
   void initState() {
     super.initState();
@@ -67,16 +72,6 @@ class _SubjectPageState extends State<SubjectPage> {
 
   GlobalKey _keyFor(int index) =>
       _sectionKeys.putIfAbsent(index, () => GlobalKey());
-
-  void _scrollToSection(int index) {
-    final ctx = _sectionKeys[index]?.currentContext;
-    if (ctx == null) return;
-    Scrollable.ensureVisible(
-      ctx,
-      duration: const Duration(milliseconds: 450),
-      curve: Curves.easeInOut,
-    );
-  }
 
   List<_SubjectSection> _buildSections(
     Map<String, List<SubjectResponse>>? grouped,
@@ -107,142 +102,354 @@ class _SubjectPageState extends State<SubjectPage> {
   @override
   Widget build(BuildContext context) {
     final localization = AppLocalization.of(context);
+    // Ichki navigator MediaQuery padding'ini olib tashlaydi —
+    // tizim chetlari to'g'ridan-to'g'ri ekrandan olinadi (bosh sahifa kabi).
+    final viewPadding = MediaQueryData.fromView(View.of(context)).padding;
+    final navHeight =
+        kMainNavBarHeight + (Platform.isIOS ? 0.0 : viewPadding.bottom);
+
     return BlocBuilder<AppBloc, AppState>(
       builder: (context, appState) {
+        final locale = appState.appLocale;
         return BlocConsumer<SubjectBloc, SubjectState>(
           listener: (context, state) {},
           builder: (context, state) {
-            final sections =
-                _buildSections(state.groupedSubjects, appState.appLocale);
+            final sections = _buildSections(state.groupedSubjects, locale);
             final statsSections = [
               for (var i = 0; i < sections.length; i++)
                 if (sections[i].graded.isNotEmpty) i,
             ];
+            final isLoading = state.status == SubjectStateStatus.loading;
+            final selectedStats = statsSections.contains(_selectedStats)
+                ? _selectedStats!
+                : (statsSections.isEmpty ? 0 : statsSections.first);
 
-            return CupertinoPageScaffold(
-              backgroundColor: const Color(0xFFF6F8FC),
-              navigationBar: CupertinoNavigationBar(
-                leading: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(6),
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [
-                            Color(0xFF007AFF),
-                            Color(0xFF5856D6),
-                          ],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
+            // Hero'dagi umumiy xulosa: barcha fanlar bo'yicha yakunlangan darslar
+            num allTotal = 0, allDone = 0;
+            for (final sec in sections) {
+              for (final b in sec.graded) {
+                allTotal += b.topicsCount ?? 0;
+                allDone += b.completedTopics ?? 0;
+              }
+            }
+
+            return AnnotatedRegion<SystemUiOverlayStyle>(
+              value: SystemUiOverlayStyle.light,
+              child: Scaffold(
+                backgroundColor: AppPalette.sheet,
+                body: CustomScrollView(
+                  physics: const BouncingScrollPhysics(
+                    parent: AlwaysScrollableScrollPhysics(),
+                  ),
+                  slivers: [
+                    SliverToBoxAdapter(
+                      child: _buildHero(
+                        localization.subjects,
+                        BaseFunctions.getLanguageText(
+                          languageCode: locale,
+                          uz: 'Darsliklar, mashqlar va progress',
+                          ru: 'Учебники, задания и прогресс',
                         ),
-                        borderRadius: BorderRadius.circular(12),
-                        boxShadow: [
-                          BoxShadow(
-                            color: const Color(0xFF007AFF).withOpacity(0.3),
-                            blurRadius: 8,
-                            offset: const Offset(0, 2),
-                          ),
+                        viewPadding.top,
+                        summary: allTotal > 0
+                            ? (
+                                percent: subjectPercent(allDone, allTotal),
+                                text: BaseFunctions.getLanguageText(
+                                  languageCode: locale,
+                                  uz: '${allDone.toInt()}/${allTotal.toInt()} dars',
+                                  ru: '${allDone.toInt()}/${allTotal.toInt()} уроков',
+                                ),
+                              )
+                            : null,
+                      ),
+                    ),
+                    CupertinoSliverRefreshControl(onRefresh: _refreshData),
+                    // Barcha bo'limlar bitta blokda quriladi — "Barchasini
+                    // ko'rish" bosilganda istalgan bo'limga aylantirish uchun
+                    // ularning hammasi doim chizilgan bo'lishi kerak.
+                    SliverToBoxAdapter(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (isLoading && sections.isEmpty)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 80),
+                              child: Column(
+                                children: [
+                                  const CupertinoActivityIndicator(radius: 14),
+                                  const SizedBox(height: 14),
+                                  Text(
+                                    localization.loading,
+                                    style: const TextStyle(
+                                      fontSize: 14,
+                                      color: AppPalette.muted,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          if (statsSections.isNotEmpty) ...[
+                            if (statsSections.length > 1)
+                              _buildSubjectChips(sections, statsSections,
+                                  selectedStats),
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                              child: AnimatedSwitcher(
+                                duration: const Duration(milliseconds: 220),
+                                child: _StatsCard(
+                                  key: ValueKey(selectedStats),
+                                  section: sections[selectedStats],
+                                  locale: locale,
+                                ),
+                              ),
+                            ),
+                          ],
+                          // Tanlangan fan bo'limi birinchi chiqadi — sahifa
+                          // joyidan qimirlamaydi, faqat ro'yxat tartibi o'zgaradi
+                          for (final i in [
+                            if (statsSections.isNotEmpty) selectedStats,
+                            for (var k = 0; k < sections.length; k++)
+                              if (statsSections.isEmpty || k != selectedStats) k,
+                          ])
+                            _CategorySection(
+                              key: _keyFor(i),
+                              section: sections[i],
+                              locale: locale,
+                              onRefresh: _refreshData,
+                            ),
                         ],
                       ),
-                      child: SvgPicture.asset(
-                        Assets.svgBookBottom,
-                        color: context.color.white,
-                        width: 28,
-                        height: 28,
-                      ),
                     ),
-                    const SizedBox(width: 12),
-                    Text(
-                      localization.subjects,
-                      style: const TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.w600,
-                        color: CupertinoColors.black,
-                        letterSpacing: 0.3,
-                      ),
-                    ),
+                    SliverGap(navHeight + 80),
                   ],
                 ),
-                bottom: const PreferredSize(
-                  preferredSize: Size(
-                    double.infinity,
-                    8,
-                  ),
-                  child: SizedBox.shrink(),
-                ),
-                backgroundColor: CupertinoColors.white,
-                automaticBackgroundVisibility: false,
-              ),
-              child: Stack(
-                children: [
-                  SafeArea(
-                    minimum: const EdgeInsets.only(bottom: 32),
-                    child: CustomScrollView(
-                      physics: const BouncingScrollPhysics(),
-                      slivers: [
-                        CupertinoSliverRefreshControl(
-                          onRefresh: _refreshData,
-                        ),
-                        // Barcha bo'limlar bitta blokda quriladi — "Barchasini
-                        // ko'rish" bosilganda istalgan bo'limga aylantirish uchun
-                        // ularning hammasi doim chizilgan bo'lishi kerak.
-                        SliverToBoxAdapter(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              if (statsSections.isNotEmpty)
-                                Padding(
-                                  padding:
-                                      const EdgeInsets.fromLTRB(16, 16, 16, 0),
-                                  child: StatsCarousel(
-                                    children: [
-                                      for (final i in statsSections)
-                                        _StatsCard(
-                                          section: sections[i],
-                                          locale: appState.appLocale,
-                                          onSeeAll: () => _scrollToSection(i),
-                                        ),
-                                    ],
-                                  ),
-                                ),
-                              for (var i = 0; i < sections.length; i++)
-                                _CategorySection(
-                                  key: _keyFor(i),
-                                  section: sections[i],
-                                  locale: appState.appLocale,
-                                  onRefresh: _refreshData,
-                                ),
-                            ],
-                          ),
-                        ),
-                        const SliverGap(80),
-                      ],
-                    ),
-                  ),
-                  if (state.status == SubjectStateStatus.loading)
-                    Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const CupertinoActivityIndicator(radius: 16),
-                          const SizedBox(height: 16),
-                          Text(
-                            localization.loading,
-                            style: const TextStyle(
-                              fontSize: 14,
-                              color: CupertinoColors.secondaryLabel,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                ],
               ),
             );
           },
         );
       },
+    );
+  }
+
+  /// Fan tanlash chiplari: tanlangani qora, qolganlari oq.
+  Widget _buildSubjectChips(
+    List<_SubjectSection> sections,
+    List<int> statsSections,
+    int selected,
+  ) {
+    Widget chip(int i) {
+      final on = i == selected;
+      return Material(
+        color: on ? AppPalette.text : AppPalette.surface,
+        shape: const StadiumBorder(),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () {
+            if (on) return;
+            HapticFeedback.selectionClick();
+            setState(() => _selectedStats = i);
+          },
+          child: Container(
+            height: 44,
+            alignment: Alignment.center,
+            padding: const EdgeInsets.symmetric(horizontal: 18),
+            child: Text(
+              sections[i].title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+                color: on ? AppPalette.onText : AppPalette.text,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    // 3 tagacha fan — teng kenglikda, ko'p bo'lsa — gorizontal aylantiriladi
+    if (statsSections.length <= 3) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+        child: Row(
+          children: [
+            for (var k = 0; k < statsSections.length; k++) ...[
+              if (k > 0) const SizedBox(width: 8),
+              Expanded(child: chip(statsSections[k])),
+            ],
+          ],
+        ),
+      );
+    }
+    return SizedBox(
+      height: 48,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+        itemCount: statsSections.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 8),
+        itemBuilder: (_, k) => chip(statsSections[k]),
+      ),
+    );
+  }
+
+  /// Qora sarlavha (bosh sahifadagi hero uslubida): logo, sahifa nomi,
+  /// umumiy progress chipi va och varaqning yumaloq yuqori burchaklari.
+  Widget _buildHero(
+    String title,
+    String subtitle,
+    double topInset, {
+    ({int percent, String text})? summary,
+  }) {
+    return ColoredBox(
+      color: AppPalette.midnight,
+      child: Stack(
+        children: [
+          const Positioned.fill(
+            child: CustomPaint(painter: HeroGridPainter()),
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: EdgeInsets.fromLTRB(20, topInset + 14, 20, 0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Logo: iQ MATH
+                    Row(
+                      children: [
+                        Container(
+                          height: 30,
+                          padding: const EdgeInsets.symmetric(horizontal: 6),
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: AppPalette.accent,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: const Text(
+                            'iQ',
+                            style: TextStyle(
+                              fontSize: 17,
+                              fontWeight: FontWeight.w900,
+                              color: Colors.white,
+                              height: 1,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        const Text(
+                          'MATH',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w800,
+                            color: Colors.white,
+                            letterSpacing: 0.5,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 18),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 38,
+                                  fontWeight: FontWeight.w800,
+                                  color: Colors.white,
+                                  letterSpacing: -1.4,
+                                  height: 1.05,
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              Text(
+                                subtitle,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w500,
+                                  color: Colors.white.withValues(alpha: 0.65),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        if (summary != null) ...[
+                          const SizedBox(width: 10),
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 18),
+                            child: _summaryChip(summary.percent, summary.text),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 26),
+              Container(
+                height: 24,
+                decoration: BoxDecoration(
+                  color: AppPalette.sheet,
+                  borderRadius:
+                      const BorderRadius.vertical(top: Radius.circular(26)),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// "◯ 4% · 9/482 dars" — umumiy progress chipi
+  Widget _summaryChip(int percent, String text) {
+    return Container(
+      height: 40,
+      padding: const EdgeInsets.fromLTRB(10, 0, 14, 0),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.06),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.16)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox(
+            width: 22,
+            height: 22,
+            child: CustomPaint(
+              painter: RingPainter(
+                // Juda kichik foiz ham ko'rinsin
+                value: percent == 0 ? 0 : math.max(percent, 4) / 100,
+                color: AppPalette.accent,
+                stroke: 3.5,
+                track: Colors.white.withValues(alpha: 0.15),
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            '$percent% · $text',
+            style: const TextStyle(
+              fontSize: 13.5,
+              fontWeight: FontWeight.w600,
+              color: Colors.white,
+              fontFeatures: [FontFeature.tabularFigures()],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -254,12 +461,11 @@ class _SubjectPageState extends State<SubjectPage> {
 class _StatsCard extends StatelessWidget {
   final _SubjectSection section;
   final String? locale;
-  final VoidCallback onSeeAll;
 
   const _StatsCard({
+    super.key,
     required this.section,
     required this.locale,
-    required this.onSeeAll,
   });
 
   String _t(String uz, String ru) =>
@@ -288,19 +494,19 @@ class _StatsCard extends StatelessWidget {
       overallLabel: _t('Umumiy progress', 'Общий прогресс'),
       legend: [
         StatsLegendItem(
-            color: section.theme.accent,
+            color: AppPalette.text,
             label: _t('Jami darslar', 'Всего уроков'),
             value: total),
         StatsLegendItem(
-            color: kStatsCompletedColor,
+            color: AppPalette.accent,
             label: _t('Yakunlangan', 'Завершено'),
             value: completed),
         StatsLegendItem(
-            color: kStatsInProgressColor,
+            color: AppPalette.accent.withValues(alpha: 0.45),
             label: _t('Davom etilmoqda', 'В процессе'),
             value: inProgress),
         StatsLegendItem(
-            color: kStatsNotStartedColor,
+            color: AppPalette.track,
             label: _t('Boshlanmagan', 'Не начато'),
             value: notStarted),
       ],
@@ -311,8 +517,9 @@ class _StatsCard extends StatelessWidget {
             value: subjectPercent(b.completedTopics ?? 0, b.topicsCount ?? 0),
           ),
       ],
-      seeAllLabel: _t("Barchasini ko'rish", 'Смотреть все'),
-      onSeeAll: onSeeAll,
+      gradeLabelBuilder: (g) => _t('$g-sinf', '$g класс'),
+      // Default yopiq: faqat sinflar foizlari; bosilganda batafsil ochiladi
+      collapsible: true,
     );
   }
 }
@@ -376,19 +583,19 @@ class _CategorySection extends StatelessWidget {
                   children: [
                     Text(
                       section.title,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.w800,
-                        color: kSubjectTitleColor,
-                        letterSpacing: -0.3,
+                        color: AppPalette.text,
+                        letterSpacing: -0.5,
                       ),
                     ),
                     if (subtitle.isNotEmpty) ...[
                       const SizedBox(height: 2),
                       Text(
                         subtitle,
-                        style:
-                            const TextStyle(fontSize: 12.5, color: kSubjectMutedColor),
+                        style: const TextStyle(
+                            fontSize: 12.5, color: AppPalette.muted),
                       ),
                     ],
                   ],
@@ -427,6 +634,7 @@ class _CategorySection extends StatelessWidget {
     final isRu = locale == 'ru';
     return BookCard(
       isOpen: book.isOpen ?? true,
+      requiresPro: book.requiresPro,
       title: BaseFunctions.getLanguageText(
         languageCode: locale,
         uz: book.nameUz ?? '',
@@ -459,6 +667,8 @@ class BookCard extends StatefulWidget {
   final String imagePath;
   final String id;
   final bool isOpen;
+  // Start tarifida tanlanmagan fan — "Start Pro" belgisi bilan yopiq
+  final bool requiresPro;
   final bool isDiagnostic;
   final VoidCallback onRefresh;
 
@@ -475,6 +685,7 @@ class BookCard extends StatefulWidget {
     required this.imagePath,
     required this.id,
     required this.isOpen,
+    this.requiresPro = false,
     required this.isDiagnostic,
     required this.onRefresh,
   });
@@ -517,9 +728,10 @@ class _BookCardState extends State<BookCard>
         return BlocBuilder<AppBloc, AppState>(
           builder: (context, appState) {
             return Material(
+              color: Colors.transparent,
               child: Container(
                 decoration: BoxDecoration(
-                  color: CupertinoColors.systemBackground.resolveFrom(context),
+                  color: AppPalette.surface,
                   borderRadius:
                       const BorderRadius.vertical(top: Radius.circular(20)),
                 ),
@@ -534,8 +746,7 @@ class _BookCardState extends State<BookCard>
                         width: 40,
                         height: 4,
                         decoration: BoxDecoration(
-                          color:
-                              CupertinoColors.systemGrey3.resolveFrom(context),
+                          color: AppPalette.track,
                           borderRadius: BorderRadius.circular(2),
                         ),
                       ),
@@ -545,7 +756,7 @@ class _BookCardState extends State<BookCard>
                         margin: const EdgeInsets.symmetric(vertical: 20),
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF007AFF).withOpacity(0.1),
+                          color: AppPalette.accent.withValues(alpha: 0.12),
                           shape: BoxShape.circle,
                         ),
                         child: Image.asset(
@@ -556,7 +767,7 @@ class _BookCardState extends State<BookCard>
                             return const Icon(
                               CupertinoIcons.checkmark_shield_fill,
                               size: 48,
-                              color: Color(0xFF007AFF),
+                              color: AppPalette.accent,
                             );
                           },
                         ),
@@ -571,10 +782,10 @@ class _BookCardState extends State<BookCard>
                             uz: "Diagnostika testini boshlang",
                             ru: "Начните диагностический тест",
                           ),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 22,
-                            fontWeight: FontWeight.w700,
-                            color: CupertinoColors.label,
+                            fontWeight: FontWeight.w800,
+                            color: AppPalette.text,
                           ),
                           textAlign: TextAlign.center,
                         ),
@@ -593,7 +804,7 @@ class _BookCardState extends State<BookCard>
                           ),
                           style: const TextStyle(
                             fontSize: 15,
-                            color: CupertinoColors.secondaryLabel,
+                            color: AppPalette.muted,
                             height: 1.4,
                           ),
                           textAlign: TextAlign.center,
@@ -630,22 +841,9 @@ class _BookCardState extends State<BookCard>
                                 width: double.infinity,
                                 padding:
                                     const EdgeInsets.symmetric(vertical: 16),
-                                decoration: BoxDecoration(
-                                  gradient: const LinearGradient(
-                                    colors: [
-                                      Color(0xFF007AFF),
-                                      Color(0xFF0051D5),
-                                    ],
-                                  ),
-                                  borderRadius: BorderRadius.circular(14),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: const Color(0xFF007AFF)
-                                          .withOpacity(0.3),
-                                      blurRadius: 12,
-                                      offset: const Offset(0, 4),
-                                    ),
-                                  ],
+                                decoration: ShapeDecoration(
+                                  color: AppPalette.text,
+                                  shape: const StadiumBorder(),
                                 ),
                                 child: Text(
                                   BaseFunctions.getLanguageText(
@@ -653,10 +851,10 @@ class _BookCardState extends State<BookCard>
                                     uz: "Boshlash",
                                     ru: "Начать",
                                   ),
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 17,
-                                    fontWeight: FontWeight.w600,
-                                    color: CupertinoColors.white,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppPalette.onText,
                                   ),
                                   textAlign: TextAlign.center,
                                 ),
@@ -678,8 +876,8 @@ class _BookCardState extends State<BookCard>
                                 ),
                                 style: const TextStyle(
                                   fontSize: 17,
-                                  fontWeight: FontWeight.w500,
-                                  color: Color(0xFF007AFF),
+                                  fontWeight: FontWeight.w600,
+                                  color: AppPalette.muted,
                                 ),
                               ),
                             ),
@@ -748,60 +946,69 @@ class _BookCardState extends State<BookCard>
         child: Container(
           padding: const EdgeInsets.all(6),
           decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: const Color(0xFFEDF0F5)),
-            boxShadow: [
-              BoxShadow(
-                color: const Color(0xFF0F1B3D).withOpacity(0.07),
-                blurRadius: 18,
-                offset: const Offset(0, 6),
-              ),
-            ],
+            color: AppPalette.surface,
+            borderRadius: BorderRadius.circular(22),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Rasm — kesilmasdan, to'liq ko'rinadi (saytdagi 1920x819 nisbat)
+              // Muqova — ilovaning o'zida chiziladi (server rasmi o'rniga):
+              // qora fon, sinf raqami, to'q sariq aksent, fanga mos belgilar
               ClipRRect(
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(17),
                 child: AspectRatio(
                   aspectRatio: 1920 / 819,
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
-                      Container(
-                        color: const Color(0xFFF4F7FC),
-                        child: widget.imagePath.startsWith('http')
-                            ? Image.network(
-                                widget.imagePath,
-                                fit: BoxFit.contain,
-                                loadingBuilder: (context, child, progress) {
-                                  if (progress == null) return child;
-                                  return const Center(
-                                    child:
-                                        CupertinoActivityIndicator(radius: 9),
-                                  );
-                                },
-                                errorBuilder: (context, error, stackTrace) =>
-                                    _buildFallbackIcon(),
-                              )
-                            : _buildFallbackIcon(),
+                      BookCover(
+                        subject: widget.title,
+                        gradeLabel: widget.gradeLabel,
                       ),
                       if (!widget.isOpen)
                         Container(
                           color: Colors.black.withOpacity(0.2),
                           alignment: Alignment.center,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Container(
+                                width: 36,
+                                height: 36,
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withOpacity(0.92),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const Icon(CupertinoIcons.lock_fill,
+                                    size: 16, color: AppPalette.ink),
+                              ),
+                              if (widget.requiresPro) ...[
+                                const SizedBox(height: 4),
+                                _startProBadge(),
+                              ],
+                            ],
+                          ),
+                        ),
+                      if (widget.requiresPro)
+                        Positioned(
+                          left: 6,
+                          top: 6,
                           child: Container(
-                            width: 36,
-                            height: 36,
-                            alignment: Alignment.center,
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 7, vertical: 2),
                             decoration: BoxDecoration(
-                              color: Colors.white.withOpacity(0.92),
-                              shape: BoxShape.circle,
+                              color: Colors.white.withOpacity(0.95),
+                              borderRadius: BorderRadius.circular(20),
                             ),
-                            child: Icon(CupertinoIcons.lock_fill,
-                                size: 16, color: accent),
+                            child: Text(
+                              isRu ? 'Неактивно' : 'Faol emas',
+                              style: const TextStyle(
+                                fontSize: 9.5,
+                                fontWeight: FontWeight.w600,
+                                color: Color(0xFF5B6478),
+                              ),
+                            ),
                           ),
                         ),
                     ],
@@ -827,10 +1034,11 @@ class _BookCardState extends State<BookCard>
                                   widget.gradeLabel,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 15.5,
                                     fontWeight: FontWeight.w800,
-                                    color: kSubjectTitleColor,
+                                    color: AppPalette.text,
+                                    letterSpacing: -0.3,
                                     height: 1.15,
                                   ),
                                 ),
@@ -842,7 +1050,7 @@ class _BookCardState extends State<BookCard>
                                   style: const TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w500,
-                                    color: Color(0xFF5B6478),
+                                    color: AppPalette.muted,
                                   ),
                                 ),
                               ],
@@ -854,35 +1062,47 @@ class _BookCardState extends State<BookCard>
                             height: 30,
                             alignment: Alignment.center,
                             decoration: BoxDecoration(
-                              color: widget.softColor,
+                              color: widget.isOpen
+                                  ? AppPalette.text
+                                  : AppPalette.iconBg,
                               shape: BoxShape.circle,
                             ),
                             child: Icon(
                               widget.isOpen
-                                  ? CupertinoIcons.arrow_right
+                                  ? Icons.arrow_forward_rounded
                                   : CupertinoIcons.lock_fill,
-                              size: 14,
-                              color: accent,
+                              size: 15,
+                              color: widget.isOpen
+                                  ? AppPalette.onText
+                                  : AppPalette.muted,
                             ),
                           ),
                         ],
                       ),
                       const SizedBox(height: 8),
 
-                      // Dars va mashq soni
-                      Wrap(
-                        spacing: 10,
-                        runSpacing: 4,
-                        children: [
-                          _stat(
-                            CupertinoIcons.book,
-                            '${widget.topicsCount} ${isRu ? 'урок' : 'dars'}',
+                      if (widget.requiresPro) ...[
+                        Text(
+                          isRu
+                              ? 'Все предметы — в тарифе Start Pro'
+                              : 'Start Pro tarifida istalgan fan ochiq',
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w600,
+                            color: AppPalette.accent,
+                            height: 1.25,
                           ),
-                          _stat(
-                            CupertinoIcons.doc_text,
-                            '${widget.questionsCount} ${isRu ? 'пример' : 'mashq'}',
-                          ),
-                        ],
+                        ),
+                        const SizedBox(height: 6),
+                      ],
+
+                      // Dars va mashq soni — bitta qatorda, kesilmasdan
+                      _stat(
+                        CupertinoIcons.book,
+                        '${widget.topicsCount} ${isRu ? 'урок' : 'dars'}'
+                        ' · ${widget.questionsCount} ${isRu ? 'пример' : 'mashq'}',
                       ),
                       const Spacer(),
                       const SizedBox(height: 10),
@@ -896,7 +1116,7 @@ class _BookCardState extends State<BookCard>
                               child: LinearProgressIndicator(
                                 value: widget.progress / 100,
                                 minHeight: 6,
-                                backgroundColor: kSubjectTrackColor,
+                                backgroundColor: AppPalette.track,
                                 valueColor: AlwaysStoppedAnimation(accent),
                               ),
                             ),
@@ -904,10 +1124,10 @@ class _BookCardState extends State<BookCard>
                           const SizedBox(width: 8),
                           Text(
                             '${widget.progress}%',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 11.5,
                               fontWeight: FontWeight.w700,
-                              color: Color(0xFF5B6478),
+                              color: AppPalette.text,
                             ),
                           ),
                         ],
@@ -923,31 +1143,52 @@ class _BookCardState extends State<BookCard>
     );
   }
 
-  Widget _stat(IconData icon, String text) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, size: 13, color: widget.accentColor),
-        const SizedBox(width: 4),
-        Text(
-          text,
-          style: const TextStyle(
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
-            color: kSubjectMutedColor,
+  Widget _startProBadge() {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: AppPalette.midnight,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: const Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(CupertinoIcons.star_fill, size: 10, color: AppPalette.accent),
+          SizedBox(width: 3),
+          Text(
+            'Start Pro',
+            style: TextStyle(
+              fontSize: 10.5,
+              fontWeight: FontWeight.w700,
+              color: Colors.white,
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
-  Widget _buildFallbackIcon() {
-    return Center(
-      child: Icon(
-        CupertinoIcons.book_fill,
-        size: 28,
-        color: widget.accentColor.withOpacity(0.6),
-      ),
+  Widget _stat(IconData icon, String text) {
+    return Row(
+      children: [
+        Icon(icon, size: 14, color: AppPalette.muted),
+        const SizedBox(width: 5),
+        Expanded(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              text,
+              maxLines: 1,
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w500,
+                color: AppPalette.muted,
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

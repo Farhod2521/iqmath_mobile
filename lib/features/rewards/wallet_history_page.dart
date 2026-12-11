@@ -3,15 +3,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../core/app_bloc/app_bloc.dart';
+import '../../core/theme/app_palette.dart';
 import '../../core/widgets/dash_ui.dart';
-import '../../core/widgets/soft_back_button.dart';
 import 'rewards_api.dart';
 import 'rewards_texts.dart';
 
-const _ink = Color(0xFF0B1B3F);
-const _blue = Color(0xFF1D6BFF);
-const _muted = Color(0xFF64748B);
-const _line = Color(0xFFE8ECF3);
+const _green = Color(0xFF16A34A);
+const _red = Color(0xFFDC2626);
 
 /// Tarix: ball, tanga, so'm va gol bo'yicha barcha kirim/chiqimlar (saytdagi /dashboard/student/history).
 class WalletHistoryPage extends StatefulWidget {
@@ -108,7 +106,7 @@ class _WalletHistoryPageState extends State<WalletHistoryPage> {
       initialDateRange: _range,
       helpText: rt(locale, 'history'),
       builder: (context, child) => Theme(
-        data: Theme.of(context).copyWith(colorScheme: const ColorScheme.light(primary: _blue)),
+        data: Theme.of(context).copyWith(colorScheme: const ColorScheme.light(primary: AppPalette.accent)),
         child: child!,
       ),
     );
@@ -120,19 +118,23 @@ class _WalletHistoryPageState extends State<WalletHistoryPage> {
   @override
   Widget build(BuildContext context) {
     final locale = context.select<AppBloc, String>((b) => b.state.appLocale ?? 'uz');
-    return Scaffold(
-      backgroundColor: const Color(0xFFF5F8FE),
-      body: SafeArea(
-        bottom: false,
-        child: RefreshIndicator(
-          color: _blue,
+    // Qorong'i/yorug' rejim almashganda sahifa qayta chizilsin
+    context.select<AppBloc, ThemeMode?>((b) => b.state.themeMode);
+    final topInset = MediaQueryData.fromView(View.of(context)).padding.top;
+
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
+        backgroundColor: AppPalette.sheet,
+        body: RefreshIndicator(
+          color: AppPalette.accent,
+          edgeOffset: topInset,
           onRefresh: _reload,
           child: CustomScrollView(
             controller: _scroll,
             physics: const AlwaysScrollableScrollPhysics(),
             slivers: [
-              SliverToBoxAdapter(child: _header(locale)),
-              SliverToBoxAdapter(child: _summaryGrid(locale)),
+              SliverToBoxAdapter(child: _hero(locale, topInset)),
               SliverToBoxAdapter(child: _filters(locale)),
               ..._list(locale),
               const SliverToBoxAdapter(child: SizedBox(height: 32)),
@@ -143,22 +145,90 @@ class _WalletHistoryPageState extends State<WalletHistoryPage> {
     );
   }
 
-  Widget _header(String locale) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 8, 16, 4),
-      child: Row(
+  // ---------------------------------------------------------------------
+  // Qora sarlavha: orqaga, nom, 2x2 hisob plitkalari, varaq cheti
+  // ---------------------------------------------------------------------
+  Widget _hero(String locale, double topInset) {
+    return Container(
+      color: AppPalette.midnight,
+      child: Stack(
         children: [
-          SoftBackButton(onTap: () => Navigator.of(context).maybePop()),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(rt(locale, 'history'),
-                    style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: _ink)),
-                Text(rt(locale, 'historySub'), style: const TextStyle(fontSize: 13, color: _muted)),
-              ],
+          Positioned(
+            top: -70,
+            right: -50,
+            child: Container(
+              width: 240,
+              height: 240,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(colors: [
+                  AppPalette.accent.withValues(alpha: 0.28),
+                  AppPalette.accent.withValues(alpha: 0.0),
+                ]),
+              ),
             ),
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SizedBox(height: topInset),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+                child: Row(
+                  children: [
+                    Material(
+                      color: Colors.white.withValues(alpha: 0.08),
+                      shape: CircleBorder(side: BorderSide(color: Colors.white.withValues(alpha: 0.08))),
+                      child: InkWell(
+                        customBorder: const CircleBorder(),
+                        onTap: () => Navigator.of(context).maybePop(),
+                        child: const SizedBox(
+                          width: 42,
+                          height: 42,
+                          child: Icon(Icons.arrow_back_rounded, color: Colors.white, size: 21),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      rt(locale, 'history'),
+                      style: const TextStyle(
+                        fontSize: 32,
+                        fontWeight: FontWeight.w900,
+                        color: Colors.white,
+                        letterSpacing: -0.6,
+                        height: 1.1,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      rt(locale, 'historySub'),
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                        color: Colors.white.withValues(alpha: 0.55),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              _summaryGrid(locale),
+              // Varaqning yumaloq cheti
+              Container(
+                height: 26,
+                decoration: BoxDecoration(
+                  color: AppPalette.sheet,
+                  borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -167,17 +237,25 @@ class _WalletHistoryPageState extends State<WalletHistoryPage> {
 
   Widget _summaryGrid(String locale) {
     final loading = _summary.isEmpty && _loading;
-    Widget card(String key, Color bg, Color circle, Widget icon, String unit, String label) {
+
+    Widget card(String key, String unit, String label, {bool accent = false}) {
       return Container(
         padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(20)),
+        decoration: BoxDecoration(
+          color: accent ? AppPalette.accent : Colors.white.withValues(alpha: 0.06),
+          borderRadius: BorderRadius.circular(20),
+          border: accent ? null : Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        ),
         child: Row(
           children: [
             Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(color: circle, shape: BoxShape.circle),
-              child: Center(child: icon),
+              width: 42,
+              height: 42,
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: accent ? 0.2 : 0.08),
+                borderRadius: BorderRadius.circular(13),
+              ),
+              child: Center(child: _currencyIcon(key, 24, onDark: true)),
             ),
             const SizedBox(width: 10),
             Expanded(
@@ -191,17 +269,33 @@ class _WalletHistoryPageState extends State<WalletHistoryPage> {
                       TextSpan(children: [
                         TextSpan(
                           text: loading ? '…' : fmtMoney(_summary[key] ?? 0),
-                          style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: _ink),
+                          style: const TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w900,
+                            color: Colors.white,
+                          ),
                         ),
                         TextSpan(
                           text: ' $unit',
-                          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: _ink),
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white.withValues(alpha: accent ? 0.85 : 0.6),
+                          ),
                         ),
                       ]),
                     ),
                   ),
-                  Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 12, color: Color(0xFF475569))),
+                  Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white.withValues(alpha: accent ? 0.85 : 0.5),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -211,134 +305,145 @@ class _WalletHistoryPageState extends State<WalletHistoryPage> {
     }
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+      padding: const EdgeInsets.fromLTRB(16, 20, 16, 22),
       child: Column(
         children: [
           Row(children: [
-            Expanded(
-              child: card('gol', const Color(0xFFEAF2FF), const Color(0xFFD6E5FF), _currencyIcon('gol', 26),
-                  rt(locale, 'gol'), rt(locale, 'totalGol')),
-            ),
+            Expanded(child: card('gol', rt(locale, 'gol'), rt(locale, 'totalGol'), accent: true)),
             const SizedBox(width: 10),
-            Expanded(
-              child: card('som', const Color(0xFFE6F8EC), const Color(0xFFCDEFD8), _currencyIcon('som', 26),
-                  rt(locale, 'som'), rt(locale, 'totalSom')),
-            ),
+            Expanded(child: card('som', rt(locale, 'som'), rt(locale, 'totalSom'))),
           ]),
           const SizedBox(height: 10),
           Row(children: [
-            Expanded(
-              child: card('coin', const Color(0xFFFFF5E0), const Color(0xFFFDE8BC), _currencyIcon('coin', 26),
-                  rt(locale, 'coin'), rt(locale, 'totalCoin')),
-            ),
+            Expanded(child: card('coin', rt(locale, 'coin'), rt(locale, 'totalCoin'))),
             const SizedBox(width: 10),
-            Expanded(
-              child: card('score', const Color(0xFFF1ECFF), const Color(0xFFE2D8FF), _currencyIcon('score', 26),
-                  rt(locale, 'score'), rt(locale, 'totalScore')),
-            ),
+            Expanded(child: card('score', rt(locale, 'score'), rt(locale, 'totalScore'))),
           ]),
         ],
       ),
     );
   }
 
+  // ---------------------------------------------------------------------
+  // Filtrlar: valyuta tablari va sana oralig'i
+  // ---------------------------------------------------------------------
   Widget _filters(String locale) {
     const labels = {'all': 'tabAll', 'score': 'tabScore', 'coin': 'tabCoin', 'som': 'tabSom', 'gol': 'tabGol'};
     final rangeText = _range == null
         ? rt(locale, 'allTime')
         : '${fmtDate(_range!.start.toIso8601String())} – ${fmtDate(_range!.end.toIso8601String())}';
-    return Padding(
-      padding: const EdgeInsets.only(top: 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            height: 44,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              itemCount: _tabs.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 8),
-              itemBuilder: (_, i) {
-                final key = _tabs[i];
-                final active = key == _tab;
-                return GestureDetector(
-                  onTap: () => _selectTab(key),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
-                    padding: const EdgeInsets.symmetric(horizontal: 14),
-                    decoration: BoxDecoration(
-                      color: active ? _blue : Colors.white,
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: active ? _blue : _line),
-                      boxShadow: active
-                          ? [BoxShadow(color: _blue.withOpacity(0.3), blurRadius: 12, offset: const Offset(0, 5))]
-                          : null,
-                    ),
-                    child: Row(
-                      children: [
-                        key == 'all'
-                            ? Icon(Icons.grid_view_rounded, size: 18, color: active ? Colors.white : _ink)
-                            : _currencyIcon(key, 18, onDark: active),
-                        const SizedBox(width: 6),
-                        Text(rt(locale, labels[key]!),
-                            style: TextStyle(
-                                fontSize: 14, fontWeight: FontWeight.w700, color: active ? Colors.white : _ink)),
-                      ],
-                    ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          height: 44,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            itemCount: _tabs.length,
+            separatorBuilder: (_, __) => const SizedBox(width: 8),
+            itemBuilder: (_, i) {
+              final key = _tabs[i];
+              final active = key == _tab;
+              return GestureDetector(
+                onTap: () => _selectTab(key),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  decoration: BoxDecoration(
+                    color: active ? AppPalette.text : AppPalette.surface,
+                    borderRadius: BorderRadius.circular(22),
+                    border: Border.all(color: active ? AppPalette.text : AppPalette.hairline),
                   ),
-                );
-              },
-            ),
+                  child: Row(
+                    children: [
+                      key == 'all'
+                          ? Icon(Icons.grid_view_rounded,
+                              size: 17, color: active ? AppPalette.accent : AppPalette.text)
+                          : _currencyIcon(key, 18, onDark: active),
+                      const SizedBox(width: 7),
+                      Text(
+                        rt(locale, labels[key]!),
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w800,
+                          color: active ? AppPalette.onText : AppPalette.text,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
-            child: Row(
-              children: [
-                InkWell(
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+          child: Row(
+            children: [
+              Material(
+                color: AppPalette.surface,
+                shape: StadiumBorder(side: BorderSide(color: AppPalette.hairline)),
+                child: InkWell(
+                  customBorder: const StadiumBorder(),
                   onTap: () => _pickRange(locale),
-                  borderRadius: BorderRadius.circular(12),
-                  child: Container(
-                    height: 40,
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: _line),
-                    ),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(6, 6, 12, 6),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.calendar_month_rounded, size: 18, color: Color(0xFF475569)),
+                        Container(
+                          width: 28,
+                          height: 28,
+                          decoration: BoxDecoration(
+                            color: AppPalette.midnight,
+                            shape: BoxShape.circle,
+                            border: Border.fromBorderSide(AppPalette.darkTileSide),
+                          ),
+                          child: const Icon(Icons.calendar_month_rounded, size: 15, color: AppPalette.accent),
+                        ),
                         const SizedBox(width: 8),
-                        Text(rangeText,
-                            style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: _ink)),
+                        Text(
+                          rangeText,
+                          style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: AppPalette.text),
+                        ),
                         const SizedBox(width: 4),
-                        const Icon(Icons.expand_more_rounded, size: 18, color: _muted),
+                        const Icon(Icons.expand_more_rounded, size: 18, color: AppPalette.muted),
                       ],
                     ),
                   ),
                 ),
-                if (_range != null) ...[
-                  const SizedBox(width: 6),
-                  IconButton(
-                    onPressed: () {
+              ),
+              if (_range != null) ...[
+                const SizedBox(width: 6),
+                Material(
+                  color: AppPalette.iconBg,
+                  shape: const CircleBorder(),
+                  child: InkWell(
+                    customBorder: const CircleBorder(),
+                    onTap: () {
                       setState(() => _range = null);
                       _reload();
                     },
-                    icon: const Icon(Icons.close_rounded, size: 20, color: _muted),
-                    tooltip: rt(locale, 'allTime'),
+                    child: SizedBox(
+                      width: 34,
+                      height: 34,
+                      child: Icon(Icons.close_rounded, size: 18, color: AppPalette.text),
+                    ),
                   ),
-                ],
-                const Spacer(),
-                if (_count > 0)
-                  Text(rtf(locale, 'records', _count), style: const TextStyle(fontSize: 12.5, color: _muted)),
+                ),
               ],
-            ),
+              const Spacer(),
+              if (_count > 0)
+                Text(
+                  rtf(locale, 'records', _count),
+                  style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: AppPalette.muted),
+                ),
+            ],
           ),
-          const SizedBox(height: 12),
-        ],
-      ),
+        ),
+        const SizedBox(height: 14),
+      ],
     );
   }
 
@@ -348,16 +453,30 @@ class _WalletHistoryPageState extends State<WalletHistoryPage> {
       if (_loading) {
         body = const Padding(
           padding: EdgeInsets.only(top: 60),
-          child: Center(child: CircularProgressIndicator(color: _blue)),
+          child: Center(child: CircularProgressIndicator(color: AppPalette.accent)),
         );
       } else if (_error) {
         body = Padding(
           padding: const EdgeInsets.only(top: 50),
           child: Column(
             children: [
-              Text(rt(locale, 'error'), style: const TextStyle(fontSize: 15, color: Color(0xFFDC2626))),
-              const SizedBox(height: 10),
-              TextButton(onPressed: _reload, child: Text(rt(locale, 'retry'))),
+              Text(rt(locale, 'error'), style: const TextStyle(fontSize: 15, color: _red)),
+              const SizedBox(height: 14),
+              Material(
+                color: AppPalette.text,
+                shape: const StadiumBorder(),
+                child: InkWell(
+                  customBorder: const StadiumBorder(),
+                  onTap: _reload,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                    child: Text(
+                      rt(locale, 'retry'),
+                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppPalette.onText),
+                    ),
+                  ),
+                ),
+              ),
             ],
           ),
         );
@@ -366,9 +485,14 @@ class _WalletHistoryPageState extends State<WalletHistoryPage> {
           padding: const EdgeInsets.only(top: 50),
           child: Column(
             children: [
-              const Icon(Icons.history_rounded, size: 48, color: Color(0xFFCBD3DF)),
-              const SizedBox(height: 10),
-              Text(rt(locale, 'empty'), style: const TextStyle(fontSize: 15, color: _muted)),
+              Container(
+                width: 72,
+                height: 72,
+                decoration: BoxDecoration(color: AppPalette.iconBg, borderRadius: BorderRadius.circular(22)),
+                child: const Icon(Icons.history_rounded, size: 34, color: AppPalette.muted),
+              ),
+              const SizedBox(height: 14),
+              Text(rt(locale, 'empty'), style: const TextStyle(fontSize: 15, color: AppPalette.muted)),
             ],
           ),
         );
@@ -389,7 +513,13 @@ class _WalletHistoryPageState extends State<WalletHistoryPage> {
         const SliverToBoxAdapter(
           child: Padding(
             padding: EdgeInsets.all(16),
-            child: Center(child: SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2.5))),
+            child: Center(
+              child: SizedBox(
+                width: 24,
+                height: 24,
+                child: CircularProgressIndicator(strokeWidth: 2.5, color: AppPalette.accent),
+              ),
+            ),
           ),
         ),
     ];
@@ -397,81 +527,120 @@ class _WalletHistoryPageState extends State<WalletHistoryPage> {
 
   Widget _rowCard(Map<String, dynamic> row, String locale) {
     final source = '${row['source'] ?? 'other'}';
-    final style = _sourceStyle[source] ?? _sourceStyle['other']!;
+    final icon = _sourceIcons[source] ?? _sourceIcons['other']!;
     final amount = asInt(row['amount']);
     final currency = '${row['currency'] ?? ''}';
     final balance = row['balance_after'];
     final description = '${row['description'] ?? ''}'.trim();
     const tabKeys = {'score': 'tabScore', 'coin': 'tabCoin', 'som': 'tabSom', 'gol': 'tabGol'};
+    final positive = amount >= 0;
+    final amountColor = positive ? _green : _red;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        boxShadow: [BoxShadow(color: const Color(0xFF0E1A4C).withOpacity(0.05), blurRadius: 12, offset: const Offset(0, 4))],
+        color: AppPalette.surface,
+        borderRadius: BorderRadius.circular(22),
+        border: AppPalette.isDark ? Border.all(color: AppPalette.hairline) : null,
+        boxShadow: AppPalette.isDark
+            ? null
+            : [BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 14, offset: const Offset(0, 4))],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(color: style.$2, borderRadius: BorderRadius.circular(12)),
-                child: Icon(style.$1, size: 21, color: style.$3),
+                width: 46,
+                height: 46,
+                decoration: BoxDecoration(
+                  color: AppPalette.midnight,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.fromBorderSide(AppPalette.darkTileSide),
+                ),
+                child: Icon(icon, size: 22, color: AppPalette.accent),
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: Text(
-                  rt(locale, 'src_$source'),
-                  style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: _ink),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      rt(locale, 'src_$source'),
+                      style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800, color: AppPalette.text),
+                    ),
+                    if (description.isNotEmpty) ...[
+                      const SizedBox(height: 3),
+                      Text(
+                        description,
+                        style: TextStyle(
+                          fontSize: 13,
+                          height: 1.35,
+                          color: AppPalette.text.withValues(alpha: 0.65),
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
               ),
-              Text(
-                '${amount > 0 ? '+' : '−'}${fmtMoney(amount.abs())}',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w800,
-                  color: amount < 0 ? const Color(0xFFDC2626) : const Color(0xFF16A34A),
+              const SizedBox(width: 10),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                decoration: BoxDecoration(
+                  color: amountColor.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text(
+                  '${positive ? '+' : '−'}${fmtMoney(amount.abs())}',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: amountColor),
                 ),
               ),
             ],
           ),
-          if (description.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            Text(description, style: const TextStyle(fontSize: 13.5, color: Color(0xFF334155), height: 1.35)),
-          ],
-          const SizedBox(height: 10),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: Divider(height: 1, color: AppPalette.hairline),
+          ),
           Row(
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                decoration: BoxDecoration(color: const Color(0xFFF4F6FA), borderRadius: BorderRadius.circular(20)),
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                decoration: BoxDecoration(color: AppPalette.iconBg, borderRadius: BorderRadius.circular(20)),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     _currencyIcon(currency, 15),
                     const SizedBox(width: 5),
-                    Text(rt(locale, tabKeys[currency] ?? 'tabAll'),
-                        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: _ink)),
+                    Text(
+                      rt(locale, tabKeys[currency] ?? 'tabAll'),
+                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppPalette.text),
+                    ),
                   ],
                 ),
               ),
               const SizedBox(width: 8),
+              const Icon(Icons.schedule_rounded, size: 13, color: AppPalette.muted),
+              const SizedBox(width: 3),
               Expanded(
-                child: Text(fmtWhen(row['created_at'], locale),
-                    maxLines: 1, overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 12, color: _muted)),
+                child: Text(
+                  fmtWhen(row['created_at'], locale),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 12, color: AppPalette.muted),
+                ),
               ),
               if (balance != null)
                 Text.rich(TextSpan(children: [
-                  TextSpan(text: '${rt(locale, 'balance')}: ', style: const TextStyle(fontSize: 12, color: _muted)),
+                  TextSpan(
+                    text: '${rt(locale, 'balance')}: ',
+                    style: const TextStyle(fontSize: 12, color: AppPalette.muted),
+                  ),
                   TextSpan(
                     text: fmtMoney(balance),
-                    style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: _ink),
+                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: AppPalette.text),
                   ),
                 ])),
             ],
@@ -482,19 +651,19 @@ class _WalletHistoryPageState extends State<WalletHistoryPage> {
   }
 }
 
-/// Manba → (ikonka, fon, rang) — saytdagi bilan bir xil
-const Map<String, (IconData, Color, Color)> _sourceStyle = {
-  'daily_login': (Icons.event_available_rounded, Color(0xFFE8F0FF), Color(0xFF1D6BFF)),
-  'lesson': (Icons.play_arrow_rounded, Color(0xFFE7F8EE), Color(0xFF16A34A)),
-  'weekly_test': (Icons.emoji_events_rounded, Color(0xFFFFF4DD), Color(0xFFD97706)),
-  'battle': (Icons.sports_kabaddi_rounded, Color(0xFFFFF0E6), Color(0xFFEA580C)),
-  'reward': (Icons.card_giftcard_rounded, Color(0xFFF3E8FF), Color(0xFF9333EA)),
-  'fine': (Icons.gpp_maybe_rounded, Color(0xFFFEE8E8), Color(0xFFDC2626)),
-  'convert': (Icons.swap_horiz_rounded, Color(0xFFE3F7F7), Color(0xFF0D9488)),
-  'shop': (Icons.shopping_cart_rounded, Color(0xFFF1ECFF), Color(0xFF7C3AED)),
-  'book': (Icons.menu_book_rounded, Color(0xFFE9EDFF), Color(0xFF4F46E5)),
-  'transfer': (Icons.send_rounded, Color(0xFFE4F4FD), Color(0xFF0284C7)),
-  'other': (Icons.radio_button_checked_rounded, Color(0xFFF1F5F9), Color(0xFF64748B)),
+/// Manba → ikonka (hammasi qora quti ichida to'q sariq rangda chiziladi)
+const Map<String, IconData> _sourceIcons = {
+  'daily_login': Icons.event_available_rounded,
+  'lesson': Icons.play_arrow_rounded,
+  'weekly_test': Icons.emoji_events_rounded,
+  'battle': Icons.sports_kabaddi_rounded,
+  'reward': Icons.card_giftcard_rounded,
+  'fine': Icons.gpp_maybe_rounded,
+  'convert': Icons.swap_horiz_rounded,
+  'shop': Icons.shopping_cart_rounded,
+  'book': Icons.menu_book_rounded,
+  'transfer': Icons.send_rounded,
+  'other': Icons.radio_button_checked_rounded,
 };
 
 /// Valyuta belgisi: gol — futbol to'pi, qolganlari ilovadagi 3D rasmlar
@@ -506,7 +675,7 @@ Widget _currencyIcon(String currency, double size, {bool onDark = false}) {
   };
   final image = images[currency];
   if (image == null) {
-    return Icon(Icons.sports_soccer_rounded, size: size, color: onDark ? Colors.white : _ink);
+    return Icon(Icons.sports_soccer_rounded, size: size, color: onDark ? Colors.white : AppPalette.text);
   }
   return Image.asset(image, width: size, height: size, fit: BoxFit.contain);
 }

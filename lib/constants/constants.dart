@@ -14,6 +14,7 @@ class Constants {
 
 class AppKeys {
   static const LOCALE = 'locale';
+  static const THEMEMODE = 'theme_mode';
   static const ACCESSTOKEN = 'access_token';
   static const REFRESHTOKEN = 'refresh_token';
   static const FIRSTNAME = 'firstname';

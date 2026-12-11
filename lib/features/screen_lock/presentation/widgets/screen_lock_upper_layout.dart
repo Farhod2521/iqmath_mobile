@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
+import 'package:my_flutter_template/core/theme/app_palette.dart';
 
 import '../../../../generated/l10n.dart';
 import '../blocs/screen_lock_bloc.dart';
 import 'biometrics_widget.dart';
 import 'pin_indicator.dart';
 
-const Color _kMuted = Color(0xFF64748B);
-const Color _kPrimary = Color(0xFF2563EB);
-const Color _kTitle = Color(0xFF0F172A);
+const Color _kMuted = AppPalette.muted;
+const Color _kPrimary = AppPalette.accent;
 
 /// Sarlavha ostidagi izoh matni (holatga va tilga qarab).
 String _subtitle(AppLocalization l, String title, String lang) {
@@ -108,9 +108,9 @@ class _ScreenLockUpperLayoutState extends State<ScreenLockUpperLayout> {
           height: 76,
           width: 76,
           decoration: BoxDecoration(
-            color: const Color(0xFFEAF1FF),
+            color: AppPalette.midnight,
             borderRadius: BorderRadius.circular(22),
-            border: Border.all(color: _kPrimary, width: 2.2),
+            border: Border.fromBorderSide(AppPalette.darkTileSide),
           ),
           child: Transform.rotate(
             angle: -0.6,
@@ -123,11 +123,11 @@ class _ScreenLockUpperLayoutState extends State<ScreenLockUpperLayout> {
           child: Text(
             widget.title,
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.w700,
-              color: _kTitle,
-              letterSpacing: -0.3,
+            style: TextStyle(
+              fontSize: 26,
+              fontWeight: FontWeight.w800,
+              color: AppPalette.text,
+              letterSpacing: -0.6,
             ),
           ),
         ),
@@ -160,8 +160,8 @@ class _ScreenLockUpperLayoutState extends State<ScreenLockUpperLayout> {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               decoration: BoxDecoration(
                 color: widget.failedAttempts >= 4
-                    ? const Color(0xFFFFE9EA)
-                    : const Color(0xFFEFF3FB),
+                    ? const Color(0xFFDC3545).withValues(alpha: 0.10)
+                    : AppPalette.iconBg,
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Text(

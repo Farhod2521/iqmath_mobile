@@ -1,12 +1,19 @@
-# Graph Report - iqmath_mobile  (2026-09-24)
+# Graph Report - iqmath_mobile  (2026-12-09)
 
 ## Corpus Check
-- Large corpus: 537 files · ~789,246 words. Semantic extraction will be expensive (many Claude tokens). Consider running on a subfolder.
+- 405 files · ~873,714 words
+- Verdict: corpus is large enough that graph structure adds value.
+- Unclassified: 41 file(s) not represented in the graph (top: .xml 8, (none) 5, .properties 5)
 
 ## Summary
-- 5563 nodes · 8478 edges · 243 communities (213 shown, 30 thin omitted)
+- 7014 nodes · 10840 edges · 273 communities (239 shown, 34 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS · INFERRED: 11 edges (avg confidence: 0.79)
-- Token cost: 74,724 input · 0 output
+- Token cost: 0 input · 0 output
+
+## Graph Freshness
+- Built from commit: `e5cc43ac`
+- Run `git rev-parse HEAD` and compare to check if the graph is stale.
+- Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - Generated
@@ -24,27 +31,27 @@
 - Auth - Pages
 - Auth - Bloc
 - Profile - Usecases
-- Widgets
+- CustomPainter
 - Main - Widgets
 - Widgets
-- Suggestion - Widget
+- dash_ui.dart
 - Profile - Pages
-- Widgets
-- Home feature
+- filter_btm_sheet.dart
+- home_page.dart
 - Profile - Pages
 - Home - Widgets
 - Subject - Pages
-- Widgets
-- Diagnostics - Pages
+- SingleTickerProviderStateMixin
+- diagnostics_page.dart
 - Home - Models
 - Home - Widgets
-- Battle - Repository
+- get_products_usecase.dart
 - Profile - Pages
 - Auth - Usecases
 - Home Dashboard - Models
 - Home - Widgets
 - Battle - Setup
-- Profile - Pages
+- edit_profile_page.dart
 - Local Source
 - Home - Notification
 - Main - Remote
@@ -59,7 +66,7 @@
 - Home Dashboard - Remote
 - Home - Widget
 - Parent Subject - Pages
-- Main Parent - Pages
+- ../../router/name_routes.dart
 - Home - Widget
 - Auth - Widgets
 - Profile - Entities
@@ -73,7 +80,7 @@
 - Profile - Pages
 - Ios - Runner
 - Theme
-- Battle - Widgets
+- int?
 - Home - Widgets
 - Auth - Pages
 - Home - Settings
@@ -85,7 +92,7 @@
 - Home - Widgets
 - Home - Widgets
 - Main - Pages
-- Subject - Pages
+- subject_page.dart
 - Screen Lock - Widgets
 - Home Dashboard feature
 - Subject - Widget
@@ -94,7 +101,7 @@
 - Profile - Pages
 - Profile - Pages
 - Screen Lock - Widgets
-- Search - Widgets
+- package:flutter/material.dart
 - Main - Bloc
 - Profile - Edit Profile
 - Home - Entities
@@ -115,19 +122,19 @@
 - Auth - Pages
 - Home - Models
 - Search - Models
-- App Bloc
+- AppBloc
 - Screen Lock - Widgets
-- Home Dashboard - Usecases
+- diagnostic_results_page.dart
 - Home - Home Teacher
 - Main - Entities
 - Main - Widgets
 - Profile - Pages
 - Home - Notification
-- Splash - Bloc
-- Profile - Pages
-- Profile - Widgets
+- splash_bloc.dart
+- parent_child_page.dart
+- package:my_flutter_template/core/local_source/local_source.dart
 - Widgets
-- Splash - Pages
+- security_page.dart
 - Home - Entities
 - Auth - Remote
 - Auth - Entities
@@ -136,7 +143,7 @@
 - Home - Entities
 - Home - Widgets
 - Home - Widgets
-- Profile - Models
+- subject_stats_widgets.dart
 - Home Dashboard - Widgets
 - Profile - Faq
 - Profile - Security
@@ -150,35 +157,35 @@
 - Intl
 - Battle - Room
 - Home - Models
-- Main - Widgets
+- custom_bottom_appbar.dart
 - Subject - Models
 - Widgets
 - Subject - Subject Bloc
 - Battle - Leaderboard
 - Battle - Usecases
-- Search - Mock Data
+- StatefulWidget
 - Subject - Models
 - Main Parent - Widgets
 - Utils
 - Home - Widgets
 - Home Dashboard - Models
-- Search - Widgets
+- package:my_flutter_template/core/theme/colors/app_colors.dart
 - Main Teacher - Widgets
 - Ios - Runner
 - Lib
 - Screen Lock - Pages
 - Battle - Widgets
 - Generated
-- Home - Page Parts
+- parent_home_page.dart
 - Home - Widget
 - Subject - Widget
 - Intl
-- Subject - Widget
+- payments_page.dart
 - Battle - Setup
 - Auth - Entities
 - Diagnostics - Models
 - Home - Local
-- Screen Lock - Widgets
+- button_item.dart
 - Colors
 - Auth - Models
 - Home - Widgets
@@ -186,7 +193,7 @@
 - Auth - Bloc
 - Subject - Models
 - Products - Models
-- Suggestion - Pages
+- diagnostic_result.dart
 - Lib
 - App Bloc
 - Profile - Edit Profile
@@ -194,78 +201,106 @@
 - Home - Entities
 - Profile - Models
 - Profile - Entities
-- Suggestion - Models
+- tutor_groups_page.dart
 - Home - Entities
 - Home Dashboard - Models
 - Home - Entities
 - Auth - Entities
 - Home Dashboard - Widgets
-- Services
+- liga_widgets.dart
 - Subject - Subject Bloc
-- Error
+- device_model.dart
 - Auth - Widgets
 - Home Dashboard - Models
-- Widgets
-- Home - Widget
+- liga_test_page.dart
+- tutor_home_page.dart
 - Utils
-- Widgets
+- parent_children_page.dart
 - Subject - Localization
-- Mixins
+- dart:math
 - Auth - Page Args
-- Auth - Page Args
+- liga_page.dart
 - Android - App
-- Widgets
-- Main - Navigation Stuff
+- package:flutter/cupertino.dart
+- wallet_history_page.dart
 - Theme
-- Profile - Pages
-- Subject - Remote
+- MaterialPageRoute
+- devices_page.dart
 - Subject - Mixin
+- StatelessWidget
 - Colors
-- Colors
-- Battle - Page Args
-- Ios - Runner
-- Auth - Bloc
+- role_shell_page.dart
+- extend_subscription_sheet.dart
 - Mixins
-- Home - Widget
+- liga_history_page.dart
 - Home - Widgets
 - Home - Widgets
 - Home - Widget
-- Search - Models
-- Misc
+- liga_seasons_page.dart
+- liga_join_sheet.dart
+- daily_reward_dialog.dart
+- notifications_popup.dart
+- role_profile_page.dart
+- package:flutter/services.dart
+- rewards_api.dart
+- liga_review.dart
+- device_widgets.dart
+- confetti_overlay.dart
+- student_stats_card.dart
+- liga_api.dart
+- math_html_text.dart
+- Color
+- ../../core/widgets/dash_ui.dart
+- auth_event.dart
+- device_identity.dart
+- HomeDashboardBloc
+- pin_indicator.dart
+- profile_bloc.dart
+- liga_texts.dart
+- HomeBloc
+- edit_profile_event.dart
+- edit_profile_page_args.dart
+- rewards_texts.dart
+- diagnostic_texts.dart
+- ProductResponse
+- _TelegramAccountHeaderState
+- _ProductsPageState
+- _PaymentsPageState
+- openGroupDetail
 
 ## God Nodes (most connected - your core abstractions)
-1. `AppBloc` - 132 edges
-2. `LocalSource` - 59 edges
+1. `AppBloc` - 147 edges
+2. `LocalSource` - 65 edges
 3. `ScreenLockBloc` - 36 edges
-4. `MainBloc` - 35 edges
+4. `MainBloc` - 30 edges
 5. `UseCase` - 24 edges
 6. `my_flutter_template (pubspec.yaml project manifest)` - 22 edges
 7. `BattleRoomBloc` - 21 edges
-8. `BattleSetupBloc` - 17 edges
-9. `MainPageChangeEvent` - 17 edges
-10. `AuthBloc` - 16 edges
+8. `AuthBloc` - 20 edges
+9. `BattleSetupBloc` - 17 edges
+10. `MainPageChangeEvent` - 15 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `iqmath_mobile (project README)` --conceptually_related_to--> `my_flutter_template (pubspec.yaml project manifest)`  [AMBIGUOUS]
-  README.md → pubspec.yaml
 - `Launch Screen Assets Documentation` --semantically_similar_to--> `Flutter assets declaration (assets/, assets/png, assets/fonts, assets/svg, assets/lottie, assets/images)`  [INFERRED] [semantically similar]
   ios/Runner/Assets.xcassets/LaunchImage.imageset/README.md → pubspec.yaml
-- `Sozlamalar (Settings) Screen Template — IQMath Pro` --conceptually_related_to--> `iqmath_mobile (project README)`  [INFERRED]
-  shablon.html → README.md
-- `Sozlamalar (Settings) Screen Template — IQMath Pro` --conceptually_related_to--> `flutter_svg dependency (vector icon rendering)`  [INFERRED]
-  shablon.html → pubspec.yaml
-- `Sozlamalar (Settings) Screen Template — IQMath Pro` --conceptually_related_to--> `my_flutter_template (pubspec.yaml project manifest)`  [INFERRED]
-  shablon.html → pubspec.yaml
+- `iqmath_mobile (project README)` --conceptually_related_to--> `my_flutter_template (pubspec.yaml project manifest)`  [AMBIGUOUS]
+  README.md → pubspec.yaml
+- `_validatePhone` --references--> `AppBloc`  [EXTRACTED]
+  lib/features/auth/presentation/pages/reset_code_number_page.dart → lib/core/app_bloc/app_bloc.dart
+- `_handleSubmit` --references--> `AppBloc`  [EXTRACTED]
+  lib/features/auth/presentation/pages/reset_password_page.dart → lib/core/app_bloc/app_bloc.dart
+- `_validatePassword` --references--> `AppBloc`  [EXTRACTED]
+  lib/features/auth/presentation/pages/reset_password_page.dart → lib/core/app_bloc/app_bloc.dart
 
 ## Import Cycles
 - None detected.
 
 ## Hyperedges (group relationships)
-- **Localization pipeline: flutter_localizations + intl_utils + flutter_intl config** — pubspec_flutter_localizations, pubspec_intl_utils, pubspec_flutter_intl_config [INFERRED 0.80]
 - **BLoC-based state management architecture: flutter_bloc + equatable + get_it + formz** — pubspec_flutter_bloc, pubspec_equatable, pubspec_get_it, pubspec_formz [INFERRED 0.75]
+- **Localization pipeline: flutter_localizations + intl_utils + flutter_intl config** — pubspec_flutter_localizations, pubspec_intl_utils, pubspec_flutter_intl_config [INFERRED 0.80]
 - **Networking layer: dio + web_socket_channel + chuck_interceptor** — pubspec_dio, pubspec_web_socket_channel, pubspec_chuck_interceptor [INFERRED 0.80]
 
-## Communities (243 total, 30 thin omitted)
+## Communities (273 total, 34 thin omitted)
 
 ### Community 0 - "Generated"
 Cohesion: 0.02
@@ -273,159 +308,159 @@ Nodes (111): Assets, fontsSFProTextBold, fontsSFProTextMedium, fontsSFProTextReg
 
 ### Community 1 - "Battle - Models"
 Cohesion: 0.02
-Nodes (80): BattleParticipantModel? get, BattleChatMessageModel, BattleChoiceModel, BattleEloHistoryPointModel, BattleGradeStatModel, BattleHistoryItemModel, BattleHistoryOpponentModel, BattleHistoryStatsModel (+72 more)
+Nodes (79): BattleChatMessageModel, BattleChoiceModel, BattleEloHistoryPointModel, BattleGradeStatModel, BattleHistoryItemModel, BattleHistoryOpponentModel, BattleHistoryStatsModel, BattleLeaderboardEntryModel (+71 more)
 
 ### Community 2 - "Router"
-Cohesion: 0.03
-Nodes (78): ../features/auth/domain/usecases/register_usecase.dart, ../features/auth/presentation/pages/auth_page.dart, ../features/auth/presentation/pages/otp_code_page.dart, ../features/diagnostics/presentation/pages/diagnostics_page.dart, ../features/home/presentation/blocs/home/home_bloc.dart, ../features/home/presentation/blocs/notification/notification_bloc.dart, ../features/home/presentation/pages/home_parent/home_parent_page.dart, ../features/home/presentation/pages/home_parent/widget/parent_information_screen.dart (+70 more)
+Cohesion: 0.02
+Nodes (21): NoParams, UserResponseEntity, GetUserInfoUseCase, FaqResponseEntity, GetFaqUseCase, GetSubjectUseCase, AppRoutes, Diagnostics (+13 more)
 
 ### Community 3 - "Products - Pages"
 Cohesion: 0.03
-Nodes (73): ../../data/models/products_response.dart, _allProducts, allProductsTab, _baseUrl, build, _buildCustomTabBar, _buildDialogActions, _buildDialogTitle (+65 more)
+Nodes (73): _allProducts, allProductsTab, _baseUrl, build, _buildCustomTabBar, _buildDialogActions, _buildDialogTitle, _buildEmptyState (+65 more)
 
 ### Community 4 - "Utils"
 Cohesion: 0.03
-Nodes (73): AppUtils, _currentSize, kBorderRadius, kBorderRadius10, kBorderRadius100, kBorderRadius12, kBorderRadius16, kBorderRadius2 (+65 more)
+Nodes (71): AppUtils, _currentSize, kBorderRadius, kBorderRadius10, kBorderRadius100, kBorderRadius12, kBorderRadius16, kBorderRadius2 (+63 more)
 
 ### Community 5 - "Home - Widget"
 Cohesion: 0.03
-Nodes (70): accessToken, _accounts, AccountSession, _addAccount, _animController, ApiResult, autofocus, _base (+62 more)
+Nodes (73): accessToken, _accounts, AccountSession, _AccountSwitchTile, _addAccount, _AddAccountTile, _animController, ApiResult (+65 more)
 
 ### Community 6 - "Subject - Pages"
 Cohesion: 0.03
-Nodes (67): ../../../home/presentation/pages/home_parent/widget/parent_assimilation_page.dart, _activateFirstField, _activeFieldId, _answers, arguments, build, _buildAppBar, _buildBackButton (+59 more)
+Nodes (67): _activateFirstField, _activeFieldId, _answers, arguments, build, _buildAppBar, _buildBackButton, _buildBottomBar (+59 more)
 
 ### Community 7 - "Constants"
 Cohesion: 0.03
-Nodes (67): ACCESSTOKEN, ALLBRANCHES, ALLCATEGORIES, AnalyticsEventName, AnalyticsParameter, androidUrl, AppKeys, appMetricaKey (+59 more)
+Nodes (70): ACCESSTOKEN, ALLBRANCHES, ALLCATEGORIES, AnalyticsEventName, AnalyticsParameter, androidUrl, AppKeys, appMetricaKey (+62 more)
 
 ### Community 8 - "Lib"
 Cohesion: 0.03
-Nodes (65): Chuck, core/app_bloc/bloc_observer.dart, Directory, features/auth/data/data_source/local/auth_local_data_source.dart, features/auth/data/data_source/remote/auth_remote_data_source.dart, features/auth/domain/repository/auth_repository.dart, ../features/auth/presentation/page_args/auth_args.dart, features/home/data/data_source/remote/home_remote_data_source.dart (+57 more)
+Nodes (22): alice, authFeature, battleFeature, _box, boxName, contains, detail, directory (+14 more)
 
 ### Community 9 - "Router"
 Cohesion: 0.03
-Nodes (60): auth, ballCoins, balls, battle, battleHistory, battleLeaderboard, battleRoom, calculator (+52 more)
+Nodes (71): auth, ballCoins, balls, battle, battleHistory, battleLeaderboard, battleRoom, calculator (+63 more)
 
 ### Community 10 - "Battle - Room"
-Cohesion: 0.04
-Nodes (56): BattleConnectionStatus, chatMessages, choiceId, compositeAnswers, connected, connectionStatus, copyWith, currentQuestion (+48 more)
+Cohesion: 0.05
+Nodes (49): BattleConnectionStatus, BattleRoomState, chatMessages, compositeAnswers, connectionStatus, copyWith, currentQuestion, initial (+41 more)
 
 ### Community 11 - "Home - Widgets"
-Cohesion: 0.04
-Nodes (55): ../../../../data/models/subscription_plan.dart, appliedCouponCode, Benefit, benefits, build, _buildInfoRow, _buildPricingCard, category (+47 more)
+Cohesion: 0.03
+Nodes (70): appliedCouponCode, Benefit, benefits, _body, build, _buildInfoRow, _buyLabel, category (+62 more)
 
 ### Community 12 - "Auth - Pages"
 Cohesion: 0.04
-Nodes (53): args, _buildAuthCard, _buildHero, _buildProtectedBadge, _buildSubmitButton, _buildTabs, createState, dispose (+45 more)
+Nodes (48): args, _buildAuthCard, _buildHero, _buildProtectedBadge, _buildSubmitButton, _buildTabs, createState, _deviceSheetOpen (+40 more)
 
 ### Community 13 - "Auth - Bloc"
-Cohesion: 0.04
-Nodes (52): AuthRegisterStatus, AuthRegisterStatusX, AuthStateStatus, AuthStateStatusX, className, confirmResponseEntity, ConfirmStatus, ConfirmStatusX (+44 more)
+Cohesion: 0.07
+Nodes (39): AuthRegisterStatus, AuthRegisterStatusX, AuthStateStatus, AuthStateStatusX, AuthStatus, AuthStatusX, AuthStatusY, confirmResponseEntity (+31 more)
 
 ### Community 14 - "Profile - Usecases"
-Cohesion: 0.05
-Nodes (45): dart:typed_data, ../../domain/repository/profile_repository.dart, deleteUser, getFAQ, ProfileRemoteDataSourceImpl, ProfileRemoteDataSource, updateUser, uploadImage (+37 more)
-
-### Community 15 - "Widgets"
 Cohesion: 0.04
-Nodes (45): Color, CustomPainter, AppbarLeadingWidget, backGroundColor, build, iconColor, iconName, onTap (+37 more)
+Nodes (46): call, MainRepositoryImpl, getUserInfo, MainRepository, call, repository, deleteUser, getFAQ (+38 more)
+
+### Community 15 - "CustomPainter"
+Cohesion: 0.06
+Nodes (29): _LinePainter, _RadarPainter, _RingPainter, build, color, DownTriangleWidget, getTrianglePath, paint (+21 more)
 
 ### Community 16 - "Main - Widgets"
 Cohesion: 0.04
-Nodes (50): _animationController, baseUrl, _bounceAnimation, build, _buildErrorState, _buildQuestionContent, _buildQuestionState, _cleanQuestionText (+42 more)
+Nodes (52): _animationController, baseUrl, _bounceAnimation, build, _buildErrorState, _buildQuestionContent, _buildQuestionState, _cleanQuestionText (+44 more)
 
 ### Community 17 - "Widgets"
 Cohesion: 0.04
-Nodes (48): app_text_style.dart, colors/app_colors.dart, colors/app_gradients.dart, EdgeInsetsGeometry?, appTheme, violetDarkTheme, violetLightTheme, build (+40 more)
+Nodes (36): appTheme, violetDarkTheme, violetLightTheme, build, contentPadding, controller, cursorColor, cursorHeight (+28 more)
 
-### Community 18 - "Suggestion - Widget"
-Cohesion: 0.04
-Nodes (47): authToken, back, build, _buildChapterCard, _buildChapterList, _buildEmptyState, _buildErrorState, _buildHeader (+39 more)
+### Community 18 - "dash_ui.dart"
+Cohesion: 0.02
+Nodes (126): alignment, amber, amberSoft, asInt, asMap, asMapList, asNum, autofocus (+118 more)
 
 ### Community 19 - "Profile - Pages"
 Cohesion: 0.04
 Nodes (46): active, build, _buildInfoRow, cancel, code, copiedSuccess, _copyCouponCode, Coupon (+38 more)
 
-### Community 20 - "Widgets"
-Cohesion: 0.06
-Nodes (38): build, buttonIcon, buttonOnTap, controller, CustomSearchBar, hintText, build, CategoryFilter (+30 more)
+### Community 20 - "filter_btm_sheet.dart"
+Cohesion: 0.17
+Nodes (12): build, CategoryFilter, createState, FilterBtmSheet, _FilterBtmSheetState, FilterItem, FilterItemWidget, filters (+4 more)
 
-### Community 21 - "Home feature"
+### Community 21 - "home_page.dart"
 Cohesion: 0.04
-Nodes (45): accent, background, build, _buildAiBanner, _buildChallengeCards, _buildContinueLearningBanner, _buildPrimaryCards, _buildSecondaryCards (+37 more)
+Nodes (41): _avatar, _badge, _bar, _battleTile, _bellButton, build, _buildBento, _buildHero (+33 more)
 
 ### Community 22 - "Profile - Pages"
 Cohesion: 0.04
-Nodes (45): baseUrl, build, ChatDetailPage, _ChatDetailPageState, ChatDetailService, chatId, ChatResponse, _chatService (+37 more)
+Nodes (46): baseUrl, build, ChatDetailPage, _ChatDetailPageState, ChatDetailService, chatId, ChatResponse, _chatService (+38 more)
 
 ### Community 23 - "Home - Widgets"
 Cohesion: 0.05
 Nodes (44): allClear, _animationController, build, _buildButtonRow, calculate, _calculator, CalculatorButtonType, CalculatorPage (+36 more)
 
 ### Community 24 - "Subject - Pages"
-Cohesion: 0.05
-Nodes (44): authError, build, _buildBody, _buildBottomLoader, _buildEmptyWidget, _buildErrorWidget, _buildLoadingWidget, _buildStatItem (+36 more)
+Cohesion: 0.04
+Nodes (45): authError, build, _buildBody, _buildBottomLoader, _buildEmptyWidget, _buildErrorWidget, _buildLoadingWidget, _buildStatItem (+37 more)
 
-### Community 25 - "Widgets"
-Cohesion: 0.07
-Nodes (44): CustomAnimatedButton, _CustomAnimatedButtonState, FilterBtmSheet, _FilterBtmSheetState, TopNotificationWidget, _TopNotificationWidgetState, AuthPage, SmsCodeSubPage (+36 more)
+### Community 25 - "SingleTickerProviderStateMixin"
+Cohesion: 0.40
+Nodes (4): TopNotificationWidget, _TopNotificationWidgetState, CalculatorButton, _CalculatorButtonState
 
-### Community 26 - "Diagnostics - Pages"
-Cohesion: 0.05
-Nodes (42): _applyFilter, books, build, _buildEmptyView, _buildErrorView, _buildFallbackIcon, _buildFilterChips, _buildNewBadge (+34 more)
+### Community 26 - "diagnostics_page.dart"
+Cohesion: 0.04
+Nodes (41): build, _buildSections, _card, createState, _DiagnosticCard, _DiagnosticCardState, _DiagnosticSection, DiagnosticsPage (+33 more)
 
 ### Community 27 - "Home - Models"
 Cohesion: 0.05
-Nodes (42): availabilityStatus, barcode, brand, category, comment, copyWith, createdAt, date (+34 more)
+Nodes (40): availabilityStatus, barcode, brand, category, comment, copyWith, createdAt, date (+32 more)
 
 ### Community 28 - "Home - Widgets"
 Cohesion: 0.05
-Nodes (42): _autoPlayTimer, baseUrl, build, createdAt, createState, _currentPage, descriptionRu, descriptionUz (+34 more)
+Nodes (44): _autoPlayTimer, baseUrl, build, createdAt, createState, _currentPage, descriptionRu, descriptionUz (+36 more)
 
-### Community 29 - "Battle - Repository"
-Cohesion: 0.06
-Nodes (35): ../../../data/models/subject_response.dart, call, createRoom, getEloHistory, getGradeStats, getHistory, getLeaderboard, getMyRating (+27 more)
+### Community 29 - "get_products_usecase.dart"
+Cohesion: 0.25
+Nodes (7): call, GetProductsUseCase, homeRepository, isCache, limit, Params, skip
 
 ### Community 30 - "Profile - Pages"
-Cohesion: 0.05
-Nodes (41): answerRu, answerUz, build, controller, createState, embedUrl, errorMessage, faq (+33 more)
+Cohesion: 0.04
+Nodes (54): answerRu, answerUz, build, contactButton, contactHint, contactSubtitle, contactTitle, _controller (+46 more)
 
 ### Community 31 - "Auth - Usecases"
-Cohesion: 0.06
-Nodes (36): ../entities/confirm_request_entity.dart, ../entities/login_response_entity.dart, ../entities/register_response_entity.dart, AuthLocalDataSource, AuthLocalDataSourceImpl, authLocalDataSource, authRemoteDataSource, AuthRepositoryImpl (+28 more)
+Cohesion: 0.05
+Nodes (31): AuthLocalDataSource, AuthLocalDataSourceImpl, authLocalDataSource, authRemoteDataSource, AuthRepositoryImpl, confirm, login, networkInfo (+23 more)
 
 ### Community 32 - "Home Dashboard - Models"
-Cohesion: 0.05
-Nodes (40): averageScorePercent, ballEarned, chapterCount, chapterId, chapterName, chapterNameRu, chapterNameUz, chapterOrder (+32 more)
+Cohesion: 0.04
+Nodes (49): averageScorePercent, ballEarned, chapterCount, chapterId, chapterName, chapterNameRu, chapterNameUz, chapterOrder (+41 more)
 
 ### Community 33 - "Home - Widgets"
 Cohesion: 0.05
-Nodes (40): build, _buildSubjectsList, chaptersCount, className, color, createState, _details, dispose (+32 more)
+Nodes (43): build, _buildSubjectsList, chaptersCount, className, color, createState, _details, dispose (+35 more)
 
 ### Community 34 - "Battle - Setup"
-Cohesion: 0.05
-Nodes (39): availableGrades, BattleSetupStatus, canCreateRoom, canJoinRoom, code, copyWith, count, grade (+31 more)
+Cohesion: 0.09
+Nodes (33): availableGrades, BattleSetupStatus, canCreateRoom, canJoinRoom, copyWith, gradeStats, initial, isSubmitting (+25 more)
 
-### Community 35 - "Profile - Pages"
-Cohesion: 0.05
-Nodes (35): ../blocs/edit_profile/edit_profile_bloc.dart, ../../../../core/utils/base_utils.dart, ../../../../core/widgets/custom_animation_effects.dart, ../../../../core/widgets/custom_loading_indicator.dart, double?, build, color, CustomLoadingIndicator (+27 more)
+### Community 35 - "edit_profile_page.dart"
+Cohesion: 0.08
+Nodes (20): addressController, args, _avatarImage, build, createState, _field, _header, idController (+12 more)
 
 ### Community 36 - "Local Source"
-Cohesion: 0.05
-Nodes (38): box, clear, getAccessToken, getAppVersion, getBiometricsOn, getFirstName, getForceUpdate, getIsLoggedIn (+30 more)
+Cohesion: 0.04
+Nodes (44): box, clear, getAccessToken, getAppVersion, getAvatarUrl, getBiometricsOn, getDeviceId, getDeviceRevoked (+36 more)
 
 ### Community 37 - "Home - Notification"
-Cohesion: 0.05
-Nodes (36): ../blocs/security/security_bloc.dart, ../../../../core/widgets/appbar_leading_widget.dart, ../../../../../core/widgets/custom_sliver_pull_refresh.dart, _allNotifications, build, _buildNotificationList, createState, dispose (+28 more)
+Cohesion: 0.07
+Nodes (22): _allNotifications, build, _buildNotificationList, createState, dispose, _errorMessage, _getLocalizedText, _getLocalizedTitle (+14 more)
 
 ### Community 38 - "Main - Remote"
-Cohesion: 0.07
-Nodes (31): ../../../../../constants/constants.dart, ../../../../../core/error/exceptions.dart, ../../../../../core/platform/network_info.dart, dart:io, ../data_source/remote/main_remote_data_source.dart, Dio, ../../domain/repository/main_repository.dart, getUserInfo (+23 more)
+Cohesion: 0.09
+Nodes (12): getUserInfo, dio, getUserInfo, MainRemoteDataSourceImpl, MainRemoteDataSource, getUserInfo, remoteDataSource, dio (+4 more)
 
 ### Community 39 - "Battle - Remote"
-Cohesion: 0.06
-Nodes (34): BattleRemoteDataSource, createRoom, getEloHistory, getGradeStats, getHistory, getLeaderboard, getMyRating, getSubjects (+26 more)
+Cohesion: 0.05
+Nodes (39): BattleRemoteDataSource, createRoom, getEloHistory, getGradeStats, getHistory, getLeaderboard, getMyRating, getSubjects (+31 more)
 
 ### Community 40 - "Profile - Pages"
 Cohesion: 0.06
@@ -433,87 +468,87 @@ Nodes (36): build, _buildPasswordField, _changePassword, ChangePasswordLocalizat
 
 ### Community 41 - "Colors"
 Cohesion: 0.06
-Nodes (35): accentColor, alert1, alert2, bg1, bg2, bg3, black, blackWhiteColor (+27 more)
+Nodes (34): accentColor, alert1, alert2, bg1, bg2, bg3, black, blackWhiteColor (+26 more)
 
 ### Community 42 - "Search - Usecases"
-Cohesion: 0.07
-Nodes (30): ../../../../core/error/failure.dart, ../../../../../core/usecase/usecase.dart, ../data_source/remote/search_remote_data_source.dart, ../entities/confirm_response_entity.dart, ConfirmResponseEntity, authRepository, call, ConfirmParams (+22 more)
+Cohesion: 0.09
+Nodes (15): getSearchRestaurants, SearchRemoteDataSourceImpl, SearchRemoteDataSource, getSearchRestaurants, remoteDataSource, SearchRepositoryImpl, getSearchRestaurants, SearchRepository (+7 more)
 
 ### Community 43 - "Screen Lock - Blocs"
-Cohesion: 0.06
-Nodes (34): confirmPinCode, copyWith, failedAttempts, isBioMetrics, isBiometricsEnabled, isCheck, isCreate, isReenter (+26 more)
+Cohesion: 0.08
+Nodes (35): confirmPinCode, copyWith, failedAttempts, isBioMetrics, isBiometricsEnabled, isCheck, isCreate, isReenter (+27 more)
 
 ### Community 44 - "Home - Repository"
-Cohesion: 0.09
-Nodes (31): ../data_source/remote/home_remote_data_source.dart, ../data_source/remote/subject_remote_data_source.dart, ../../domain/repository/home_repository.dart, ../../domain/repository/subject_repository.dart, ../entities/want_restaurant_request_entity.dart, Future, isConnected, NetworkInfo (+23 more)
+Cohesion: 0.07
+Nodes (20): isConnected, NetworkInfo, NetworkInfoImpl, getProductList, HomeLocalDataSource, HomeLocalDataSourceImpl, setProductList, getProducts (+12 more)
 
 ### Community 45 - "Battle - Pages"
 Cohesion: 0.06
-Nodes (34): BattleLandingPage, _BattleLandingView, build, _circleIconButton, _codeController, createState, dispose, _errorBanner (+26 more)
+Nodes (25): BattleLandingPage, _circleIconButton, _codeController, createState, dispose, _errorBanner, _gradeCollapsed, _gradeColors (+17 more)
 
 ### Community 46 - "Profile - Pages"
-Cohesion: 0.06
-Nodes (34): build, _buildAvatar, _buildBackButton, _buildEditProfileButton, _buildHeader, _buildStatsRow, _card, _coin (+26 more)
+Cohesion: 0.04
+Nodes (45): build, _buildAvatar, _buildBackButton, _buildBalanceCard, _buildCollapsedBar, _buildEditProfileButton, _buildHero, _buildScrollBody (+37 more)
 
 ### Community 47 - "Home Dashboard - Remote"
-Cohesion: 0.08
-Nodes (29): getHomeDashboard, getMyScore, getRating, getStudyStatsByDate, HomeDashboardRemoteDataSource, dio, getHomeDashboard, getMyScore (+21 more)
+Cohesion: 0.05
+Nodes (41): getHomeDashboard, getMyScore, getRating, getStudyStatsByDate, HomeDashboardRemoteDataSource, dio, getHomeDashboard, getMyScore (+33 more)
 
 ### Community 48 - "Home - Widget"
-Cohesion: 0.06
-Nodes (33): args, className, classRu, classUz, createState, diagnostics, dispose, errorMessage (+25 more)
+Cohesion: 0.05
+Nodes (40): args, build, className, classRu, classUz, createState, diagnostics, DiagnosticsListView (+32 more)
 
 ### Community 49 - "Parent Subject - Pages"
 Cohesion: 0.06
 Nodes (33): build, _buildBody, _buildSubjectCard, className, classRu, classUz, createState, date (+25 more)
 
-### Community 50 - "Main Parent - Pages"
-Cohesion: 0.07
-Nodes (31): ../../../home/presentation/pages/settings/settings_page.dart, createState, _destinationKeys, destinations, didChangeDependencies, dispose, getPageFromIndex, _handleScrollNotification (+23 more)
+### Community 50 - "../../router/name_routes.dart"
+Cohesion: 0.16
+Nodes (9): build, MainParentPage, onGenerateRoutes, build, MainTeacherPage, onGenerateRoutes, id, SubjectDetailArguments (+1 more)
 
 ### Community 51 - "Home - Widget"
 Cohesion: 0.06
-Nodes (32): _apiService, args, AssimilationApiService, AssimilationLocalization, baseUrl, build, _buildBody, chapter (+24 more)
+Nodes (31): _apiService, args, AssimilationApiService, AssimilationLocalization, baseUrl, build, _buildBody, chapter (+23 more)
 
 ### Community 52 - "Auth - Widgets"
 Cohesion: 0.07
-Nodes (28): ../bloc/auth_bloc.dart, FocusNode, FocusNode nameFocus,, ../generated/l10n.dart, formatEditUpdate, build, createState, firstNameController (+20 more)
+Nodes (24): build, buttonIcon, buttonOnTap, controller, CustomSearchBar, hintText, build, createState (+16 more)
 
 ### Community 53 - "Profile - Entities"
-Cohesion: 0.06
-Nodes (28): FaqResponseEntity get, height, ResponsiveX, width, GetLikedRestaurantsRequest, limit, offset, search (+20 more)
+Cohesion: 0.08
+Nodes (22): GetLikedRestaurantsRequest, limit, offset, search, toJson, userId, answer, count (+14 more)
 
 ### Community 54 - "Battle - Pages"
 Cohesion: 0.06
-Nodes (31): _arenaView, args, BattleRoomPage, _BattleRoomView, build, _canSubmit, _chatController, _chatOpen (+23 more)
+Nodes (30): BattleRoomPageArgs, roomId, _arenaView, args, BattleRoomPage, _BattleRoomView, build, _canSubmit (+22 more)
 
 ### Community 55 - "Home - Widget"
-Cohesion: 0.06
-Nodes (31): AddChildFloatingButton, build, _buildInfoRow, _buildParentCard, classNum, createState, dispose, errorMessage (+23 more)
+Cohesion: 0.07
+Nodes (29): build, _buildInfoRow, _buildParentCard, classNum, createState, dispose, errorMessage, fromJson (+21 more)
 
 ### Community 56 - "Splash - Pages"
 Cohesion: 0.07
-Nodes (30): ../../../auth/presentation/page_args/auth_args.dart, build, build, color, createState, currentIndex, data, descriptionRu (+22 more)
+Nodes (28): build, build, color, createState, currentIndex, data, descriptionRu, descriptionUz (+20 more)
 
 ### Community 57 - "Main - Bloc"
-Cohesion: 0.07
-Nodes (29): copyWith, currentPage, isDiagnostics, isError, isHome, isInitial, isLoading, isProducts (+21 more)
+Cohesion: 0.11
+Nodes (28): copyWith, currentPage, isDiagnostics, isError, isHome, isInitial, isLoading, isProducts (+20 more)
 
 ### Community 58 - "Widgets"
 Cohesion: 0.07
-Nodes (29): Duration, backgroundColor, build, _controller, createState, _currentOverlay, _dismiss, dispose (+21 more)
+Nodes (27): backgroundColor, build, _controller, createState, _currentOverlay, _dismiss, dispose, duration (+19 more)
 
 ### Community 59 - "Home - Home Teacher"
 Cohesion: 0.07
-Nodes (29): bonusAmount, build, _buildDetailRow, _buildEmptyState, _buildErrorState, _buildTransactionCard, _buildTransactionsList, _copyReferralCode (+21 more)
+Nodes (27): bonusAmount, build, _buildDetailRow, _buildEmptyState, _buildErrorState, _buildTransactionCard, _buildTransactionsList, _copyReferralCode (+19 more)
 
 ### Community 60 - "Parent Subject - Pages"
 Cohesion: 0.07
-Nodes (29): build, _buildInfoRow, _buildParentCard, classNum, createState, expandedIndices, fetchStudents, fromJson (+21 more)
+Nodes (26): build, _buildInfoRow, _buildParentCard, classNum, createState, expandedIndices, fetchStudents, fromJson (+18 more)
 
 ### Community 61 - "Profile - Pages"
 Cohesion: 0.07
-Nodes (29): build, _buildCouponCard, _buildEmptyState, _buildErrorState, _buildInfoColumn, cashback, coupon, couponHistory (+21 more)
+Nodes (28): build, _buildCouponCard, _buildEmptyState, _buildErrorState, _buildInfoColumn, cashback, coupon, couponHistory (+20 more)
 
 ### Community 62 - "Ios - Runner"
 Cohesion: 0.09
@@ -521,27 +556,27 @@ Nodes (29): Flutter Analyzer Configuration (analysis_options.yaml), Launch Scree
 
 ### Community 63 - "Theme"
 Cohesion: 0.07
-Nodes (28): AppTextStyles get, copyWith, dark, fontSize10FontWeight300, fontSize10FontWeight400, fontSize10FontWeight700, fontSize12FontWeight400, fontSize12FontWeight700 (+20 more)
+Nodes (27): copyWith, dark, fontSize10FontWeight300, fontSize10FontWeight400, fontSize10FontWeight700, fontSize12FontWeight400, fontSize12FontWeight700, fontSize14FontWeight400 (+19 more)
 
-### Community 64 - "Battle - Widgets"
-Cohesion: 0.07
-Nodes (27): battle_level_badge.dart, battle_theme.dart, CustomTextField, BattleLevelBadge, build, level, size, BattlePlayerAvatar (+19 more)
+### Community 64 - "int?"
+Cohesion: 0.14
+Nodes (9): BattleLevelBadge, build, level, size, BattlePlayerAvatar, build, level, name (+1 more)
 
 ### Community 65 - "Home - Widgets"
-Cohesion: 0.07
-Nodes (25): Constraints?, build, child, constraints, CustomBtmSheet, openBottomSheet, showModalBottomSheet, AuthLayout (+17 more)
+Cohesion: 0.06
+Nodes (25): build, child, constraints, CustomBtmSheet, openBottomSheet, showModalBottomSheet, AuthLayout, build (+17 more)
 
 ### Community 66 - "Auth - Pages"
-Cohesion: 0.07
-Nodes (27): ../../../../core/app_bloc/app_bloc.dart, build, _canProceed, createState, _dio, dispose, _handleSubmit, initState (+19 more)
+Cohesion: 0.08
+Nodes (26): build, _canProceed, createState, _dio, dispose, _handleSubmit, initState, _isLoading (+18 more)
 
 ### Community 67 - "Home - Settings"
 Cohesion: 0.07
-Nodes (28): ../../../../../core/theme/app_theme.dart, _bgDark, _bgLight, biometricEnabled, _blue, _buildActionItem, _buildDivider, _buildHelpOption (+20 more)
+Nodes (26): _bgDark, _bgLight, biometricEnabled, _blue, _buildActionItem, _buildDivider, _buildHelpOption, _buildLanguageOption (+18 more)
 
 ### Community 68 - "Services"
 Cohesion: 0.08
-Nodes (25): dart:async, AnalyticsService, dispose, init, logEvents, GeoLocatorService, authenticate, canCheckBiometrics (+17 more)
+Nodes (19): AnalyticsService, dispose, init, logEvents, _determinePosition, dispose, GeoLocatorService, getCurrentPosition (+11 more)
 
 ### Community 69 - "Home - Widgets"
 Cohesion: 0.07
@@ -549,79 +584,79 @@ Nodes (28): allWeeksData, build, _buildErrorState, _buildMonthCalendar, _buildNo
 
 ### Community 70 - "Home - Models"
 Cohesion: 0.07
-Nodes (26): BannersResponseEntity get, Banners, BannersResponse, branchId, branchTitle, count, createdAt, id (+18 more)
+Nodes (25): Banners, BannersResponse, branchId, branchTitle, count, createdAt, id, imageUrl (+17 more)
 
 ### Community 71 - "Home feature"
-Cohesion: 0.08
-Nodes (27): banners, branches, copyWith, forceUpdate, HomeEvent, HomeGetProductsEvent, HomeState, HomeStatus (+19 more)
+Cohesion: 0.15
+Nodes (19): banners, branches, copyWith, forceUpdate, HomeState, HomeStatus, HomeStatusX, isError (+11 more)
 
 ### Community 72 - "Auth - Models"
-Cohesion: 0.07
-Nodes (26): accessToken, ConfirmResponseModel, expiresIn, fullName, login, message, password, Profile (+18 more)
+Cohesion: 0.06
+Nodes (31): accessToken, ConfirmResponseModel, expiresIn, fullName, login, message, password, Profile (+23 more)
 
 ### Community 73 - "Home - Widgets"
 Cohesion: 0.07
-Nodes (27): build, contentRu, contentUz, createdAt, createState, _currentTipIndex, dispose, _errorType (+19 more)
+Nodes (26): build, contentRu, contentUz, createdAt, createState, _currentTipIndex, dispose, _errorType (+18 more)
 
 ### Community 74 - "Home - Widgets"
 Cohesion: 0.07
-Nodes (26): build, createState, dateTime, dispose, imageUrl, _initializeYoutubePlayer, initState, _isPlayerReady (+18 more)
+Nodes (25): build, createState, dateTime, dispose, imageUrl, _initializeYoutubePlayer, initState, _isPlayerReady (+17 more)
 
 ### Community 75 - "Main - Pages"
 Cohesion: 0.07
-Nodes (26): ../bloc/main_bloc.dart, allDestinations, Destination, icon, index, initialRoute, props, selectedIcon (+18 more)
+Nodes (24): allDestinations, Destination, icon, index, initialRoute, props, selectedIcon, title (+16 more)
 
-### Community 76 - "Subject - Pages"
-Cohesion: 0.07
-Nodes (26): ../bloc/subject_bloc/subject_bloc.dart, accentColor, _animationController, books, build, _buildFallbackIcon, CategorySection, categoryTitle (+18 more)
+### Community 76 - "subject_page.dart"
+Cohesion: 0.04
+Nodes (43): accentColor, _animationController, BookCard, _BookCardState, books, build, _buildCard, _buildFallbackIcon (+35 more)
 
 ### Community 77 - "Screen Lock - Widgets"
-Cohesion: 0.13
-Nodes (25): ../blocs/screen_lock_bloc.dart, button_item.dart, ScreenLockArrowBackTapped, ScreenLockCheckState, ScreenLockCreateState, ScreenLockEvent, ScreenLockNumberTapped, ScreenLockResetEvent (+17 more)
+Cohesion: 0.15
+Nodes (23): ScreenLockArrowBackTapped, ScreenLockCheckState, ScreenLockCreateState, ScreenLockEvent, ScreenLockResetEvent, ScreenLockSetBioMetrics, ScreenLockSetErrorEvent, ScreenLockState (+15 more)
 
 ### Community 78 - "Home Dashboard feature"
-Cohesion: 0.07
-Nodes (26): calendarMonth, calendarStatus, classId, copyWith, dashboard, HomeDashboardStatus, initial, month (+18 more)
+Cohesion: 0.12
+Nodes (19): calendarMonth, calendarStatus, copyWith, dashboard, HomeDashboardStatus, initial, rating, score (+11 more)
 
 ### Community 79 - "Subject - Widget"
 Cohesion: 0.08
-Nodes (26): ../../data/models/topic_model.dart, build, _buildErrorView, _buildLoadingView, _buildTopicsList, chapter, ChapterTopicsSheet, _ChapterTopicsSheetState (+18 more)
+Nodes (25): build, _buildErrorView, _buildLoadingView, _buildTopicsList, chapter, ChapterTopicsSheet, _ChapterTopicsSheetState, createState (+17 more)
 
 ### Community 80 - "Home - Home Teacher"
 Cohesion: 0.08
-Nodes (26): GlobalKey, build, _buildDivider, _buildSettingsItem, _buildUltraMinimalProfileHeader, _coinController, createState, _currentTipIndex (+18 more)
+Nodes (24): build, _buildDivider, _buildSettingsItem, _buildUltraMinimalProfileHeader, _coinController, createState, _currentTipIndex, dispose (+16 more)
 
 ### Community 81 - "Battle - Socket"
 Cohesion: 0.07
-Nodes (26): BattleSocketService, _channel, _channelSubscription, connect, _connectionController, connectionState, dispose, _eventController (+18 more)
+Nodes (22): BattleSocketService, _channel, _channelSubscription, connect, _connectionController, connectionState, dispose, _eventController (+14 more)
 
 ### Community 82 - "Profile - Pages"
-Cohesion: 0.08
-Nodes (26): BallCoinsPage, _BallCoinsPageState, ballToSom, ballToTanga, build, createState, dispose, firstChoice (+18 more)
+Cohesion: 0.07
+Nodes (26): BallCoinsPage, _BallCoinsPageState, ballToSom, ballToTanga, build, _calculateConversion, createState, dispose (+18 more)
 
 ### Community 83 - "Profile - Pages"
-Cohesion: 0.08
-Nodes (25): chat_detail_page.dart, baseUrl, chat, _chatListFuture, ChatListItem, ChatModel, ChatPage, _ChatPageState (+17 more)
+Cohesion: 0.06
+Nodes (28): baseUrl, chat, _chatListFuture, ChatListItem, ChatModel, ChatPage, _ChatPageState, ChatService (+20 more)
 
 ### Community 84 - "Screen Lock - Widgets"
-Cohesion: 0.10
-Nodes (22): ../../../../core/local_source/local_source.dart, create_screen_lock.dart, build, ExitDialog, _biometricsChecked, _checkBiometrics, CheckScreenLock, _CheckScreenLockState (+14 more)
+Cohesion: 0.09
+Nodes (17): LocalSource, build, ExitDialog, build, VersionWidget, CreateScreenLock, _CreateScreenLockState, createState (+9 more)
 
-### Community 85 - "Search - Widgets"
-Cohesion: 0.08
-Nodes (23): ../../../../core/utils/app_utils.dart, ../../../../core/widgets/custom_cached_network_image.dart, EdgeInsets?, build, iconUrl, onTap, ProfileItem, title (+15 more)
+### Community 85 - "package:flutter/material.dart"
+Cohesion: 0.06
+Nodes (29): AppbarLeadingWidget, backGroundColor, build, iconColor, iconName, onTap, withBackground, build (+21 more)
 
 ### Community 86 - "Main - Bloc"
-Cohesion: 0.17
-Nodes (26): MainEvent, MainInitialEvent, MainPageChangeEvent, MainSearchRoutesObserverEvent, _HomePageState, _switchMainPage, build, initState (+18 more)
+Cohesion: 0.18
+Nodes (23): MainEvent, MainInitialEvent, MainPageChangeEvent, MainSearchRoutesObserverEvent, _HomePageState, _switchMainPage, build, _CustomParentBottomAppbarState (+15 more)
 
 ### Community 87 - "Profile - Edit Profile"
-Cohesion: 0.08
-Nodes (25): address, changeProfileImageUrl, copyWith, EditProfileStatus, EditProfileStatusX, email, firstName, isError (+17 more)
+Cohesion: 0.15
+Nodes (15): changeProfileImageUrl, copyWith, EditProfileStatus, EditProfileStatusX, isError, isIdle, isLoading, isSuccess (+7 more)
 
 ### Community 88 - "Home - Entities"
 Cohesion: 0.08
-Nodes (25): GetSingleBranchEntity get, avgPrice, description, facebookLink, id, instagramLink, isFavorite, isLinked (+17 more)
+Nodes (24): avgPrice, description, facebookLink, id, instagramLink, isFavorite, isLinked, lat (+16 more)
 
 ### Community 89 - "Home - Models"
 Cohesion: 0.08
@@ -633,31 +668,31 @@ Nodes (25): avgPrice, description, facebookLink, GetSingleBranchResponse, id, in
 
 ### Community 91 - "Home - Home Parent"
 Cohesion: 0.08
-Nodes (25): build, _buildUltraMinimalProfileHeader, _coinController, createState, _currentTipIndex, dispose, _fadeAnimation, _fadeController (+17 more)
+Nodes (23): build, _buildUltraMinimalProfileHeader, _coinController, createState, _currentTipIndex, dispose, _fadeAnimation, _fadeController (+15 more)
 
 ### Community 92 - "Search - Entities"
-Cohesion: 0.08
-Nodes (25): address, avgPrice, branches, BranchSubEntity, count, description, facebookLink, id (+17 more)
+Cohesion: 0.07
+Nodes (27): SearchRestaurantsResponse, address, avgPrice, branches, BranchSubEntity, count, description, facebookLink (+19 more)
 
 ### Community 93 - "App Bloc"
-Cohesion: 0.08
-Nodes (24): AppState, copyWith, isForceUpdate, isGuest, isOnline, themeMode, _changeLocale, _checkAppVersionHandler (+16 more)
+Cohesion: 0.09
+Nodes (30): AppCheckAppVersionEvent, AppEvent, AppNetworkStatusCheck, AppState, AppThemeSwitchDark, AppThemeSwitchLight, AppUserProfileCheckEvent, copyWith (+22 more)
 
 ### Community 94 - "Auth - Models"
 Cohesion: 0.08
-Nodes (23): ../../data/models/login_response_model.dart, accessToken, copyWith, expiresIn, fromJson, fullName, id, LoginResponseModel (+15 more)
+Nodes (23): accessToken, copyWith, expiresIn, fromJson, fullName, id, LoginResponseModel, phone (+15 more)
 
 ### Community 95 - "Home - Remote"
-Cohesion: 0.10
-Nodes (22): home_remote_data_source.dart, getProductList, HomeLocalDataSource, HomeLocalDataSourceImpl, setProductList, getProduct, HomeRemoteDataSource, dio (+14 more)
+Cohesion: 0.15
+Nodes (6): getProduct, HomeRemoteDataSource, dio, getProduct, HomeRemoteDataSourceImpl, networkInfo
 
 ### Community 96 - "Auth - Pages"
 Cohesion: 0.08
-Nodes (24): build, build, _canProceed, createState, _dio, dispose, _handleSubmit, initState (+16 more)
+Nodes (21): build, build, _canProceed, createState, _dio, dispose, _handleSubmit, initState (+13 more)
 
 ### Community 97 - "Battle - Widgets"
 Cohesion: 0.08
-Nodes (24): actionGradient, avatarGradientFor, avatarGradients, background, BattleColors, border, card, choiceColors (+16 more)
+Nodes (21): actionGradient, avatarGradientFor, avatarGradients, background, BattleColors, border, card, choiceColors (+13 more)
 
 ### Community 98 - "Home - Entities"
 Cohesion: 0.08
@@ -665,147 +700,147 @@ Nodes (24): address, avgPrice, branches, count, description, facebookLink, id, i
 
 ### Community 99 - "Home - Widgets"
 Cohesion: 0.08
-Nodes (24): build, _buildStatCard, _coinAnimation, _coinController, createState, dispose, _fetchUserData, _formatBalance (+16 more)
+Nodes (23): build, _buildStatCard, _coinAnimation, _coinController, createState, dispose, _fetchUserData, _formatBalance (+15 more)
 
 ### Community 100 - "Home - Widgets"
 Cohesion: 0.08
-Nodes (24): build, _chapterNameRu, _chapterNameUz, createState, dispose, _fetchNextTopic, _getDescription, _hasError (+16 more)
+Nodes (21): build, _chapterNameRu, _chapterNameUz, createState, dispose, _fetchNextTopic, _getDescription, _hasError (+13 more)
 
 ### Community 101 - "Main - Models"
 Cohesion: 0.08
-Nodes (24): academyOrSchool, academyOrSchoolName, address, birthday, classNameRu, classNameUz, districts, document (+16 more)
+Nodes (23): academyOrSchool, academyOrSchoolName, address, avatar, birthday, classNameRu, classNameUz, districts (+15 more)
 
 ### Community 102 - "Profile - Localization"
 Cohesion: 0.08
 Nodes (24): amount, ball, BallCoinsLocalization, conversionRates, convertButton, errorDefault, errorEnterAmount, errorInvalidType (+16 more)
 
 ### Community 103 - "Auth - Pages"
-Cohesion: 0.08
-Nodes (23): ../../../../core/widgets/top_notification.dart, args, build, createState, currentOTP, dispose, _formatTime, initState (+15 more)
+Cohesion: 0.09
+Nodes (20): args, build, createState, currentOTP, dispose, _formatTime, initState, isOTPComplete (+12 more)
 
 ### Community 104 - "Home - Models"
 Cohesion: 0.08
-Nodes (20): ConfirmRequestModel, phone, props, smsCode, toJson, branchId, isLiked, LikeRestaurantRequest (+12 more)
+Nodes (19): ConfirmRequestModel, phone, props, smsCode, toJson, branchId, isLiked, LikeRestaurantRequest (+11 more)
 
 ### Community 105 - "Search - Models"
 Cohesion: 0.08
 Nodes (23): address, avgPrice, Branches, count, description, facebookLink, id, instagramLink (+15 more)
 
-### Community 106 - "App Bloc"
-Cohesion: 0.13
-Nodes (23): AppState, AppChangeLocale, AppCheckAppVersionEvent, AppEvent, AppNetworkStatusCheck, AppThemeSwitchDark, AppThemeSwitchLight, AppUserProfileCheckEvent (+15 more)
+### Community 106 - "AppBloc"
+Cohesion: 0.18
+Nodes (13): AppChangeLocale, AppBloc, _canProceed, initState, _validateName, _validatePassword, _validatePhone, AddChildFloatingButton (+5 more)
 
 ### Community 107 - "Screen Lock - Widgets"
-Cohesion: 0.10
-Nodes (22): biometrics_widget.dart, ScreenLockSetBioMetrics, initState, biometricsEnabled, build, createState, didChangeDependencies, dispose (+14 more)
+Cohesion: 0.09
+Nodes (21): biometricsEnabled, byLang, createState, didChangeDependencies, failedAttempts, initState, isBiometricsEnabled, isCorrectPin (+13 more)
 
-### Community 108 - "Home Dashboard - Usecases"
-Cohesion: 0.10
-Nodes (20): class, HomeDashboardRepositoryImpl, HomeDashboardRepository, call, classId, GetHomeDashboardParams, GetHomeDashboardUseCase, repository (+12 more)
+### Community 108 - "diagnostic_results_page.dart"
+Cohesion: 0.02
+Nodes (85): activeIndex, _answerBlock, _answers, args, _attemptId, _attemptPicker, _attempts, _attemptsCarousel (+77 more)
 
 ### Community 109 - "Home - Home Teacher"
 Cohesion: 0.09
-Nodes (22): _amountController, balance, build, _buildStatCard, createState, dispose, _fetchPaymentData, _formatMoney (+14 more)
+Nodes (21): _amountController, balance, build, _buildStatCard, createState, dispose, _fetchPaymentData, _formatMoney (+13 more)
 
 ### Community 110 - "Main - Entities"
-Cohesion: 0.09
-Nodes (22): academyOrSchool, academyOrSchoolName, address, birthday, classNameRu, classNameUz, districts, document (+14 more)
+Cohesion: 0.08
+Nodes (25): UserResponse, academyOrSchool, academyOrSchoolName, address, avatar, birthday, classNameRu, classNameUz (+17 more)
 
 ### Community 111 - "Main - Widgets"
-Cohesion: 0.09
-Nodes (22): build, _buildButton, _buildContent, _buildHeader, _buildVersionCard, checkVersion, _compareVersions, _controller (+14 more)
+Cohesion: 0.08
+Nodes (24): build, _buildButton, _buildContent, _buildHeader, _buildVersionCard, checkVersion, _compareVersions, _controller (+16 more)
 
 ### Community 112 - "Profile - Pages"
-Cohesion: 0.09
-Nodes (22): amount, backgroundColor, BallsLocalization, BallsPage, _BallsPageState, build, coin, createState (+14 more)
+Cohesion: 0.05
+Nodes (39): AuthPageLocalization, OTPLocalization, ResetPasswordLocalization, translations, getWeekDays, HomeHeaderLocalizations, LearningPathTranslations, PaymentTranslations (+31 more)
 
 ### Community 113 - "Home - Notification"
-Cohesion: 0.11
-Nodes (21): Bloc, copyWith, dateTime, isError, isIdle, isLoading, isSuccess, NotificationEvent (+13 more)
+Cohesion: 0.17
+Nodes (20): copyWith, dateTime, isError, isIdle, isLoading, isSuccess, NotificationEvent, NotificationInitializeEvent (+12 more)
 
-### Community 114 - "Splash - Bloc"
-Cohesion: 0.12
-Nodes (20): BattleRoomState, BattleSetupState, ProfileEvent, ProfileInitial, ProfileState, props, isTimerFinished, SplashEvent (+12 more)
+### Community 114 - "splash_bloc.dart"
+Cohesion: 0.36
+Nodes (7): isTimerFinished, SplashEvent, SplashState, SplashBloc, _splashHandler, props, props
 
-### Community 115 - "Profile - Pages"
-Cohesion: 0.10
-Nodes (21): ../../data/models/diagnostics_history_response.dart, SubjectData, build, _buildBar, _buildBody, _buildLegendItem, createState, DiagnosticHistoryLocalization (+13 more)
+### Community 115 - "parent_child_page.dart"
+Cohesion: 0.04
+Nodes (55): ActivityChartCard, _ActivityChartCardState, args, _base, build, _ChildHero, childId, color (+47 more)
 
-### Community 116 - "Profile - Widgets"
-Cohesion: 0.10
-Nodes (19): ../injector_container.dart, LocalSource, bioMetrics, build, createState, initState, SecuritySwitch, _SecuritySwitchState (+11 more)
+### Community 116 - "package:my_flutter_template/core/local_source/local_source.dart"
+Cohesion: 0.29
+Nodes (6): bioMetrics, build, createState, initState, SecuritySwitch, _SecuritySwitchState
 
 ### Community 117 - "Widgets"
-Cohesion: 0.10
-Nodes (19): Animation, AnimationController, animation, build, child, controller, createState, dispose (+11 more)
+Cohesion: 0.15
+Nodes (12): animation, build, child, controller, createState, CustomAnimatedButton, _CustomAnimatedButtonState, dispose (+4 more)
 
-### Community 118 - "Splash - Pages"
-Cohesion: 0.11
-Nodes (18): ../bloc/splash_bloc.dart, authListener, AuthPageMixin, checkAuthButton, IntroPage, build, createState, initState (+10 more)
+### Community 118 - "security_page.dart"
+Cohesion: 0.06
+Nodes (12): height, ResponsiveX, width, authListener, AuthPageMixin, checkAuthButton, build, build (+4 more)
 
 ### Community 119 - "Home - Entities"
 Cohesion: 0.10
-Nodes (20): CategorySubEntity?, ../../data/models/search_products_response.dart, active, category, categoryId, count, createdAt, description (+12 more)
+Nodes (17): active, category, categoryId, count, createdAt, description, gallery, id (+9 more)
 
 ### Community 120 - "Auth - Remote"
 Cohesion: 0.10
-Nodes (19): dart:developer, AuthRemoteDataSource, confirm, AuthRemoteDataSourceImpl, confirm, dio, login, register (+11 more)
+Nodes (10): AuthRemoteDataSource, confirm, AuthRemoteDataSourceImpl, confirm, dio, login, register, requestOptions (+2 more)
 
 ### Community 121 - "Auth - Entities"
-Cohesion: 0.10
-Nodes (18): message, props, RegisterResponseModel, toJson, ConfirmRequestEntity, fromModel, phone, props (+10 more)
+Cohesion: 0.06
+Nodes (28): fadeEffect, slideAndFadeEffect, LoginRequestModel, password, phoneNumber, props, replaceDeviceId, toJson (+20 more)
 
 ### Community 122 - "Battle - Pages"
-Cohesion: 0.11
-Nodes (19): BattleHistoryPage, _eloChartCard, _historyTile, paint, shouldRepaint, _statDivider, _statsCard, _statTile (+11 more)
+Cohesion: 0.09
+Nodes (21): BaseBlocMixin, BattleHistoryBloc, BattleLeaderboardBloc, BattleHistoryPage, _BattleHistoryView, build, _eloChartCard, _historyTile (+13 more)
 
 ### Community 123 - "Home - Entities"
 Cohesion: 0.10
-Nodes (19): active, Categories, count, GetAllCategoriesResponse, id, menuId, title, toJson (+11 more)
+Nodes (18): active, Categories, count, GetAllCategoriesResponse, id, menuId, title, toJson (+10 more)
 
 ### Community 124 - "Home - Entities"
-Cohesion: 0.10
-Nodes (19): active, categoryId, count, description, gallery, GetMenuProductsEntity, id, image (+11 more)
+Cohesion: 0.09
+Nodes (18): active, categoryId, count, description, gallery, GetMenuProductsEntity, id, image (+10 more)
 
 ### Community 125 - "Home - Widgets"
-Cohesion: 0.10
-Nodes (20): _activities, authToken, build, createState, dispose, _fetchRecentActivities, _getActivityScore, _getActivityTime (+12 more)
+Cohesion: 0.11
+Nodes (17): _activities, authToken, build, createState, dispose, _fetchRecentActivities, _getActivityScore, _getActivityTime (+9 more)
 
 ### Community 126 - "Home - Widgets"
 Cohesion: 0.10
-Nodes (20): build, _buildEmptyCard, _buildErrorCard, _buildLoadingCard, _buildPlanCard, createState, currentPage, dispose (+12 more)
+Nodes (19): build, _buildEmptyCard, _buildErrorCard, _buildLoadingCard, _buildPlanCard, createState, currentPage, dispose (+11 more)
 
-### Community 127 - "Profile - Models"
-Cohesion: 0.10
-Nodes (20): className, classRu, classUz, date, DiagnosticHistoryResponse, fromJson, hasTakenDiagnostic, id (+12 more)
+### Community 127 - "subject_stats_widgets.dart"
+Cohesion: 0.04
+Nodes (57): accent, _active, _algebra, build, children, color, _controller, createState (+49 more)
 
 ### Community 128 - "Home Dashboard - Widgets"
-Cohesion: 0.13
-Nodes (19): ChangeCalendarMonthEvent, HomeDashboardEvent, HomeDashboardState, LoadHomeDashboardEvent, HomeDashboardBloc, build, _buildWeeks, HomeCalendarCard (+11 more)
+Cohesion: 0.15
+Nodes (11): _buildWeeks, _kInk, _kMuted, _kPrimary, _kStreak, locale, _monthsRu, _monthsUz (+3 more)
 
 ### Community 129 - "Profile - Faq"
-Cohesion: 0.12
-Nodes (19): copyWith, FaqEvent, FaqInitialEvent, faqs, FaqState, FaqStatus, FaqStatusX, isError (+11 more)
+Cohesion: 0.17
+Nodes (17): copyWith, FaqEvent, FaqInitialEvent, faqs, FaqState, FaqStatus, FaqStatusX, isError (+9 more)
 
 ### Community 130 - "Profile - Security"
-Cohesion: 0.13
-Nodes (19): copyWith, isError, isIdle, isLoading, isSuccess, SecurityDeleteUserEvent, SecurityEvent, SecurityState (+11 more)
+Cohesion: 0.17
+Nodes (17): copyWith, isError, isIdle, isLoading, isSuccess, SecurityDeleteUserEvent, SecurityEvent, SecurityState (+9 more)
 
 ### Community 131 - "Home - Widgets"
 Cohesion: 0.11
-Nodes (19): build, _buildTabButton, createState, dispose, _error, _fetchLeaderboard, _getCurrentLeaderboard, _getMyRank (+11 more)
+Nodes (18): build, _buildTabButton, createState, dispose, _error, _fetchLeaderboard, _getCurrentLeaderboard, _getMyRank (+10 more)
 
 ### Community 132 - "Subject - Pages"
-Cohesion: 0.11
-Nodes (18): args, build, _buildChapterList, _buildErrorView, chapters, createState, errorType, fetchChapters (+10 more)
+Cohesion: 0.09
+Nodes (17): build, createState, NoConnectionSnackbar, _NoConnectionSnackbarState, show, args, build, _buildChapterList (+9 more)
 
 ### Community 133 - "Battle - History"
-Cohesion: 0.13
-Nodes (18): BattleHistoryEvent, BattleHistoryState, BattleHistoryStatus, copyWith, eloHistory, history, initial, LoadBattleHistoryEvent (+10 more)
+Cohesion: 0.19
+Nodes (15): BattleHistoryEvent, BattleHistoryState, BattleHistoryStatus, copyWith, eloHistory, history, initial, LoadBattleHistoryEvent (+7 more)
 
 ### Community 134 - "Home - Widget"
 Cohesion: 0.12
-Nodes (18): UpperCaseTextFormatter, AddChildDialog, _AddChildDialogState, AddChildLocalization, build, _codeController, createState, dispose (+10 more)
+Nodes (17): UpperCaseTextFormatter, AddChildDialog, _AddChildDialogState, AddChildLocalization, build, _codeController, createState, dispose (+9 more)
 
 ### Community 135 - "Home - Models"
 Cohesion: 0.11
@@ -820,136 +855,136 @@ Cohesion: 0.11
 Nodes (18): categories, createdAt, fromJson, getText, getTitle, id, image, newsStatus (+10 more)
 
 ### Community 138 - "Intl"
-Cohesion: 0.14
-Nodes (19): _, localeName, MessageLookup, messages, _notInlinedMessages, _, localeName, MessageLookup (+11 more)
+Cohesion: 0.12
+Nodes (18): _, localeName, MessageIfAbsent, MessageLookup, messages, _notInlinedMessages, _, localeName (+10 more)
 
 ### Community 139 - "Battle - Room"
-Cohesion: 0.24
-Nodes (18): BattleRoomEvent, ChangeCompositeAnswerEvent, ChangeTextAnswerEvent, ConnectToRoomEvent, SendChatMessageEvent, SkipQuestionEvent, SocketConnectionChangedEvent, SocketMessageReceivedEvent (+10 more)
+Cohesion: 0.16
+Nodes (26): BattleRoomEvent, ChangeCompositeAnswerEvent, ChangeTextAnswerEvent, choiceId, connected, ConnectToRoomEvent, index, raw (+18 more)
 
 ### Community 140 - "Home - Models"
 Cohesion: 0.11
 Nodes (17): Application, CashbackDetails, Contract, Data, Fee, Merchant, MerchantAccount, Ofd (+9 more)
 
-### Community 141 - "Main - Widgets"
-Cohesion: 0.11
-Nodes (17): BottomAppItem, createState, CustomBottomAppBar, destinationKeys, destinations, iconSize, imageAsset, isSelected (+9 more)
+### Community 141 - "custom_bottom_appbar.dart"
+Cohesion: 0.06
+Nodes (23): build, ForceUpdateDialog, allParentDestinations, BottomAppItem, createState, CustomBottomAppBar, destinationKeys, destinations (+15 more)
 
 ### Community 142 - "Subject - Models"
 Cohesion: 0.11
 Nodes (17): chapter, contentRu, contentUz, copyWith, fromJson, id, isLocked, isOpen (+9 more)
 
 ### Community 143 - "Widgets"
-Cohesion: 0.12
-Nodes (16): AlignmentGeometry?, BorderRadius, BoxFit?, alignment, borderRadius, build, CustomCachedNetworkImage, errorImageUrl (+8 more)
+Cohesion: 0.06
+Nodes (22): alignment, borderRadius, build, CustomCachedNetworkImage, errorImageUrl, errorWidget, fit, height (+14 more)
 
 ### Community 144 - "Subject - Subject Bloc"
-Cohesion: 0.12
-Nodes (16): ../../../../../core/mixins/base_bloc_mixin.dart, copyWith, groupedSubjects, isError, isInitial, isLoaded, isLoading, status (+8 more)
+Cohesion: 0.18
+Nodes (15): copyWith, groupedSubjects, isError, isInitial, isLoaded, isLoading, status, subjectResponse (+7 more)
 
 ### Community 145 - "Battle - Leaderboard"
-Cohesion: 0.15
-Nodes (16): BattleLeaderboardEvent, BattleLeaderboardState, BattleLeaderboardStatus, copyWith, entries, initial, LoadBattleLeaderboardEvent, status (+8 more)
+Cohesion: 0.24
+Nodes (12): BattleLeaderboardEvent, BattleLeaderboardState, BattleLeaderboardStatus, copyWith, entries, initial, LoadBattleLeaderboardEvent, status (+4 more)
 
 ### Community 146 - "Battle - Usecases"
-Cohesion: 0.17
-Nodes (16): UseCase, call, CreateBattleRoomParams, CreateBattleRoomUseCase, GetBattleEloHistoryUseCase, GetBattleGradeStatsUseCase, GetBattleHistoryUseCase, GetBattleLeaderboardUseCase (+8 more)
+Cohesion: 0.14
+Nodes (18): UseCase, call, CreateBattleRoomParams, CreateBattleRoomUseCase, GetBattleEloHistoryUseCase, GetBattleGradeStatsUseCase, GetBattleHistoryUseCase, GetBattleLeaderboardUseCase (+10 more)
 
-### Community 147 - "Search - Mock Data"
-Cohesion: 0.12
-Nodes (14): fadeEffect, slideAndFadeEffect, LoginRequestModel, password, phoneNumber, props, toJson, address (+6 more)
+### Community 147 - "StatefulWidget"
+Cohesion: 0.04
+Nodes (52): BarChart, _BarChartState, _add, _AddStudentsSheet, _AddStudentsSheetState, _blue, build, _cancelInvite (+44 more)
 
 ### Community 148 - "Subject - Models"
-Cohesion: 0.12
-Nodes (16): _className, _classRu, _classUz, copyWith, _id, _imageRu, _imageUz, _isDiagnostOpen (+8 more)
+Cohesion: 0.10
+Nodes (19): _className, _classRu, _classUz, _completedTopics, copyWith, _id, _imageRu, _imageUz (+11 more)
 
 ### Community 149 - "Main Parent - Widgets"
-Cohesion: 0.12
-Nodes (15): IconData, BottomAppItem, createState, CustomParentBottomAppbar, destinationKeys, destinations, iconData, iconSize (+7 more)
+Cohesion: 0.13
+Nodes (14): BottomAppItem, createState, CustomParentBottomAppbar, destinationKeys, destinations, iconData, iconSize, isSelected (+6 more)
 
 ### Community 150 - "Utils"
-Cohesion: 0.12
-Nodes (15): addressFormatter, BaseFunctions, dateFormatter, formatPhoneNumber, getDefaultLocale, getLanguageText, getLocaleIndexFromList, launchUrlStart (+7 more)
+Cohesion: 0.13
+Nodes (14): addressFormatter, BaseFunctions, dateFormatter, formatPhoneNumber, getDefaultLocale, getLanguageText, getLocaleIndexFromList, launchUrlStart (+6 more)
 
 ### Community 151 - "Home - Widgets"
 Cohesion: 0.13
-Nodes (15): build, _buildHeader, _buildProductImage, _buildProductInfo, _buildProductsList, createState, _fetchProducts, initState (+7 more)
+Nodes (14): build, _buildHeader, _buildProductImage, _buildProductInfo, _buildProductsList, createState, _fetchProducts, initState (+6 more)
 
 ### Community 152 - "Home Dashboard - Models"
-Cohesion: 0.13
-Nodes (14): AuthStatusY, MainPagesIndexExtension, int?, empty, fromJson, fullName, myRank, myValue (+6 more)
+Cohesion: 0.17
+Nodes (11): empty, fromJson, fullName, myRank, myValue, RatingCategoryModel, RatingEntryModel, RatingResponseModel (+3 more)
 
-### Community 153 - "Search - Widgets"
-Cohesion: 0.13
-Nodes (13): ../../../../generated/assets.dart, defaultMarker, drawText, LocationMarkerPainter, selectedMarker, build, firstOnTap, isFirst (+5 more)
+### Community 153 - "package:my_flutter_template/core/theme/colors/app_colors.dart"
+Cohesion: 0.06
+Nodes (24): build, CustomExitDialog, onTap, subtitle, title, build, EmptyNotificationPage, context (+16 more)
 
 ### Community 154 - "Main Teacher - Widgets"
-Cohesion: 0.13
-Nodes (14): BottomAppItem, createState, CustomTeacherBottomAppbar, destinationKeys, destinations, iconData, iconSize, isSelected (+6 more)
+Cohesion: 0.10
+Nodes (16): CustomFloatActionButtonLocation, getOffset, BottomAppItem, createState, CustomTeacherBottomAppbar, destinationKeys, destinations, iconData (+8 more)
 
 ### Community 155 - "Ios - Runner"
-Cohesion: 0.15
-Nodes (10): Any, Flutter, FlutterAppDelegate, AppDelegate, Bool, RunnerTests, UIApplication, UIKit (+2 more)
+Cohesion: 0.12
+Nodes (5): Flutter, AppDelegate, RunnerTests, UIKit, XCTest
 
 ### Community 156 - "Lib"
-Cohesion: 0.15
-Nodes (13): core/widgets/no_connection_snackbar.dart, App, _AppState, build, createState, initState, Offset, package:device_preview/device_preview.dart (+5 more)
+Cohesion: 0.17
+Nodes (5): App, _AppState, build, createState, initState
 
 ### Community 157 - "Screen Lock - Pages"
-Cohesion: 0.16
-Nodes (13): ScreenLockSetStatusEvent, args, build, createState, initState, localSource, _refreshToken, _refreshTokenService (+5 more)
+Cohesion: 0.11
+Nodes (13): ScreenLockSetStatusEvent, ScreenLockPageArgs, status, args, build, createState, initState, localSource (+5 more)
 
 ### Community 158 - "Battle - Widgets"
 Cohesion: 0.14
-Nodes (13): FontWeight, BattleRichText, build, _cleanHtmlEntities, color, fontSize, fontWeight, html (+5 more)
+Nodes (10): BattleRichText, build, _cleanHtmlEntities, color, fontSize, fontWeight, html, _safeMath (+2 more)
 
 ### Community 159 - "Generated"
 Cohesion: 0.16
-Nodes (13): intl/messages_all.dart, AppLocalization, AppLocalizationDelegate, _current, delegate, isSupported, load, maybeOf (+5 more)
+Nodes (9): AppLocalization, AppLocalizationDelegate, _current, delegate, isSupported, load, maybeOf, of (+1 more)
 
-### Community 160 - "Home - Page Parts"
-Cohesion: 0.14
-Nodes (13): getWeekDays, HomeHeaderLocalizations, LearningPathTranslations, PaymentTranslations, RecentActivityTranslations, SettingsLocalization, StudyTipsTranslations, t (+5 more)
+### Community 160 - "parent_home_page.dart"
+Cohesion: 0.04
+Nodes (47): absoluteImage, AchievementBadge, AchievementsCard, _addChild, build, child, childName, _ChildrenCard (+39 more)
 
 ### Community 161 - "Home - Widget"
-Cohesion: 0.14
-Nodes (13): TopicParentModel, build, chapter, index, locale, scrollController, show, topic (+5 more)
+Cohesion: 0.08
+Nodes (19): TopicParentModel, build, chapter, index, locale, scrollController, show, topic (+11 more)
 
 ### Community 162 - "Subject - Widget"
 Cohesion: 0.15
-Nodes (13): build, _controller, createState, dispose, initState, _isFullScreen, _isReady, _previousOrientations (+5 more)
+Nodes (11): build, _controller, createState, dispose, initState, _isFullScreen, _isReady, _previousOrientations (+3 more)
 
 ### Community 163 - "Intl"
-Cohesion: 0.14
-Nodes (13): actualLocale, availableLocale, _deferredLibraries, _findExact, _findGeneratedMessagesFor, initializeMessages, lib, _messagesExistFor (+5 more)
+Cohesion: 0.13
+Nodes (10): actualLocale, availableLocale, _deferredLibraries, _findExact, _findGeneratedMessagesFor, initializeMessages, lib, LibraryLoader (+2 more)
 
-### Community 164 - "Subject - Widget"
-Cohesion: 0.15
-Nodes (12): ChapterCard, ChapterModel, ../../data/models/chapter_model.dart, build, chapter, ChapterCard, _ChapterCardState, createState (+4 more)
+### Community 164 - "payments_page.dart"
+Cohesion: 0.04
+Nodes (48): amount, buffer, build, cardPan, checkUrl, _content, couponCode, createState (+40 more)
 
 ### Community 165 - "Battle - Setup"
-Cohesion: 0.40
-Nodes (13): BattleSetupEvent, ChangeJoinCodeEvent, ChangeQuestionCountEvent, ChangeSecondsPerQuestionEvent, CreateBattleRoomEvent, JoinBattleRoomEvent, LoadBattleSetupEvent, SelectGradeEvent (+5 more)
+Cohesion: 0.17
+Nodes (24): BattleSetupEvent, BattleSetupState, ChangeJoinCodeEvent, ChangeQuestionCountEvent, ChangeSecondsPerQuestionEvent, code, count, CreateBattleRoomEvent (+16 more)
 
 ### Community 166 - "Auth - Entities"
-Cohesion: 0.17
-Nodes (12): className, device, fullName, lang, phone, props, referralCode, RegisterRequestEntity (+4 more)
+Cohesion: 0.15
+Nodes (11): className, device, fullName, lang, phone, props, referralCode, RegisterRequestEntity (+3 more)
 
 ### Community 167 - "Diagnostics - Models"
-Cohesion: 0.15
-Nodes (12): className, classRu, classUz, fromJson, hasTakenDiagnostic, id, imageRu, imageUz (+4 more)
+Cohesion: 0.11
+Nodes (16): attemptsCount, className, classRu, classUz, fromJson, hasTakenDiagnostic, id, imageRu (+8 more)
 
 ### Community 168 - "Home - Local"
 Cohesion: 0.18
-Nodes (10): Box, dart:convert, box, box, errorMessage, getProductList, misMatchingId, setProductList (+2 more)
+Nodes (6): box, box, errorMessage, getProductList, misMatchingId, setProductList
 
-### Community 169 - "Screen Lock - Widgets"
-Cohesion: 0.18
-Nodes (10): ScreenLockStatus, ScreenLockStatusX, ScreenLockPageArgs, status, icon, number, onTap, status (+2 more)
+### Community 169 - "button_item.dart"
+Cohesion: 0.13
+Nodes (16): ScreenLockNumberTapped, build, ButtonItem, _ButtonItemState, createState, _handleTap, icon, _kIcon (+8 more)
 
 ### Community 170 - "Colors"
-Cohesion: 0.17
-Nodes (11): copyWith, dark, errorFlushBarGradient, floatingActionButtonGradient, gradients, lerp, light, sliverAppBarGradient (+3 more)
+Cohesion: 0.12
+Nodes (11): BuildContextX, BuildContextY, BuildContextZ, copyWith, dark, errorFlushBarGradient, floatingActionButtonGradient, gradients (+3 more)
 
 ### Community 171 - "Auth - Models"
 Cohesion: 0.17
@@ -957,191 +992,299 @@ Nodes (11): className, device, fullName, _isValid, lang, phone, props, referralC
 
 ### Community 172 - "Home - Widgets"
 Cohesion: 0.18
-Nodes (11): build, _buildKarraPage, _buildPageDots, _buildRow, createState, _currentPage, dispose, KarraSwipeScreen (+3 more)
+Nodes (10): build, _buildKarraPage, _buildPageDots, _buildRow, createState, _currentPage, dispose, KarraSwipeScreen (+2 more)
 
 ### Community 173 - "Main - Pages"
-Cohesion: 0.18
-Nodes (10): bool get, Key, build, createState, currentKey, initialRoute, onGenerateRoute, wantKeepAlive (+2 more)
+Cohesion: 0.17
+Nodes (9): build, createState, currentKey, DestinationPage, _DestinationPageState, initialRoute, onGenerateRoute, wantKeepAlive (+1 more)
 
 ### Community 174 - "Auth - Bloc"
-Cohesion: 0.36
-Nodes (11): AuthEvent, AuthLoginEvent, AuthRegisterEvent, AuthSetStatus, AuthState, ConfirmEvent, AuthBloc, _AuthPageState (+3 more)
+Cohesion: 0.32
+Nodes (12): AuthEvent, AuthLoginEvent, AuthRegisterEvent, AuthSetStatus, AuthState, ConfirmEvent, _remove, AuthBloc (+4 more)
 
 ### Community 175 - "Subject - Models"
 Cohesion: 0.18
-Nodes (10): dart:ui, double get, ChapterModel, fromJson, id, nameRu, nameUz, progress (+2 more)
+Nodes (8): ChapterModel, fromJson, id, nameRu, nameUz, progress, progressPercent, subject
 
 ### Community 176 - "Products - Models"
 Cohesion: 0.18
 Nodes (10): coin, count, fromJson, id, imageUrl, name, nameRu, priceMoney (+2 more)
 
-### Community 177 - "Suggestion - Pages"
-Cohesion: 0.20
-Nodes (10): build, createState, SuggestionPage, _SuggestionPageState, package:http/http.dart, package:my_flutter_template/core/widgets/custom_animated_btn.dart, package:my_flutter_template/features/profile/presentation/pages/diagnostic_history_page.dart, package:my_flutter_template/features/suggestion/data/models/subject_model.dart (+2 more)
+### Community 177 - "diagnostic_result.dart"
+Cohesion: 0.04
+Nodes (44): choices, className, correct, correctAnswer, correctTextAnswer, date, day, DiagnosticAttempt (+36 more)
 
 ### Community 178 - "Lib"
-Cohesion: 0.18
-Nodes (10): build, init, initFlutter, main, MyApp, widgetsFlutterBinding, package:hive_flutter/hive_flutter.dart, package:my_flutter_template/core/app_bloc/app_bloc.dart (+2 more)
+Cohesion: 0.17
+Nodes (6): build, init, initFlutter, main, MyApp, widgetsFlutterBinding
 
 ### Community 179 - "App Bloc"
 Cohesion: 0.20
-Nodes (9): BlocObserver, AppBlocObserver, onChange, onClose, onCreate, onError, onEvent, onTransition (+1 more)
+Nodes (7): AppBlocObserver, onChange, onClose, onCreate, onError, onEvent, onTransition
 
 ### Community 180 - "Profile - Edit Profile"
 Cohesion: 0.33
-Nodes (10): EditProfileChangeImage, EditProfileChangeInfoEvent, EditProfileEvent, EditProfileState, BaseBlocMixin, EditProfileBloc, build, EditProfilePage (+2 more)
+Nodes (9): EditProfileChangeImage, EditProfileChangeInfoEvent, EditProfileEvent, EditProfileState, EditProfileBloc, EditProfilePage, _EditProfilePageState, _pickPhoto (+1 more)
 
 ### Community 181 - "Error"
-Cohesion: 0.24
-Nodes (9): Exception, CacheException, fromJson, message, NoInternetException, ServerException, title, toString (+1 more)
+Cohesion: 0.19
+Nodes (10): CacheException, DeviceLimitException, fromJson, info, message, NoInternetException, ServerException, title (+2 more)
 
 ### Community 182 - "Home - Entities"
 Cohesion: 0.22
-Nodes (9): branchId, isLiked, LikeRestaurantEntity, LikeRestaurantEntityX, props, toModel, userId, LikeRestaurantRequest get (+1 more)
+Nodes (7): branchId, isLiked, LikeRestaurantEntity, LikeRestaurantEntityX, props, toModel, userId
 
 ### Community 183 - "Profile - Models"
-Cohesion: 0.20
-Nodes (9): email, firstName, fromJson, lastName, message, phone, role, toJson (+1 more)
+Cohesion: 0.15
+Nodes (12): email, firstName, fromJson, lastName, message, phone, role, toJson (+4 more)
 
 ### Community 184 - "Profile - Entities"
 Cohesion: 0.22
-Nodes (9): address, email, fullName, props, toModel, UserUpdateRequestEntity, UserUpdateRequestEntityX, package:my_flutter_template/features/profile/data/models/user_update_request.dart (+1 more)
+Nodes (7): address, email, fullName, props, toModel, UserUpdateRequestEntity, UserUpdateRequestEntityX
 
-### Community 185 - "Suggestion - Models"
-Cohesion: 0.20
-Nodes (9): className, classUz, fromJson, hasTakenDiagnostic, id, imageUz, nameUz, progressPercent (+1 more)
+### Community 185 - "tutor_groups_page.dart"
+Cohesion: 0.05
+Nodes (45): apiError, avatarColors, averageColor, build, ColorAvatar, _create, createState, deleteGroup (+37 more)
 
 ### Community 186 - "Home - Entities"
 Cohesion: 0.25
-Nodes (8): ../../data/models/want_restaurant_request.dart, branchId, props, toModel, userId, WantRestaurantRequestEntity, WantRestaurantRequestEntityX, WantRestaurantRequest get
+Nodes (6): branchId, props, toModel, userId, WantRestaurantRequestEntity, WantRestaurantRequestEntityX
 
 ### Community 187 - "Home Dashboard - Models"
 Cohesion: 0.22
-Nodes (8): DateTime, completed, date, empty, fromJson, results, StudyStatsDayModel, StudyStatsResponseModel
+Nodes (7): completed, date, empty, fromJson, results, StudyStatsDayModel, StudyStatsResponseModel
 
 ### Community 188 - "Home - Entities"
 Cohesion: 0.25
-Nodes (8): extension, GetLikedRestaurantsRequestEntity, GetLikedRestaurantsRequestEntityX, limit, offset, props, search, userId
+Nodes (7): GetLikedRestaurantsRequestEntity, GetLikedRestaurantsRequestEntityX, limit, offset, props, search, userId
 
 ### Community 189 - "Auth - Entities"
-Cohesion: 0.25
-Nodes (8): LoginRequestEntity, LoginRequestEntityExtension, password, phoneNumber, props, toModel, LoginRequestModel get, package:my_flutter_template/features/auth/data/models/login_request_model.dart
+Cohesion: 0.22
+Nodes (7): LoginRequestEntity, LoginRequestEntityExtension, password, phoneNumber, props, replaceDeviceId, toModel
 
 ### Community 190 - "Home Dashboard - Widgets"
 Cohesion: 0.22
-Nodes (8): build, HomeTopStudentsCard, _kInk, _kMuted, _kPrimary, locale, _rankColors, package:my_flutter_template/features/home_dashboard/presentation/blocs/home_dashboard/home_dashboard_bloc.dart
+Nodes (7): build, HomeTopStudentsCard, _kInk, _kMuted, _kPrimary, locale, _rankColors
 
-### Community 191 - "Services"
-Cohesion: 0.22
-Nodes (8): _determinePosition, dispose, getCurrentPosition, init, permission, serviceEnabled, LocationPermission, package:geolocator/geolocator.dart
+### Community 191 - "liga_widgets.dart"
+Cohesion: 0.04
+Nodes (43): amber, bg, border, build, busy, child, chip, color (+35 more)
 
 ### Community 192 - "Subject - Subject Bloc"
-Cohesion: 0.39
-Nodes (8): GetSubjectEvent, SubjectEvent, SubjectState, SubjectBloc, initState, _refreshData, SubjectPage, _SubjectPageState
+Cohesion: 0.43
+Nodes (7): GetSubjectEvent, SubjectEvent, SubjectBloc, initState, _refreshData, SubjectPage, _SubjectPageState
 
-### Community 193 - "Error"
-Cohesion: 0.36
-Nodes (7): CacheFailure, Failure, message, NoInternetFailure, props, ServerFailure, title
+### Community 193 - "device_model.dart"
+Cohesion: 0.08
+Nodes (27): createdAt, _date, DeviceItem, DeviceLimitInfo, devices, formatDeviceDate, fromJson, id (+19 more)
 
 ### Community 194 - "Auth - Widgets"
-Cohesion: 0.25
-Nodes (7): build, createState, dispose, initState, _pastSeconds, seconds, timer
+Cohesion: 0.22
+Nodes (9): build, createState, dispose, initState, _pastSeconds, seconds, timer, TimerTextWidget (+1 more)
 
 ### Community 195 - "Home Dashboard - Models"
 Cohesion: 0.25
 Nodes (7): coin, empty, fromJson, score, student, StudentScoreModel, sum
 
-### Community 196 - "Widgets"
-Cohesion: 0.33
-Nodes (6): ../app_bloc/app_bloc.dart, build, createState, NoConnectionSnackbar, _NoConnectionSnackbarState, show
+### Community 196 - "liga_test_page.dart"
+Cohesion: 0.05
+Nodes (42): _absUrl, _answers, _attempt, attemptId, build, _choiceTile, _confirmFinish, _confirmLeave (+34 more)
 
-### Community 197 - "Home - Widget"
-Cohesion: 0.29
-Nodes (7): AutomaticKeepAliveClientMixin, DiagnosticsListView, _DiagnosticsListViewState, SubjectsListView, _SubjectsListViewState, DestinationPage, _DestinationPageState
+### Community 197 - "tutor_home_page.dart"
+Cohesion: 0.05
+Nodes (40): _blue, build, _chart, _copy, _createGroup, createState, didChangeDependencies, _dio (+32 more)
 
 ### Community 198 - "Utils"
 Cohesion: 0.29
-Nodes (6): Debouncer, firstActionRun, milliseconds, run, _timer, Timer?
+Nodes (5): Debouncer, firstActionRun, milliseconds, run, _timer
 
-### Community 199 - "Widgets"
-Cohesion: 0.29
-Nodes (6): build, CustomExitDialog, onTap, subtitle, title, ../local_source/local_source.dart
+### Community 199 - "parent_children_page.dart"
+Cohesion: 0.05
+Nodes (39): _active, _add, build, _certificate, child, _ChildCard, _children, color (+31 more)
 
 ### Community 200 - "Subject - Localization"
 Cohesion: 0.29
 Nodes (6): ChapterTopicsTranslations, QuestionPageTranslations, SubjectDetailTranslations, t, translate, YoutubeVideoTranslations
 
-### Community 201 - "Mixins"
-Cohesion: 0.33
-Nodes (5): dart:math, ../error/failure.dart, degreesToRadians, getErrorMessage, haversineDistance
+### Community 201 - "dart:math"
+Cohesion: 0.09
+Nodes (17): degreesToRadians, getErrorMessage, haversineDistance, _animation, _animationController, answer, build, createState (+9 more)
 
 ### Community 202 - "Auth - Page Args"
 Cohesion: 0.33
 Nodes (5): AuthPageArgs, initial, OtpPageArgs, phoneNumber, reset
 
-### Community 203 - "Auth - Page Args"
-Cohesion: 0.33
-Nodes (5): AuthPageLocalization, OTPLocalization, ResetPasswordLocalization, translations, static Map
+### Community 203 - "liga_page.dart"
+Cohesion: 0.05
+Nodes (39): build, _busy, _chip, _content, _Countdown, _CountdownState, createState, _data (+31 more)
 
-### Community 204 - "Android - App"
-Cohesion: 0.60
-Nodes (3): MainActivity, FlutterActivity, FlutterEngine
+### Community 205 - "package:flutter/cupertino.dart"
+Cohesion: 0.12
+Nodes (9): build, CustomSliverPullRefresh, authenticate, canCheckBiometrics, dispose, getAvailableBiometrics, init, _isBiometricsSupported (+1 more)
 
-### Community 205 - "Widgets"
-Cohesion: 0.40
-Nodes (4): custom_loading_indicator.dart, build, CustomSliverPullRefresh, package:flutter/cupertino.dart
+### Community 206 - "wallet_history_page.dart"
+Cohesion: 0.05
+Nodes (36): asset, _blue, build, _count, createState, _currencyIcon, dispose, _error (+28 more)
 
-### Community 206 - "Main - Navigation Stuff"
-Cohesion: 0.40
-Nodes (4): FloatingActionButtonLocation, CustomFloatActionButtonLocation, getOffset, package:my_flutter_template/router/app_routes.dart
+### Community 208 - "MaterialPageRoute"
+Cohesion: 0.20
+Nodes (9): _openTariffPlans, _showTopicDetails, showIfNeeded, _joinCard, build, _openVideoFullScreen, send, _openTariffPlans (+1 more)
 
-### Community 207 - "Theme"
-Cohesion: 0.40
-Nodes (4): DarkThemes, LightThemes, Map, package:my_flutter_template/core/theme/theme_data.dart
-
-### Community 208 - "Profile - Pages"
-Cohesion: 0.40
-Nodes (5): _showTopicDetails, build, _openVideoFullScreen, _showTopicDetails, MaterialPageRoute
-
-### Community 209 - "Subject - Remote"
-Cohesion: 0.40
-Nodes (4): getSubjects, SubjectRemoteDataSourceImpl, SubjectRemoteDataSource, ../../models/subject_response.dart
+### Community 209 - "devices_page.dart"
+Cohesion: 0.06
+Nodes (34): _activeCount, build, cancel, confirm, _confirmRemove, _ConfirmSheet, _content, createState (+26 more)
 
 ### Community 210 - "Subject - Mixin"
 Cohesion: 0.40
 Nodes (4): parseLatexInHtml, QuestionMixin, QuestionPage, _QuestionPageState
 
-### Community 211 - "Colors"
-Cohesion: 0.50
-Nodes (4): BuildContext, BuildContextX, BuildContextY, BuildContextZ
+### Community 211 - "StatelessWidget"
+Cohesion: 0.06
+Nodes (34): CardTitle, DashButton, DashCard, DashPageTitle, DashSearchField, DashTextField, DeltaBadge, EmptyNote (+26 more)
 
 ### Community 212 - "Colors"
 Cohesion: 0.50
-Nodes (4): AppTextStyles, ThemeColors, ThemeGradients, ThemeExtension
+Nodes (3): AppTextStyles, ThemeColors, ThemeGradients
+
+### Community 213 - "role_shell_page.dart"
+Cohesion: 0.06
+Nodes (25): activeIcon, _BottomBar, build, createState, current, currentLocale, DashTopBar, _goTo (+17 more)
+
+### Community 215 - "extend_subscription_sheet.dart"
+Cohesion: 0.07
+Nodes (27): build, PrivacyText, _applyPromo, build, _checking, childId, _coupon, createState (+19 more)
+
+### Community 217 - "liga_history_page.dart"
+Cohesion: 0.07
+Nodes (27): build, _content, createState, _data, _empty, _error, _hasMore, initState (+19 more)
+
+### Community 221 - "liga_seasons_page.dart"
+Cohesion: 0.07
+Nodes (27): build, _content, createState, _empty, _error, _fetching, _filters, _grade (+19 more)
+
+### Community 243 - "liga_join_sheet.dart"
+Cohesion: 0.08
+Nodes (26): _accepted, _acceptRow, _banner, _blue, _blueBottom, _blueTop, build, _buttons (+18 more)
+
+### Community 244 - "daily_reward_dialog.dart"
+Cohesion: 0.08
+Nodes (22): _amber, awarded, _badge, _blue, build, _checked, claimAndShow, _closeButton (+14 more)
+
+### Community 245 - "notifications_popup.dart"
+Cohesion: 0.08
+Nodes (24): build, createdAt, createState, _date, _error, initState, _ink, _items (+16 more)
+
+### Community 246 - "role_profile_page.dart"
+Cohesion: 0.08
+Nodes (23): build, color, createState, icon, _InfoRow, initState, _isParent, label (+15 more)
+
+### Community 247 - "package:flutter/services.dart"
+Cohesion: 0.09
+Nodes (14): formatEditUpdate, active, _AnnounceView, build, _checked, _feature, LigaAnnounce, locale (+6 more)
+
+### Community 248 - "rewards_api.dart"
+Cohesion: 0.09
+Nodes (20): claimDaily, dailyStatus, daysLeft, _dio, endDate, GolStore, isPaid, isPro (+12 more)
+
+### Community 249 - "liga_review.dart"
+Cohesion: 0.10
+Nodes (17): _answerLine, attempt, build, _chip, _choice, createState, _details, _filter (+9 more)
+
+### Community 250 - "device_widgets.dart"
+Cohesion: 0.11
+Nodes (17): active, build, _close, createState, _deviceCard, DeviceIcon, DeviceLimitSheet, _DeviceLimitSheetState (+9 more)
+
+### Community 251 - "confetti_overlay.dart"
+Cohesion: 0.11
+Nodes (18): build, _c, color, _colors, ConfettiOverlay, _ConfettiOverlayState, count, createState (+10 more)
+
+### Community 252 - "student_stats_card.dart"
+Cohesion: 0.10
+Nodes (18): build, coin, colors, formatNumber, gol, icon, image, label (+10 more)
+
+### Community 253 - "liga_api.dart"
+Cohesion: 0.10
+Nodes (18): answer, attempt, _base, classes, current, _dio, errorText, finish (+10 more)
+
+### Community 254 - "math_html_text.dart"
+Cohesion: 0.12
+Nodes (13): build, html, _image, _imageCache, imageMaxHeight, _imgPattern, _latexPattern, MathHtmlText (+5 more)
+
+### Community 255 - "Color"
+Cohesion: 0.13
+Nodes (10): build, color, CustomLoadingIndicator, size, build, color, paint, shouldRepaint (+2 more)
+
+### Community 256 - "../../core/widgets/dash_ui.dart"
+Cohesion: 0.13
+Nodes (12): args, fillArgs, map, pt, _ru, _uz, args, fillArgs (+4 more)
+
+### Community 257 - "auth_event.dart"
+Cohesion: 0.14
+Nodes (13): className, fullName, lang, password, phone, referralCode, replaceDeviceId, reset (+5 more)
+
+### Community 258 - "device_identity.dart"
+Cohesion: 0.15
+Nodes (9): _capitalize, credentials, deviceId, DeviceIdentity, deviceName, init, _name, _userAgent (+1 more)
+
+### Community 259 - "HomeDashboardBloc"
+Cohesion: 0.29
+Nodes (10): ChangeCalendarMonthEvent, classId, HomeDashboardEvent, HomeDashboardState, LoadHomeDashboardEvent, month, HomeDashboardBloc, props (+2 more)
+
+### Community 260 - "pin_indicator.dart"
+Cohesion: 0.18
+Nodes (9): build, isCorrectPin, _kBoxBg, _kBoxBorder, _kDot, _kError, _kPrimary, pin (+1 more)
+
+### Community 261 - "profile_bloc.dart"
+Cohesion: 0.50
+Nodes (5): ProfileEvent, ProfileInitial, ProfileState, props, ProfileBloc
+
+### Community 262 - "liga_texts.dart"
+Cohesion: 0.25
+Nodes (6): ligaJoinRules, ligaRules, lt, ltf, _t, text
+
+### Community 263 - "HomeBloc"
+Cohesion: 0.38
+Nodes (6): HomeEvent, HomeGetProductsEvent, limit, skip, HomeBloc, props
+
+### Community 264 - "edit_profile_event.dart"
+Cohesion: 0.29
+Nodes (6): address, email, firstName, isFromGallery, phoneNumber, props
+
+### Community 265 - "edit_profile_page_args.dart"
+Cohesion: 0.29
+Nodes (6): address, EditProfilePageArgs, firstName, id, phoneNumber, profilePhoto
+
+### Community 266 - "rewards_texts.dart"
+Cohesion: 0.40
+Nodes (4): kTelegramHelpUrl, rt, rtf, _texts
 
 ## Ambiguous Edges - Review These
-- `iqmath_mobile (project README)` → `my_flutter_template (pubspec.yaml project manifest)`  [AMBIGUOUS]
+- `my_flutter_template (pubspec.yaml project manifest)` → `iqmath_mobile (project README)`  [AMBIGUOUS]
   README.md · relation: conceptually_related_to
 
 ## Knowledge Gaps
-- **3938 isolated node(s):** `XCTest`, `createState`, `initState`, `build`, `Constants` (+3933 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 4281 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **30 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **4824 isolated node(s):** `XCTest`, `createState`, `initState`, `build`, `Constants` (+4819 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 5210 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **34 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **What is the exact relationship between `iqmath_mobile (project README)` and `my_flutter_template (pubspec.yaml project manifest)`?**
-  _Edge tagged AMBIGUOUS (relation: conceptually_related_to) - confidence is low._
-- **Why does `LocalSource` connect `Profile - Widgets` to `Profile - Security`, `Home - Widgets`, `Products - Pages`, `Home - Widget`, `Home - Widget`, `Subject - Pages`, `Subject - Pages`, `Lib`, `Battle - Room`, `Home - Widgets`, `Auth - Pages`, `Auth - Bloc`, `Main - Widgets`, `Profile - Pages`, `Profile - Pages`, `Home - Widgets`, `Subject - Pages`, `Diagnostics - Pages`, `Lib`, `Screen Lock - Pages`, `Home - Widgets`, `Local Source`, `Home - Notification`, `Screen Lock - Blocs`, `Profile - Pages`, `Home - Widget`, `Parent Subject - Pages`, `Home - Widget`, `Battle - Pages`, `Home - Widget`, `Main - Bloc`, `Home - Home Teacher`, `Parent Subject - Pages`, `Profile - Pages`, `Home - Settings`, `Home - Widgets`, `Home - Widgets`, `Screen Lock - Widgets`, `Subject - Widget`, `Home - Home Teacher`, `Profile - Pages`, `Profile - Pages`, `Screen Lock - Widgets`, `Profile - Edit Profile`, `Home - Home Parent`, `App Bloc`, `Home - Widgets`, `Home - Widgets`, `Home - Home Teacher`, `Profile - Pages`, `Profile - Pages`, `Splash - Pages`, `Home - Widgets`, `Home - Widgets`?**
-  _High betweenness centrality (0.058) - this node is a cross-community bridge._
-- **Why does `AppBloc` connect `App Bloc` to `Home - Widgets`, `Subject - Pages`, `Battle - History`, `Home - Widget`, `Subject - Pages`, `Lib`, `Battle - Room`, `Auth - Pages`, `Main - Widgets`, `Battle - Leaderboard`, `Suggestion - Widget`, `Profile - Pages`, `Widgets`, `Subject - Pages`, `Widgets`, `Diagnostics - Pages`, `Lib`, `Home - Widgets`, `Profile - Pages`, `Home - Widget`, `Home - Widgets`, `Subject - Widget`, `Subject - Widget`, `Battle - Setup`, `Profile - Pages`, `Auth - Bloc`, `Profile - Pages`, `Home - Widget`, `Parent Subject - Pages`, `Home - Widget`, `Home - Widget`, `Splash - Pages`, `Home - Home Teacher`, `Parent Subject - Pages`, `Profile - Pages`, `Battle - Widgets`, `Subject - Subject Bloc`, `Auth - Pages`, `Home - Settings`, `Widgets`, `Home - Widget`, `Home - Widgets`, `Home - Widgets`, `Subject - Pages`, `Subject - Widget`, `Home - Home Teacher`, `Profile - Pages`, `Profile - Pages`, `Profile - Pages`, `Subject - Mixin`, `Main - Bloc`, `Home - Widgets`, `App Bloc`, `Auth - Pages`, `Home - Widgets`, `Home - Widgets`, `Home - Home Teacher`, `Profile - Pages`, `Home - Notification`, `Profile - Pages`, `Home - Widgets`, `Home - Widgets`?**
-  _High betweenness centrality (0.029) - this node is a cross-community bridge._
-- **Why does `GetSubjectUseCase` connect `Router` to `Lib`, `Subject - Subject Bloc`, `Battle - Usecases`, `Search - Mock Data`, `Battle - Repository`?**
-  _High betweenness centrality (0.022) - this node is a cross-community bridge._
+- **Why does `LocalSource` connect `Screen Lock - Widgets` to `Profile - Security`, `Home - Widgets`, `Products - Pages`, `Home - Widget`, `Home - Widget`, `Subject - Pages`, `Subject - Pages`, `Lib`, `Battle - Room`, `Home - Widgets`, `Auth - Pages`, `Auth - Bloc`, `Main - Widgets`, `Profile - Pages`, `home_page.dart`, `Profile - Pages`, `Home - Widgets`, `Subject - Pages`, `Lib`, `Screen Lock - Pages`, `Profile - Pages`, `Home - Widgets`, `Local Source`, `payments_page.dart`, `Screen Lock - Blocs`, `Profile - Pages`, `Home - Widget`, `Parent Subject - Pages`, `Home - Widget`, `Battle - Pages`, `Home - Widget`, `Main - Bloc`, `Home - Home Teacher`, `Parent Subject - Pages`, `Profile - Pages`, `Home - Settings`, `Home - Widgets`, `Home - Widgets`, `Screen Lock - Widgets`, `Subject - Widget`, `Home - Home Teacher`, `Profile - Pages`, `Profile - Pages`, `role_shell_page.dart`, `Profile - Edit Profile`, `Home - Home Parent`, `App Bloc`, `rewards_api.dart`, `Home - Widgets`, `Home - Widgets`, `Home - Home Teacher`, `Profile - Pages`, `package:my_flutter_template/core/local_source/local_source.dart`, `security_page.dart`, `package:flutter/services.dart`, `Auth - Remote`, `role_profile_page.dart`, `Home - Widgets`, `Home - Widgets`?**
+  _High betweenness centrality (0.040) - this node is a cross-community bridge._
 - **What connects `XCTest`, `createState`, `initState` to the rest of the system?**
-  _3938 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _4824 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Generated` be split into smaller, more focused modules?**
   _Cohesion score 0.017857142857142856 - nodes in this community are weakly interconnected._
+- **Why does `AppBloc` connect `AppBloc` to `Home - Widgets`, `Subject - Pages`, `Products - Pages`, `Home - Widget`, `Subject - Pages`, `Lib`, `Battle - Room`, `Auth - Pages`, `custom_bottom_appbar.dart`, `_ProductsPageState`, `_PaymentsPageState`, `Main - Widgets`, `Profile - Pages`, `StatefulWidget`, `Subject - Pages`, `diagnostics_page.dart`, `Lib`, `Home - Widgets`, `Profile - Pages`, `Home - Widget`, `Home - Widgets`, `Subject - Widget`, `Battle - Setup`, `Home - Notification`, `Profile - Pages`, `Auth - Bloc`, `Profile - Pages`, `Home - Widget`, `Parent Subject - Pages`, `Home - Widget`, `Home - Widget`, `Splash - Pages`, `tutor_groups_page.dart`, `Home - Home Teacher`, `Parent Subject - Pages`, `Profile - Pages`, `Subject - Subject Bloc`, `Auth - Pages`, `Home - Settings`, `liga_test_page.dart`, `Home - Widgets`, `Home - Widgets`, `Main - Pages`, `subject_page.dart`, `Subject - Widget`, `Home - Home Teacher`, `MaterialPageRoute`, `Profile - Pages`, `Profile - Pages`, `devices_page.dart`, `package:flutter/material.dart`, `Main - Bloc`, `extend_subscription_sheet.dart`, `role_shell_page.dart`, `Subject - Mixin`, `Home - Widgets`, `App Bloc`, `Auth - Pages`, `Home - Widgets`, `Home - Widgets`, `Auth - Pages`, `diagnostic_results_page.dart`, `Home - Home Teacher`, `Profile - Pages`, `parent_child_page.dart`, `Battle - Pages`, `Home - Widgets`, `Home - Widgets`?**
+  _High betweenness centrality (0.022) - this node is a cross-community bridge._
 - **Should `Battle - Models` be split into smaller, more focused modules?**
   _Cohesion score 0.024691358024691357 - nodes in this community are weakly interconnected._
+- **Why does `SubjectRemoteDataSource` connect `Home - Repository` to `Lib`?**
+  _High betweenness centrality (0.010) - this node is a cross-community bridge._
+
+### Low-confidence Hints
+_AMBIGUOUS edges — the extractor was unsure. Verify before acting on these._
+
+- **What is the exact relationship between `my_flutter_template (pubspec.yaml project manifest)` and `iqmath_mobile (project README)`?**
+  _Edge tagged AMBIGUOUS (relation: conceptually_related_to) - confidence is low._

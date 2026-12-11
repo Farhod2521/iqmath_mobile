@@ -191,17 +191,17 @@ class _LigaPageState extends State<LigaPage> {
     Widget tile(IconData icon, Color color, Color bg, String title, String text, String route) => Expanded(
           child: Material(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(22),
             child: InkWell(
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(22),
               onTap: () async {
                 await Navigator.of(context).pushNamed(route);
                 if (mounted) _load();
               },
               child: Container(
-                padding: const EdgeInsets.all(12),
+                padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(22),
                   border: Border.all(color: LigaColors.border),
                 ),
                 child: Column(
@@ -211,7 +211,12 @@ class _LigaPageState extends State<LigaPage> {
                       children: [
                         LigaIconBox(icon: icon, size: 40, color: color, bg: bg),
                         const Spacer(),
-                        const Icon(Icons.chevron_right_rounded, color: LigaColors.muted),
+                        Container(
+                          width: 28,
+                          height: 28,
+                          decoration: const BoxDecoration(color: LigaColors.chip, shape: BoxShape.circle),
+                          child: const Icon(Icons.arrow_forward_rounded, size: 16, color: LigaColors.ink),
+                        ),
                       ],
                     ),
                     const SizedBox(height: 10),
@@ -231,10 +236,10 @@ class _LigaPageState extends State<LigaPage> {
         );
     return Row(
       children: [
-        tile(Icons.workspace_premium_rounded, LigaColors.amber, const Color(0xFFFFF4DB), lt(locale, 'mSeasons'),
+        tile(Icons.workspace_premium_rounded, LigaColors.primary, LigaColors.ink, lt(locale, 'mSeasons'),
             lt(locale, 'mSeasonsText'), Routes.ligaSeasons),
         const SizedBox(width: 10),
-        tile(Icons.history_rounded, LigaColors.primary, LigaColors.primarySoft, lt(locale, 'mHistory'),
+        tile(Icons.history_rounded, LigaColors.primary, LigaColors.ink, lt(locale, 'mHistory'),
             lt(locale, 'mHistoryText'), Routes.ligaHistory),
       ],
     );
@@ -266,13 +271,13 @@ class _LigaPageState extends State<LigaPage> {
       (Icons.calendar_month_rounded, LigaColors.primary, lt(locale, 'seasonLabel'), ltf(locale, 'season', season['number'])),
       (Icons.groups_rounded, LigaColors.primary, lt(locale, 'gradeLabel'),
           data['grade'] != null ? ltf(locale, 'grade', data['grade']) : '—'),
-      (Icons.emoji_events_outlined, LigaColors.amber, lt(locale, 'rank'),
+      (Icons.emoji_events_rounded, LigaColors.primary, lt(locale, 'rank'),
           joined && data['rank'] != null ? '#${data['rank']}' : '—'),
-      (Icons.bar_chart_rounded, const Color(0xFF16A34A), lt(locale, 'points'), joined ? '${asInt(data['points'])}' : '—'),
+      (Icons.bar_chart_rounded, LigaColors.primary, lt(locale, 'points'), joined ? '${asInt(data['points'])}' : '—'),
     ];
     Widget cell((IconData, Color, String, String) item) => Row(
           children: [
-            Icon(item.$1, size: 28, color: item.$2),
+            LigaIconBox(icon: item.$1, size: 38, color: item.$2),
             const SizedBox(width: 10),
             Expanded(
               child: Column(
@@ -291,7 +296,7 @@ class _LigaPageState extends State<LigaPage> {
       child: Column(
         children: [
           Row(children: [Expanded(child: cell(items[0])), Expanded(child: cell(items[1]))]),
-          const Padding(padding: EdgeInsets.symmetric(vertical: 12), child: Divider(height: 1, color: Color(0xFFEDF1F8))),
+          const Padding(padding: EdgeInsets.symmetric(vertical: 12), child: Divider(height: 1, color: LigaColors.border)),
           Row(children: [Expanded(child: cell(items[2])), Expanded(child: cell(items[3]))]),
         ],
       ),
@@ -424,7 +429,7 @@ class _LigaPageState extends State<LigaPage> {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const LigaIconBox(icon: Icons.assignment_outlined, size: 50),
+              const LigaIconBox(icon: Icons.assignment_outlined, size: 50, bg: LigaColors.primarySoft),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -492,10 +497,14 @@ class _LigaPageState extends State<LigaPage> {
             icon: Icons.bar_chart_rounded,
             title: lt(locale, closed ? 'winners' : 'top'),
             trailing: !closed && top.length > _topShown
-                ? TextButton(
-                    onPressed: () => setState(() => _showAll = !_showAll),
-                    child: Text(lt(locale, _showAll ? 'less' : 'all'),
-                        style: const TextStyle(fontWeight: FontWeight.w700, color: LigaColors.primary)),
+                ? GestureDetector(
+                    onTap: () => setState(() => _showAll = !_showAll),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                      decoration: BoxDecoration(color: LigaColors.ink, borderRadius: BorderRadius.circular(20)),
+                      child: Text(lt(locale, _showAll ? 'less' : 'all'),
+                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Colors.white)),
+                    ),
                   )
                 : null,
           ),
@@ -550,7 +559,7 @@ class _LigaPageState extends State<LigaPage> {
               style: TextStyle(
                 fontSize: 14.5,
                 fontWeight: FontWeight.w700,
-                color: struck ? const Color(0xFF94A3B8) : LigaColors.ink,
+                color: struck ? LigaColors.muted : LigaColors.ink,
                 decoration: struck ? TextDecoration.lineThrough : null,
               ),
             ),

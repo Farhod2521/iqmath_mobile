@@ -429,7 +429,7 @@ class _LigaSeasonsPageState extends State<LigaSeasonsPage> {
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFFBFD7FB)),
+                  border: Border.all(color: const Color(0xFFFFC9B3)),
                 ),
                 child: Row(
                   children: [

@@ -1,6 +1,4 @@
 import 'package:another_flushbar/flushbar.dart';
-import 'package:my_flutter_template/core/theme/colors/app_colors.dart';
-import 'package:my_flutter_template/core/theme/colors/app_gradients.dart';
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 
@@ -142,22 +140,13 @@ class AppUtils {
     required String? message,
     required String? title,
   }) {
-    // ScaffoldMessenger.of(context).showSnackBar(
-    //   SnackBar(
-    //     content: Text("Hello"),
-    //   ),
-    // );
-    Flushbar(
-      backgroundColor: context.color.alert1,
-      backgroundGradient: context.gradients.errorFlushBarGradient,
-      borderRadius: const BorderRadius.all(Radius.circular(12)),
-      margin: const EdgeInsets.all(16),
+    _styledFlushbar(
+      context: context,
       title: title,
       message: message,
-      duration: const Duration(seconds: 3),
-      flushbarPosition: FlushbarPosition.TOP,
-      flushbarStyle: FlushbarStyle.FLOATING,
-    ).show(context);
+      accent: const Color(0xFFEF4444),
+      icon: Icons.priority_high_rounded,
+    );
   }
 
   static void showSnackBarSuccess({
@@ -165,16 +154,80 @@ class AppUtils {
     required String? message,
     required String? title,
   }) {
-    Flushbar(
-      backgroundColor: Color(0xFF32BC32),
-      // backgroundGradient: context.gradients.sliverAppBarGradient,
-      borderRadius: const BorderRadius.all(Radius.circular(12)),
-      margin: const EdgeInsets.all(16),
+    _styledFlushbar(
+      context: context,
       title: title,
       message: message,
+      accent: const Color(0xFF22C55E),
+      icon: Icons.check_rounded,
+    );
+  }
+
+  /// Yangi dizayndagi (qora karta + rangli urg'u) yuqori bildirishnoma.
+  static void _styledFlushbar({
+    required BuildContext context,
+    required String? title,
+    required String? message,
+    required Color accent,
+    required IconData icon,
+  }) {
+    Flushbar(
+      backgroundColor: const Color(0xFF0B0D14),
+      borderRadius: const BorderRadius.all(Radius.circular(22)),
+      borderColor: Colors.white.withOpacity(0.08),
+      boxShadows: [
+        BoxShadow(
+          color: Colors.black.withOpacity(0.28),
+          blurRadius: 24,
+          offset: const Offset(0, 10),
+        ),
+        BoxShadow(
+          color: accent.withOpacity(0.18),
+          blurRadius: 26,
+          offset: const Offset(0, 6),
+        ),
+      ],
+      margin: const EdgeInsets.fromLTRB(14, 8, 14, 0),
+      padding: const EdgeInsets.fromLTRB(14, 14, 16, 14),
+      icon: Container(
+        width: 26,
+        height: 26,
+        margin: const EdgeInsets.only(left: 6),
+        decoration: BoxDecoration(
+          color: accent,
+          shape: BoxShape.circle,
+          boxShadow: [BoxShadow(color: accent.withOpacity(0.55), blurRadius: 10)],
+        ),
+        child: Icon(icon, color: Colors.white, size: 17),
+      ),
+      shouldIconPulse: false,
+      titleText: (title == null || title.trim().isEmpty)
+          ? null
+          : Text(
+              title,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 15,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+      messageText: Text(
+        message ?? '',
+        style: TextStyle(
+          color: (title == null || title.trim().isEmpty)
+              ? Colors.white
+              : Colors.white.withOpacity(0.68),
+          fontSize: (title == null || title.trim().isEmpty) ? 15 : 13.5,
+          fontWeight: (title == null || title.trim().isEmpty)
+              ? FontWeight.w700
+              : FontWeight.w500,
+          height: 1.3,
+        ),
+      ),
       duration: const Duration(seconds: 3),
       flushbarPosition: FlushbarPosition.TOP,
       flushbarStyle: FlushbarStyle.FLOATING,
+      showProgressIndicator: false,
     ).show(context);
   }
 }

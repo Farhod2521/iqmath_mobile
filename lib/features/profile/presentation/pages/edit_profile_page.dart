@@ -1,11 +1,9 @@
 import 'dart:io';
 
-import 'package:my_flutter_template/core/theme/app_text_style.dart';
-import 'package:my_flutter_template/core/theme/colors/app_colors.dart';
+import 'package:my_flutter_template/core/app_bloc/app_bloc.dart';
+import 'package:my_flutter_template/core/theme/app_palette.dart';
 import 'package:my_flutter_template/core/utils/app_utils.dart';
-import 'package:my_flutter_template/core/widgets/soft_back_button.dart';
 import 'package:my_flutter_template/features/profile/presentation/arguments/edit_profile_page_args.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -31,9 +29,6 @@ class _EditProfilePageState extends State<EditProfilePage> {
   final TextEditingController addressController = TextEditingController();
   final FocusNode _nameFocusNode = FocusNode();
 
-  // final TextEditingController _dateOfBirthController =
-  //     TextEditingController(text: '01.01.2002');
-  // final TextEditingController _phoneNumberController = TextEditingController();
   var maskFormatter = MaskTextInputFormatter(
       mask: '## ### ## ##', filter: {"#": RegExp(r'^[\d+]+$')});
 
@@ -41,15 +36,10 @@ class _EditProfilePageState extends State<EditProfilePage> {
   void initState() {
     _nameController.text = widget.args.firstName;
     idController.text = widget.args.id;
-    // phoneController.text = widget.args.phoneNumber.replaceAll('998', '');
     addressController.text = widget.args.address;
     phoneController.text = _prettyPhone(widget.args.phoneNumber);
     super.initState();
   }
-
-  static const _ink = Color(0xFF0F172A);
-  static const _muted = Color(0xFF64748B);
-  static const _primary = Color(0xFF2563EB);
 
   String _t(String key) {
     final ru = Localizations.localeOf(context).languageCode == 'ru';
@@ -57,11 +47,13 @@ class _EditProfilePageState extends State<EditProfilePage> {
       'subtitle': "Profil ma'lumotlaringizni yangilang",
       'photoHint': 'Profil rasmini yuklang',
       'save': 'Saqlash',
+      'info': "Shaxsiy ma'lumotlar",
     };
     const ruMap = {
       'subtitle': 'Обновите данные профиля',
       'photoHint': 'Загрузите фото профиля',
       'save': 'Сохранить',
+      'info': 'Личные данные',
     };
     return (ru ? ruMap : uz)[key] ?? key;
   }
@@ -74,58 +66,127 @@ class _EditProfilePageState extends State<EditProfilePage> {
     return '+998 (${d.substring(0, 2)}) ${d.substring(2, 5)}-${d.substring(5, 7)}-${d.substring(7)}';
   }
 
+  // ---------------------------------------------------------------------
+  // Rasm tanlash paneli: galereya / kamera
+  // ---------------------------------------------------------------------
   void _pickPhoto(AppLocalization localization) {
-    showCupertinoModalPopup(
+    final bloc = context.read<EditProfileBloc>();
+    showModalBottomSheet<void>(
       context: context,
-      builder: (innerContext) => CupertinoActionSheet(
-        title: Text(
-          localization.change_photo,
-          style: context.textStyle.fontSize12FontWeight400,
-        ),
-        actions: [
-          CupertinoActionSheetAction(
-            onPressed: () {
-              context
-                  .read<EditProfileBloc>()
-                  .add(const EditProfileChangeImage(isFromGallery: true));
-              Navigator.pop(innerContext);
-            },
-            child: Text(
-              localization.from_gallery,
-              style: context.textStyle.fontSize16FontWeight700
-                  .copyWith(color: context.color.primaryColor1),
+      backgroundColor: Colors.transparent,
+      builder: (sheetContext) {
+        Widget option(IconData icon, String label, bool fromGallery) {
+          return Material(
+            color: AppPalette.iconBg,
+            borderRadius: BorderRadius.circular(20),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(20),
+              onTap: () {
+                bloc.add(EditProfileChangeImage(isFromGallery: fromGallery));
+                Navigator.pop(sheetContext);
+              },
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: AppPalette.midnight,
+                        borderRadius: BorderRadius.circular(13),
+                      ),
+                      child: Icon(icon, color: AppPalette.accent, size: 22),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        label,
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                          color: AppPalette.text,
+                        ),
+                      ),
+                    ),
+                    Icon(Icons.arrow_forward_rounded,
+                        size: 20, color: AppPalette.text),
+                  ],
+                ),
+              ),
             ),
+          );
+        }
+
+        return Container(
+          padding: EdgeInsets.fromLTRB(
+              18, 10, 18, 18 + MediaQuery.of(sheetContext).viewPadding.bottom),
+          decoration: BoxDecoration(
+            color: AppPalette.surface,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
           ),
-          CupertinoActionSheetAction(
-            onPressed: () {
-              context
-                  .read<EditProfileBloc>()
-                  .add(const EditProfileChangeImage(isFromGallery: false));
-              Navigator.pop(innerContext);
-            },
-            child: Text(
-              localization.from_camera,
-              style: context.textStyle.fontSize16FontWeight700
-                  .copyWith(color: context.color.primaryColor1),
-            ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 5,
+                  decoration: BoxDecoration(
+                    color: AppPalette.track,
+                    borderRadius: BorderRadius.circular(3),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 18),
+              Text(
+                localization.change_photo,
+                style: TextStyle(
+                  fontSize: 19,
+                  fontWeight: FontWeight.w900,
+                  color: AppPalette.text,
+                ),
+              ),
+              const SizedBox(height: 16),
+              option(Icons.photo_library_rounded, localization.from_gallery, true),
+              const SizedBox(height: 10),
+              option(Icons.photo_camera_rounded, localization.from_camera, false),
+              const SizedBox(height: 16),
+              SizedBox(
+                height: 52,
+                child: Material(
+                  color: AppPalette.iconBg,
+                  shape: const StadiumBorder(),
+                  child: InkWell(
+                    customBorder: const StadiumBorder(),
+                    onTap: () => Navigator.pop(sheetContext),
+                    child: Center(
+                      child: Text(
+                        localization.cancel,
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                          color: AppPalette.text,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
-        ],
-        cancelButton: CupertinoActionSheetAction(
-          onPressed: () => Navigator.pop(innerContext),
-          child: Text(
-            localization.cancel,
-            style: context.textStyle.fontSize16FontWeight700,
-          ),
-        ),
-      ),
+        );
+      },
     );
   }
 
   Widget _avatarImage(EditProfileState state) {
     final placeholder = Container(
-      color: const Color(0xFFE8F0FF),
+      color: const Color(0xFF1B1E25),
       alignment: Alignment.center,
-      child: const Icon(Icons.person_rounded, size: 96, color: _primary),
+      child: Icon(Icons.person_rounded,
+          size: 70, color: Colors.white.withValues(alpha: 0.85)),
     );
     if (state.profileImageUrl != null) {
       return Image.file(File(state.profileImageUrl!), fit: BoxFit.cover);
@@ -141,37 +202,98 @@ class _EditProfilePageState extends State<EditProfilePage> {
     );
   }
 
-  Widget _sparkle(Color color, double size) =>
-      Icon(Icons.auto_awesome, color: color, size: size);
-
-  Widget _header() {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        const SoftBackButton(size: 52),
-        const SizedBox(width: 16),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+  // ---------------------------------------------------------------------
+  // Qora sarlavha: orqaga, nom, avatar
+  // ---------------------------------------------------------------------
+  Widget _hero(AppLocalization localization, double topInset) {
+    return Container(
+      color: AppPalette.midnight,
+      child: Stack(
+        children: [
+          Positioned(
+            top: -60,
+            right: -50,
+            child: Container(
+              width: 240,
+              height: 240,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(colors: [
+                  AppPalette.accent.withValues(alpha: 0.28),
+                  AppPalette.accent.withValues(alpha: 0.0),
+                ]),
+              ),
+            ),
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                AppLocalization.of(context).edit,
-                style: const TextStyle(
-                  fontSize: 26,
-                  fontWeight: FontWeight.w800,
-                  color: _ink,
-                  height: 1.15,
+              SizedBox(height: topInset),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+                child: Row(
+                  children: [
+                    Material(
+                      color: Colors.white.withValues(alpha: 0.08),
+                      shape: CircleBorder(
+                          side: BorderSide(
+                              color: Colors.white.withValues(alpha: 0.08))),
+                      child: InkWell(
+                        customBorder: const CircleBorder(),
+                        onTap: () => Navigator.of(context).maybePop(),
+                        child: const SizedBox(
+                          width: 42,
+                          height: 42,
+                          child: Icon(Icons.arrow_back_rounded,
+                              color: Colors.white, size: 21),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 2),
-              Text(
-                _t('subtitle'),
-                style: const TextStyle(fontSize: 14, color: _muted),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      localization.edit,
+                      style: const TextStyle(
+                        fontSize: 32,
+                        fontWeight: FontWeight.w900,
+                        color: Colors.white,
+                        letterSpacing: -0.6,
+                        height: 1.1,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      _t('subtitle'),
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                        color: Colors.white.withValues(alpha: 0.55),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 22),
+              _photoBlock(localization),
+              const SizedBox(height: 24),
+              Container(
+                height: 26,
+                decoration: BoxDecoration(
+                  color: AppPalette.sheet,
+                  borderRadius:
+                      const BorderRadius.vertical(top: Radius.circular(28)),
+                ),
               ),
             ],
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -181,68 +303,74 @@ class _EditProfilePageState extends State<EditProfilePage> {
       child: Column(
         children: [
           SizedBox(
-            width: 220,
-            height: 170,
+            width: 140,
+            height: 132,
             child: Stack(
               alignment: Alignment.center,
               children: [
-                Positioned(left: 14, top: 40, child: _sparkle(const Color(0xFF3B82F6), 18)),
-                Positioned(right: 10, top: 34, child: _sparkle(const Color(0xFFFBBF24), 24)),
-                Positioned(right: 16, top: 78, child: _sparkle(const Color(0xFF60A5FA), 14)),
                 Container(
-                  width: 150,
-                  height: 150,
-                  padding: const EdgeInsets.all(6),
+                  width: 124,
+                  height: 124,
+                  padding: const EdgeInsets.all(4),
                   decoration: BoxDecoration(
-                    color: Colors.white,
                     shape: BoxShape.circle,
+                    gradient: const SweepGradient(
+                      colors: [
+                        AppPalette.accent,
+                        Color(0xFFFFB38F),
+                        AppPalette.accent,
+                      ],
+                    ),
                     boxShadow: [
                       BoxShadow(
-                        color: _primary.withOpacity(0.14),
-                        blurRadius: 24,
-                        offset: const Offset(0, 10),
+                        color: AppPalette.accent.withValues(alpha: 0.35),
+                        blurRadius: 26,
+                        offset: const Offset(0, 8),
                       ),
                     ],
                   ),
-                  child: ClipOval(
-                    child: BlocBuilder<EditProfileBloc, EditProfileState>(
-                      builder: (context, state) => _avatarImage(state),
+                  child: Container(
+                    padding: const EdgeInsets.all(3),
+                    decoration: const BoxDecoration(
+                      color: AppPalette.midnight,
+                      shape: BoxShape.circle,
+                    ),
+                    child: ClipOval(
+                      child: BlocBuilder<EditProfileBloc, EditProfileState>(
+                        builder: (context, state) => _avatarImage(state),
+                      ),
                     ),
                   ),
                 ),
                 Positioned(
-                  right: 44,
-                  bottom: 6,
+                  right: 10,
+                  bottom: 4,
                   child: Container(
-                    width: 44,
-                    height: 44,
+                    width: 40,
+                    height: 40,
                     decoration: BoxDecoration(
-                      color: _primary,
+                      color: Colors.white,
                       shape: BoxShape.circle,
-                      border: Border.all(color: Colors.white, width: 3),
-                      boxShadow: [
-                        BoxShadow(
-                          color: _primary.withOpacity(0.35),
-                          blurRadius: 12,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
+                      border: Border.all(color: AppPalette.midnight, width: 3),
                     ),
-                    child: const Icon(Icons.photo_camera_rounded, color: Colors.white, size: 21),
+                    child: const Icon(Icons.photo_camera_rounded,
+                        color: AppPalette.ink, size: 19),
                   ),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           Text(
             localization.change_photo,
-            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: _ink),
+            style: const TextStyle(
+                fontSize: 17, fontWeight: FontWeight.w800, color: Colors.white),
           ),
           const SizedBox(height: 2),
           Text(
             _t('photoHint'),
-            style: const TextStyle(fontSize: 13.5, color: _muted),
+            style: TextStyle(
+                fontSize: 13.5, color: Colors.white.withValues(alpha: 0.5)),
           ),
         ],
       ),
@@ -251,14 +379,11 @@ class _EditProfilePageState extends State<EditProfilePage> {
 
   Widget _field({
     required IconData icon,
-    required Color iconColor,
-    required Color iconBg,
     required String label,
     required TextEditingController controller,
     bool readOnly = false,
     FocusNode? focusNode,
     TextCapitalization capitalization = TextCapitalization.none,
-    Widget? trailing,
     String? hint,
   }) {
     return Row(
@@ -267,11 +392,13 @@ class _EditProfilePageState extends State<EditProfilePage> {
         Container(
           width: 46,
           height: 46,
+          margin: const EdgeInsets.only(top: 26),
           decoration: BoxDecoration(
-            color: iconBg,
+            color: AppPalette.midnight,
             borderRadius: BorderRadius.circular(14),
+            border: Border.fromBorderSide(AppPalette.darkTileSide),
           ),
-          child: Icon(icon, color: iconColor, size: 23),
+          child: Icon(icon, color: AppPalette.accent, size: 22),
         ),
         const SizedBox(width: 12),
         Expanded(
@@ -280,43 +407,55 @@ class _EditProfilePageState extends State<EditProfilePage> {
             children: [
               Text(
                 label,
-                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFF334155)),
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: AppPalette.muted,
+                ),
               ),
               const SizedBox(height: 8),
-              Container(
-                height: 52,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF3F5F9),
-                  borderRadius: BorderRadius.circular(16),
+              TextField(
+                controller: controller,
+                readOnly: readOnly,
+                focusNode: focusNode,
+                textCapitalization: capitalization,
+                textInputAction: TextInputAction.next,
+                cursorColor: AppPalette.accent,
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
+                  color: readOnly
+                      ? AppPalette.text.withValues(alpha: 0.6)
+                      : AppPalette.text,
                 ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: TextField(
-                        controller: controller,
-                        readOnly: readOnly,
-                        focusNode: focusNode,
-                        textCapitalization: capitalization,
-                        textInputAction: TextInputAction.next,
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                          color: readOnly ? const Color(0xFF475569) : _ink,
-                        ),
-                        decoration: InputDecoration(
-                          hintText: hint,
-                          isCollapsed: true,
-                          filled: false,
-                          border: InputBorder.none,
-                          enabledBorder: InputBorder.none,
-                          focusedBorder: InputBorder.none,
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
-                        ),
-                      ),
+                decoration: InputDecoration(
+                  hintText: hint,
+                  hintStyle:
+                      const TextStyle(color: AppPalette.muted, fontWeight: FontWeight.w600),
+                  filled: true,
+                  fillColor: AppPalette.iconBg,
+                  isDense: true,
+                  suffixIcon: readOnly
+                      ? const Icon(Icons.lock_outline_rounded,
+                          size: 18, color: AppPalette.muted)
+                      : null,
+                  contentPadding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    borderSide: BorderSide.none,
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    borderSide: BorderSide.none,
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    borderSide: BorderSide(
+                      color: readOnly ? Colors.transparent : AppPalette.accent,
+                      width: 1.5,
                     ),
-                    if (trailing != null)
-                      Padding(padding: const EdgeInsets.only(right: 14), child: trailing),
-                  ],
+                  ),
                 ),
               ),
             ],
@@ -341,56 +480,53 @@ class _EditProfilePageState extends State<EditProfilePage> {
       },
       builder: (context, state) {
         final loading = state.status.isLoading;
-        return GestureDetector(
-          onTap: loading
-              ? null
-              : () {
-                  HapticFeedback.lightImpact();
-                  context.read<EditProfileBloc>().add(
-                        EditProfileChangeInfoEvent(
-                          firstName: _nameController.text,
-                          address: addressController.text,
-                          email: '',
-                        ),
-                      );
-                },
-          child: Container(
-            height: 58,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(20),
-              gradient: const LinearGradient(
-                colors: [Color(0xFF2E9BFF), Color(0xFF2563EB), Color(0xFF4F7CF7)],
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: _primary.withOpacity(0.35),
-                  blurRadius: 20,
-                  offset: const Offset(0, 8),
-                ),
-              ],
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                if (loading)
-                  const SizedBox(
-                    width: 24,
-                    height: 24,
-                    child: CustomLoadingIndicator(color: Colors.white),
-                  )
-                else
-                  Container(
-                    width: 26,
-                    height: 26,
-                    decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-                    child: const Icon(Icons.check_rounded, size: 18, color: _primary),
+        return SizedBox(
+          height: 58,
+          child: Material(
+            color: AppPalette.accent,
+            shape: const StadiumBorder(),
+            child: InkWell(
+              customBorder: const StadiumBorder(),
+              onTap: loading
+                  ? null
+                  : () {
+                      HapticFeedback.lightImpact();
+                      context.read<EditProfileBloc>().add(
+                            EditProfileChangeInfoEvent(
+                              firstName: _nameController.text,
+                              address: addressController.text,
+                              email: '',
+                            ),
+                          );
+                    },
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  if (loading)
+                    const SizedBox(
+                      width: 24,
+                      height: 24,
+                      child: CustomLoadingIndicator(color: Colors.white),
+                    )
+                  else
+                    Container(
+                      width: 26,
+                      height: 26,
+                      decoration: const BoxDecoration(
+                          color: Colors.white, shape: BoxShape.circle),
+                      child: const Icon(Icons.check_rounded,
+                          size: 18, color: AppPalette.accent),
+                    ),
+                  const SizedBox(width: 12),
+                  Text(
+                    _t('save'),
+                    style: const TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w900,
+                        color: Colors.white),
                   ),
-                const SizedBox(width: 12),
-                Text(
-                  _t('save'),
-                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Colors.white),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         );
@@ -401,92 +537,96 @@ class _EditProfilePageState extends State<EditProfilePage> {
   @override
   Widget build(BuildContext context) {
     final localization = AppLocalization.of(context);
-    return Scaffold(
-      backgroundColor: const Color(0xFFF5F8FE),
-      body: DecoratedBox(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Color(0xFFE8F0FC), Color(0xFFF5F8FE)],
-            stops: [0.0, 0.5],
-          ),
-        ),
-        child: SafeArea(
-          child: Column(
-            children: [
-              Expanded(
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
-                  children: [
-                    _header(),
-                    const SizedBox(height: 18),
-                    _photoBlock(localization),
-                    const SizedBox(height: 22),
-                    Container(
-                      padding: const EdgeInsets.fromLTRB(16, 20, 16, 20),
+    // Qorong'i/yorug' rejim almashganda sahifa qayta chizilsin
+    context.select<AppBloc, ThemeMode?>((b) => b.state.themeMode);
+    final topInset = MediaQueryData.fromView(View.of(context)).padding.top;
+    final bottomInset = MediaQuery.of(context).viewPadding.bottom;
+
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
+        backgroundColor: AppPalette.sheet,
+        body: Column(
+          children: [
+            Expanded(
+              child: ListView(
+                padding: EdgeInsets.zero,
+                children: [
+                  _hero(localization, topInset),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Container(
+                      padding: const EdgeInsets.fromLTRB(16, 18, 16, 20),
                       decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(28),
-                        boxShadow: [
-                          BoxShadow(
-                            color: const Color(0xFF0E1A4C).withOpacity(0.05),
-                            blurRadius: 20,
-                            offset: const Offset(0, 6),
-                          ),
-                        ],
+                        color: AppPalette.surface,
+                        borderRadius: BorderRadius.circular(26),
+                        border: AppPalette.isDark
+                            ? Border.all(color: AppPalette.hairline)
+                            : null,
+                        boxShadow: AppPalette.isDark
+                            ? null
+                            : [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.04),
+                                  blurRadius: 18,
+                                  offset: const Offset(0, 6),
+                                ),
+                              ],
                       ),
                       child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
+                          Text(
+                            _t('info'),
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w900,
+                              color: AppPalette.text,
+                            ),
+                          ),
+                          const SizedBox(height: 10),
                           _field(
                             icon: Icons.badge_rounded,
-                            iconColor: _primary,
-                            iconBg: const Color(0xFFEAF1FF),
                             label: 'ID',
                             controller: idController,
                             readOnly: true,
                           ),
-                          const SizedBox(height: 18),
+                          const SizedBox(height: 14),
                           _field(
                             icon: Icons.person_rounded,
-                            iconColor: _primary,
-                            iconBg: const Color(0xFFEAF1FF),
                             label: localization.full_name,
                             controller: _nameController,
                             focusNode: _nameFocusNode,
                             capitalization: TextCapitalization.words,
                             hint: localization.enter_your_name,
                           ),
-                          const SizedBox(height: 18),
+                          const SizedBox(height: 14),
                           _field(
                             icon: Icons.call_rounded,
-                            iconColor: const Color(0xFF10B981),
-                            iconBg: const Color(0xFFE6F8F1),
                             label: localization.phone_number,
                             controller: phoneController,
                             readOnly: true,
-                            trailing: const Icon(Icons.keyboard_arrow_down_rounded, color: Color(0xFF94A3B8)),
                           ),
-                          const SizedBox(height: 18),
+                          const SizedBox(height: 14),
                           _field(
                             icon: Icons.location_on_rounded,
-                            iconColor: const Color(0xFF8B5CF6),
-                            iconBg: const Color(0xFFF1EBFF),
                             label: localization.address,
                             controller: addressController,
                           ),
                         ],
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                  const SizedBox(height: 20),
+                ],
               ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
-                child: _saveButton(localization),
-              ),
-            ],
-          ),
+            ),
+            Container(
+              padding: EdgeInsets.fromLTRB(20, 10, 20, 12 + bottomInset),
+              color: AppPalette.sheet,
+              child: _saveButton(localization),
+            ),
+          ],
         ),
       ),
     );

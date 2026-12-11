@@ -2,6 +2,8 @@ import 'package:my_flutter_template/features/screen_lock/presentation/page_args/
 import 'package:my_flutter_template/features/screen_lock/presentation/widgets/keyboard_widget.dart';
 import 'package:my_flutter_template/features/screen_lock/presentation/widgets/upper_text_widget.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:my_flutter_template/core/theme/app_palette.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:my_flutter_template/services/refresh_token_service.dart';
 
@@ -62,8 +64,12 @@ class _ScreenLockPageState extends State<ScreenLockPage> {
 
     final canPop = Navigator.of(context).canPop();
 
-    return Scaffold(
-      backgroundColor: Colors.white,
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: AppPalette.isDark
+          ? SystemUiOverlayStyle.light
+          : SystemUiOverlayStyle.dark,
+      child: Scaffold(
+      backgroundColor: AppPalette.isDark ? AppPalette.sheet : Colors.white,
       body: SafeArea(
         child: Column(
           children: [
@@ -74,8 +80,8 @@ class _ScreenLockPageState extends State<ScreenLockPage> {
                 child: canPop
                     ? IconButton(
                         padding: const EdgeInsets.only(left: 12),
-                        icon: const Icon(Icons.arrow_back_rounded,
-                            color: Color(0xFF0F172A), size: 26),
+                        icon: Icon(Icons.arrow_back_rounded,
+                            color: AppPalette.text, size: 26),
                         onPressed: () => Navigator.of(context).maybePop(),
                       )
                     : const SizedBox.shrink(),
@@ -92,6 +98,7 @@ class _ScreenLockPageState extends State<ScreenLockPage> {
             ),
           ],
         ),
+      ),
       ),
     );
   }

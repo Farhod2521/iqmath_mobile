@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:http/http.dart' as http;
 import 'package:my_flutter_template/core/app_bloc/app_bloc.dart';
@@ -62,12 +63,15 @@ class _TarifRejasiScreenState extends State<TarifRejasiScreen> {
   }
 
   // ───────────────────────── UI ─────────────────────────
-  static const _kInk = Color(0xFF0F172A);
-  static const _kMuted = Color(0xFF64748B);
-  static const _kBlue = Color(0xFF1D6BFF);
-  static const _kPurple = Color(0xFF8B5CF6);
-  static const _kGreen = Color(0xFF16A34A);
-  static const _kBg = Color(0xFFF3F6FC);
+  static const _kDark = Color(0xFF14161B);
+  static const _kDarkCard = Color(0xFF16181D);
+  static const _kTile = Color(0xFF23262D);
+  static const _kInk = Color(0xFF111111);
+  static const _kMuted = Color(0xFF6B7078);
+  static const _kGreyText = Color(0xFF8A8F98);
+  static const _kOrange = Color(0xFFFF6A13);
+  static const _kSheet = Color(0xFFF1F2F4);
+  static const _kLightCard = Color(0xFFFAFAFB);
 
   int? _selectedMonths;
 
@@ -77,7 +81,7 @@ class _TarifRejasiScreenState extends State<TarifRejasiScreen> {
     return list;
   }
 
-  /// Tab ustidagi "-6%" — shu muddatni olsa 1 oylikka nisbatan qancha tejaladi.
+  /// Tab ustidagi "-8%" — shu muddatni olsa 1 oylikka nisbatan qancha tejaladi.
   /// 1 oylik tarif bo'lmasa — eng katta chegirma foizi.
   int _tabSaving(int months) {
     if (months <= 1) return 0;
@@ -100,7 +104,7 @@ class _TarifRejasiScreenState extends State<TarifRejasiScreen> {
     return name.contains('pro');
   }
 
-  String _money(num v) => v.toInt().toString().replaceAllMapped(
+  String _money(num v) => v.round().toString().replaceAllMapped(
       RegExp(r'(\d)(?=(\d{3})+(?!\d))'), (m) => '${m[1]} ');
 
   String _som(String? locale) => locale == 'ru' ? 'сум' : "so'm";
@@ -111,15 +115,13 @@ class _TarifRejasiScreenState extends State<TarifRejasiScreen> {
       builder: (context, appState) {
         final locale = appState.appLocale;
 
-        return Scaffold(
-          backgroundColor: _kBg,
-          body: SafeArea(
-            bottom: false,
-            child: Column(
-              children: [
-                _topBar(locale),
-                Expanded(child: _body(locale)),
-              ],
+        return AnnotatedRegion<SystemUiOverlayStyle>(
+          value: SystemUiOverlayStyle.light,
+          child: Scaffold(
+            backgroundColor: _kDark,
+            body: SafeArea(
+              bottom: false,
+              child: _body(locale),
             ),
           ),
         );
@@ -127,195 +129,324 @@ class _TarifRejasiScreenState extends State<TarifRejasiScreen> {
     );
   }
 
-  Widget _topBar(String? locale) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(8, 6, 16, 6),
-      child: Row(
+  // ── Qorong'i sarlavha: orqaga, nom, matematik belgilar ──
+  Widget _header(String? locale) {
+    return SizedBox(
+      width: double.infinity,
+      height: 156,
+      child: Stack(
         children: [
-          IconButton(
-            icon: const Icon(Icons.arrow_back_rounded, color: _kInk, size: 26),
-            onPressed: () => Navigator.pop(context),
-          ),
-          const SizedBox(width: 4),
-          Expanded(
-            child: Text(
-              PaymentTranslations.t('selectPlan', locale),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: _kInk,
-                fontWeight: FontWeight.w800,
-                fontSize: 21,
-                letterSpacing: -0.3,
+          // Matematik belgilar — butun sarlavha bo'ylab tarqatilgan
+          Positioned.fill(
+            child: IgnorePointer(
+              child: LayoutBuilder(
+                builder: (context, c) {
+                  final w = c.maxWidth;
+                  return Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      _mathTile('Σ',
+                          left: w * 0.32, top: 10, size: 30, angle: -0.22),
+                      _mathTile('π',
+                          left: w * 0.56, top: 22, size: 32, angle: 0.14),
+                      _mathTile('∫',
+                          left: w - 48, top: 6, size: 28, angle: 0.2),
+                      _mathTile('∞',
+                          left: w - 58, top: 96, size: 30, angle: 0.1),
+                      _mathTile('√',
+                          left: w * 0.74, top: 52, size: 26, angle: -0.12),
+                    ],
+                  );
+                },
               ),
             ),
           ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 6, 20, 0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Material(
+                  color: _kTile,
+                  shape: CircleBorder(
+                    side: BorderSide(color: Colors.white.withOpacity(0.08)),
+                  ),
+                  child: InkWell(
+                    customBorder: const CircleBorder(),
+                    onTap: () => Navigator.pop(context),
+                    child: const SizedBox(
+                      width: 44,
+                      height: 44,
+                      child: Icon(Icons.arrow_back_rounded,
+                          color: Colors.white, size: 22),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Text(
+                  PaymentTranslations.t('selectPlan', locale),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 27,
+                    letterSpacing: -0.5,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  locale == 'ru'
+                      ? 'Изучайте математику системно'
+                      : "Matematikani tizimli o'rganing",
+                  style: const TextStyle(
+                    color: Color(0xFFA1A6AE),
+                    fontSize: 15,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+          ),
         ],
+      ),
+    );
+  }
+
+  Widget _mathTile(String symbol,
+      {required double left,
+      required double top,
+      required double angle,
+      double size = 56}) {
+    return Positioned(
+      left: left,
+      top: top,
+      child: Transform.rotate(
+        angle: angle,
+        child: Container(
+          width: size,
+          height: size,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: Colors.white.withOpacity(0.03),
+            borderRadius: BorderRadius.circular(size * 0.27),
+            border: Border.all(color: Colors.white.withOpacity(0.12), width: 1.2),
+          ),
+          child: Text(
+            symbol,
+            style: TextStyle(
+              color: Colors.white.withOpacity(0.32),
+              fontSize: size * 0.48,
+              fontWeight: FontWeight.w400,
+            ),
+          ),
+        ),
       ),
     );
   }
 
   Widget _body(String? locale) {
     if (isLoading) {
-      return const Center(child: CircularProgressIndicator(color: _kBlue));
+      return Column(
+        children: [
+          _header(locale),
+          const Expanded(
+            child: Center(
+                child: CircularProgressIndicator(color: _kOrange)),
+          ),
+        ],
+      );
     }
     if (errorMessage != null) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.wifi_off_rounded, size: 60, color: Colors.grey[400]),
-              const SizedBox(height: 16),
-              Text(
-                errorMessage == 'error'
-                    ? PaymentTranslations.t('errorLoadingData', locale)
-                    : PaymentTranslations.t('internetError', locale),
-                textAlign: TextAlign.center,
-                style: const TextStyle(color: _kMuted, fontSize: 16),
+      return Column(
+        children: [
+          _header(locale),
+          Expanded(
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.wifi_off_rounded,
+                        size: 60, color: Colors.white.withOpacity(0.35)),
+                    const SizedBox(height: 16),
+                    Text(
+                      errorMessage == 'error'
+                          ? PaymentTranslations.t('errorLoadingData', locale)
+                          : PaymentTranslations.t('internetError', locale),
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                          color: Color(0xFFA1A6AE), fontSize: 16),
+                    ),
+                    const SizedBox(height: 24),
+                    _filledButton(
+                      label: PaymentTranslations.t('retryButton', locale),
+                      onTap: () {
+                        setState(() {
+                          isLoading = true;
+                          errorMessage = null;
+                        });
+                        fetchSubscriptionPlans();
+                      },
+                      showArrow: false,
+                    ),
+                  ],
+                ),
               ),
-              const SizedBox(height: 24),
-              _primaryButton(
-                label: PaymentTranslations.t('retryButton', locale),
-                onTap: () {
-                  setState(() {
-                    isLoading = true;
-                    errorMessage = null;
-                  });
-                  fetchSubscriptionPlans();
-                },
-                showArrow: false,
-              ),
-            ],
+            ),
           ),
-        ),
+        ],
       );
     }
 
     final options = _monthOptions;
-    if (options.isEmpty) return const SizedBox.shrink();
+    if (options.isEmpty) return _header(locale);
     final selected =
         options.contains(_selectedMonths) ? _selectedMonths! : options.first;
     final visible = plans.where((p) => p.months == selected).toList()
       ..sort((a, b) => (_isPro(a) ? 1 : 0).compareTo(_isPro(b) ? 1 : 0));
 
-    return RefreshIndicator(
-      onRefresh: fetchSubscriptionPlans,
-      color: _kBlue,
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
-        children: [
-          _monthTabs(options, selected, locale),
-          const SizedBox(height: 18),
-          AnimatedSwitcher(
-            duration: const Duration(milliseconds: 250),
-            child: Column(
-              key: ValueKey(selected),
-              children: [
-                for (final plan in visible) ...[
-                  _planCard(plan, locale),
-                  const SizedBox(height: 18),
-                ],
-              ],
+    return Column(
+      children: [
+        _header(locale),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 6, 16, 18),
+          child: _monthTabs(options, selected, locale),
+        ),
+        Expanded(
+          child: Container(
+            decoration: const BoxDecoration(
+              color: _kSheet,
+              borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
             ),
-          ),
-          _securePayment(locale),
-        ],
-      ),
-    );
-  }
-
-  Widget _monthTabs(List<int> options, int selected, String? locale) {
-    return Container(
-      padding: const EdgeInsets.all(5),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF1E3A8A).withOpacity(0.06),
-            blurRadius: 16,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
-      child: Row(
-        children: options.map((m) {
-          final on = m == selected;
-          final saving = _tabSaving(m);
-          return Expanded(
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: () => setState(() => _selectedMonths = m),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 220),
-                curve: Curves.easeOut,
-                height: 46,
-                decoration: BoxDecoration(
-                  gradient: on
-                      ? const LinearGradient(
-                          colors: [Color(0xFF2F7BFF), Color(0xFF1558E8)])
-                      : null,
-                  borderRadius: BorderRadius.circular(14),
-                  boxShadow: on
-                      ? [
-                          BoxShadow(
-                            color: _kBlue.withOpacity(0.35),
-                            blurRadius: 12,
-                            offset: const Offset(0, 5),
-                          ),
-                        ]
-                      : null,
-                ),
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 6),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
+            clipBehavior: Clip.antiAlias,
+            child: RefreshIndicator(
+              onRefresh: fetchSubscriptionPlans,
+              color: _kOrange,
+              child: ListView(
+                padding: EdgeInsets.fromLTRB(
+                    14, 14, 14, 20 + MediaQuery.of(context).padding.bottom),
+                children: [
+                  AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 250),
+                    child: Column(
+                      key: ValueKey(selected),
                       children: [
-                        Text(
-                          locale == 'ru' ? '$m мес' : '$m oylik',
-                          style: TextStyle(
-                            fontSize: 15.5,
-                            fontWeight: FontWeight.w700,
-                            color: on ? Colors.white : _kInk,
-                          ),
-                        ),
-                        if (saving > 0) ...[
-                          const SizedBox(width: 6),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 7, vertical: 3),
-                            decoration: BoxDecoration(
-                              color: on
-                                  ? Colors.white.withOpacity(0.22)
-                                  : const Color(0xFFDCFCE7),
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Text(
-                              '-$saving%',
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w800,
-                                color: on ? Colors.white : _kGreen,
-                              ),
-                            ),
-                          ),
+                        for (final plan in visible) ...[
+                          _planCard(plan, locale),
+                          const SizedBox(height: 14),
                         ],
                       ],
                     ),
                   ),
-                ),
+                  const SizedBox(height: 4),
+                  Text(
+                    locale == 'ru'
+                        ? 'Оплата через Click и Payme · Отменить можно в любое время'
+                        : "To'lov Click va Payme orqali · Istalgan vaqtda bekor qilish mumkin",
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontSize: 12.5,
+                      color: _kMuted,
+                      height: 1.4,
+                    ),
+                  ),
+                ],
               ),
             ),
-          );
-        }).toList(),
-      ),
+          ),
+        ),
+      ],
     );
   }
 
+  // ── Muddat tablari (1 / 3 / 12 oylik) ──
+  Widget _monthTabs(List<int> options, int selected, String? locale) {
+    final children = <Widget>[];
+    for (var i = 0; i < options.length; i++) {
+      final m = options[i];
+      final on = m == selected;
+      final saving = _tabSaving(m);
+
+      if (i > 0) {
+        final prevOn = options[i - 1] == selected;
+        children.add(Container(
+          width: 1,
+          height: 26,
+          color: (on || prevOn)
+              ? Colors.transparent
+              : Colors.white.withOpacity(0.14),
+        ));
+      }
+
+      children.add(Expanded(
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => setState(() => _selectedMonths = m),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeOut,
+            height: 50,
+            decoration: BoxDecoration(
+              color: on ? Colors.white : Colors.transparent,
+              borderRadius: BorderRadius.circular(26),
+            ),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      locale == 'ru' ? '$m мес' : '$m oylik',
+                      style: TextStyle(
+                        fontSize: 16.5,
+                        fontWeight: FontWeight.w700,
+                        color: on ? _kInk : Colors.white,
+                      ),
+                    ),
+                    if (saving > 0) ...[
+                      const SizedBox(width: 7),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 7, vertical: 3),
+                        decoration: BoxDecoration(
+                          color: _kOrange,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Text(
+                          '-$saving%',
+                          style: const TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w800,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ));
+    }
+
+    return Container(
+      padding: const EdgeInsets.all(5),
+      decoration: BoxDecoration(
+        color: const Color(0xFF1D2026),
+        borderRadius: BorderRadius.circular(32),
+        border: Border.all(color: Colors.white.withOpacity(0.08)),
+      ),
+      child: Row(children: children),
+    );
+  }
+
+  // ── Tarif kartasi ──
   Widget _planCard(SubscriptionPlan plan, String? locale) {
     final pro = _isPro(plan);
     final name = (locale == 'ru' ? plan.nameRu : plan.nameUz) ??
@@ -328,318 +459,304 @@ class _TarifRejasiScreenState extends State<TarifRejasiScreen> {
         : (locale == 'ru'
             ? 'Идеальный выбор для старта'
             : 'Boshlash uchun ideal tanlov');
+
+    // price_per_month — tarifning to'liq narxi, sale_price — chegirmali narx
+    final months = plan.months <= 0 ? 1 : plan.months;
     final original = double.tryParse(plan.pricePerMonth) ?? 0;
     final hasDiscount = plan.discountPercent > 0 && original > plan.salePrice;
-    final badge = plan.category != null
+    final perMonth = plan.salePrice / months;
+    final originalPerMonth = original / months;
+
+    final categoryTitle = plan.category != null
         ? (locale == 'ru' ? plan.category!.titleRu : plan.category!.titleUz)
         : null;
+    final badge = categoryTitle ??
+        (pro ? (locale == 'ru' ? 'Самый популярный' : 'Eng ommabop') : null);
 
-    final card = Container(
+    final titleColor = pro ? Colors.white : _kInk;
+    final subColor = pro ? const Color(0xFFA1A6AE) : _kMuted;
+    final perLabel = locale == 'ru' ? '/ мес' : '/ oy';
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(20, 18, 18, 18),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(26),
-        gradient: pro
-            ? const LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  Color(0xFFFFFFFF),
-                  Color(0xFFF4F1FF),
-                  Color(0xFFEFF5FF)
-                ],
-              )
-            : null,
-        color: pro ? null : Colors.white,
+        color: pro ? _kDarkCard : _kLightCard,
+        borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
-            color: (pro ? _kPurple : const Color(0xFF1E3A8A))
-                .withOpacity(pro ? 0.14 : 0.07),
-            blurRadius: 24,
-            offset: const Offset(0, 10),
+            color: Colors.black.withOpacity(pro ? 0.18 : 0.04),
+            blurRadius: pro ? 22 : 14,
+            offset: const Offset(0, 8),
           ),
         ],
       ),
-      child: Stack(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Illyustratsiya (o'ng yuqori)
-          Positioned(
-            right: 8,
-            top: pro ? 44 : 14,
-            child: IgnorePointer(
-              child: Image.asset(
-                pro ? 'assets/images/join_trophy.png' : 'assets/images/1.png',
-                width: pro ? 150 : 140,
-                height: pro ? 150 : 140,
-                fit: BoxFit.contain,
-              ),
-            ),
-          ),
-          if (badge != null)
-            Positioned(
-              right: 0,
-              top: 0,
-              child: Container(
-                padding: const EdgeInsets.fromLTRB(14, 8, 16, 8),
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(
-                      colors: [Color(0xFF2F7BFF), Color(0xFF1558E8)]),
-                  borderRadius: BorderRadius.only(
-                    topRight: Radius.circular(26),
-                    bottomLeft: Radius.circular(18),
-                  ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Ikonka
+              Container(
+                width: 62,
+                height: 62,
+                decoration: BoxDecoration(
+                  color: pro ? const Color(0xFF2A2D34) : const Color(0xFFECEDF0),
+                  borderRadius: BorderRadius.circular(16),
                 ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.workspace_premium_rounded,
-                        color: Colors.white, size: 17),
-                    const SizedBox(width: 6),
-                    Text(
-                      badge,
-                      style: const TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 13.5),
-                    ),
-                  ],
+                child: Icon(
+                  pro
+                      ? Icons.workspace_premium_outlined
+                      : Icons.view_in_ar_outlined,
+                  color: pro ? Colors.white : _kInk,
+                  size: 32,
                 ),
               ),
-            ),
-          Padding(
-            padding: EdgeInsets.fromLTRB(20, badge != null ? 26 : 20, 20, 20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Ikonka + nom
-                Row(
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Container(
-                      width: 52,
-                      height: 52,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(16),
-                        gradient: pro
-                            ? const LinearGradient(colors: [
-                                Color(0xFF8B5CF6),
-                                Color(0xFFA78BFA)
-                              ])
-                            : null,
-                        color: pro ? null : const Color(0xFFEAF1FF),
-                      ),
-                      child: Icon(
-                        pro
-                            ? Icons.workspace_premium_outlined
-                            : Icons.view_in_ar_rounded,
-                        color: pro ? Colors.white : _kBlue,
-                        size: 27,
-                      ),
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.only(right: 110),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              name,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 26,
+                              fontWeight: FontWeight.w800,
+                              color: titleColor,
+                              letterSpacing: -0.5,
+                              height: 1.15,
+                            ),
+                          ),
+                        ),
+                        if (badge != null) ...[
+                          const SizedBox(width: 8),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 12, vertical: 6),
+                            decoration: BoxDecoration(
+                              color: _kOrange,
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Text(
+                              badge,
                               style: const TextStyle(
-                                fontSize: 23,
-                                fontWeight: FontWeight.w800,
-                                color: _kInk,
-                                letterSpacing: -0.4,
+                                color: Colors.white,
+                                fontWeight: FontWeight.w700,
+                                fontSize: 13,
                               ),
                             ),
-                            Text(
-                              tagline,
-                              style: const TextStyle(
-                                  fontSize: 13, color: _kMuted, height: 1.3),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 14),
-                // Muddat chipi
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF1F5F9),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.calendar_month_rounded,
-                          size: 16, color: _kBlue),
-                      const SizedBox(width: 6),
-                      Text(
-                        locale == 'ru'
-                            ? plan.monthsDisplayRu
-                            : plan.monthsDisplay,
-                        style: const TextStyle(
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w700,
-                            color: _kInk),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 12),
-                // Eski narx + chegirma
-                if (hasDiscount)
-                  Row(
-                    children: [
-                      Text(
-                        '${_money(original)} ${_som(locale)}',
-                        style: const TextStyle(
-                          fontSize: 15,
-                          color: Color(0xFF94A3B8),
-                          decoration: TextDecoration.lineThrough,
-                          decorationColor: Color(0xFF94A3B8),
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 8, vertical: 3),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFFFE4E6),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Text(
-                          '-${plan.discountPercent}%',
-                          style: const TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w800,
-                            color: Color(0xFFE11D48),
                           ),
-                        ),
-                      ),
-                    ],
-                  ),
-                const SizedBox(height: 2),
-                // Narx
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    '${_money(plan.salePrice)} ${_som(locale)}',
-                    style: const TextStyle(
-                      fontSize: 36,
-                      fontWeight: FontWeight.w900,
-                      color: _kInk,
-                      letterSpacing: -1,
-                      height: 1.15,
+                        ],
+                      ],
                     ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                // Imkoniyatlar
-                ...plan.benefits.map((b) => Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: Row(
+                    const SizedBox(height: 2),
+                    Text(
+                      tagline,
+                      style: TextStyle(
+                          fontSize: 14, color: subColor, height: 1.3),
+                    ),
+                    const SizedBox(height: 12),
+                    // Eski narx + chegirma
+                    if (hasDiscount)
+                      Row(
                         children: [
-                          Container(
-                            width: 24,
-                            height: 24,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: b.isSelected
-                                  ? const Color(0xFF22C55E)
-                                  : const Color(0xFFE2E8F0),
-                            ),
-                            child: Icon(
-                              b.isSelected
-                                  ? Icons.check_rounded
-                                  : Icons.close_rounded,
-                              color: b.isSelected
-                                  ? Colors.white
-                                  : const Color(0xFF94A3B8),
-                              size: 16,
+                          Flexible(
+                            child: Text(
+                              '${_money(originalPerMonth)} ${_som(locale)}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 15,
+                                color: subColor,
+                                decoration: TextDecoration.lineThrough,
+                                decorationColor: subColor,
+                                fontWeight: FontWeight.w500,
+                              ),
                             ),
                           ),
-                          const SizedBox(width: 12),
-                          Expanded(
+                          const SizedBox(width: 10),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 9, vertical: 3),
+                            decoration: BoxDecoration(
+                              color: _kOrange,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
                             child: Text(
-                              locale == 'ru' ? b.titleRu : b.titleUz,
-                              style: TextStyle(
-                                fontSize: 15.5,
-                                fontWeight: b.isSelected
-                                    ? FontWeight.w500
-                                    : FontWeight.w400,
-                                color: b.isSelected
-                                    ? _kInk
-                                    : const Color(0xFF94A3B8),
+                              '-${plan.discountPercent}%',
+                              style: const TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w800,
+                                color: Colors.white,
                               ),
                             ),
                           ),
                         ],
                       ),
-                    )),
-                const SizedBox(height: 10),
-                pro
-                    ? _primaryButton(
-                        label: _buyLabel(locale),
-                        onTap: () =>
-                            _showPaymentBottomSheet(context, plan, locale),
-                      )
-                    : _outlineButton(
-                        label: _buyLabel(locale),
-                        onTap: () =>
-                            _showPaymentBottomSheet(context, plan, locale),
+                    // Narx / oy
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.baseline,
+                        textBaseline: TextBaseline.alphabetic,
+                        children: [
+                          Text(
+                            '${_money(perMonth)} ${_som(locale)}',
+                            style: TextStyle(
+                              fontSize: 33,
+                              fontWeight: FontWeight.w800,
+                              color: titleColor,
+                              letterSpacing: -0.8,
+                              height: 1.2,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            perLabel,
+                            style: TextStyle(
+                              fontSize: 17,
+                              color: subColor,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
                       ),
-              ],
+                    ),
+                    if (months > 1)
+                      Text(
+                        locale == 'ru'
+                            ? 'Итого за $months мес: ${_money(plan.salePrice)} ${_som(locale)}'
+                            : 'Jami $months oyga: ${_money(plan.salePrice)} ${_som(locale)}',
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: subColor,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Container(
+            height: 1,
+            color: pro
+                ? Colors.white.withOpacity(0.12)
+                : const Color(0xFFE6E7EA),
+          ),
+          const SizedBox(height: 12),
+          // Imkoniyatlar
+          ...plan.benefits.map((b) => _benefitRow(b, pro, locale)),
+          const SizedBox(height: 10),
+          _buyButton(plan, pro, locale),
+        ],
+      ),
+    );
+  }
+
+  Widget _benefitRow(Benefit b, bool pro, String? locale) {
+    final on = b.isSelected;
+    Color circle;
+    Color iconColor;
+    Color textColor;
+    if (pro) {
+      circle = on ? _kOrange : Colors.white.withOpacity(0.08);
+      iconColor = on ? Colors.white : Colors.white.withOpacity(0.4);
+      textColor = on ? Colors.white : Colors.white.withOpacity(0.4);
+    } else {
+      circle = const Color(0xFFE9EAEE);
+      iconColor = on ? _kInk : _kGreyText;
+      textColor = on ? _kInk : _kGreyText;
+    }
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4.5),
+      child: Row(
+        children: [
+          Container(
+            width: 24,
+            height: 24,
+            decoration: BoxDecoration(shape: BoxShape.circle, color: circle),
+            child: Icon(
+              on ? Icons.check_rounded : Icons.close_rounded,
+              color: iconColor,
+              size: 16,
+            ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Text(
+              locale == 'ru' ? b.titleRu : b.titleUz,
+              style: TextStyle(
+                fontSize: 15.5,
+                fontWeight: FontWeight.w500,
+                color: textColor,
+              ),
             ),
           ),
         ],
       ),
     );
+  }
 
-    if (!pro) return card;
-    // Pro karta — ko'k→binafsha gradient ramka
-    return Container(
-      padding: const EdgeInsets.all(1.6),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(27.6),
-        gradient: const LinearGradient(
-          colors: [Color(0xFF60A5FA), Color(0xFFA78BFA), Color(0xFFF0ABFC)],
+  Widget _buyButton(SubscriptionPlan plan, bool pro, String? locale) {
+    if (plan.isPurchased) {
+      return Container(
+        height: 54,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: pro ? Colors.white.withOpacity(0.08) : const Color(0xFFECEDF0),
+          borderRadius: BorderRadius.circular(30),
         ),
-      ),
-      child: card,
-    );
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.check_circle_rounded,
+                color: pro ? Colors.white70 : _kMuted, size: 20),
+            const SizedBox(width: 8),
+            Text(
+              locale == 'ru' ? 'Тариф активен' : 'Tarif faol',
+              style: TextStyle(
+                color: pro ? Colors.white70 : _kMuted,
+                fontSize: 16.5,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+    void onTap() => _showPaymentBottomSheet(context, plan, locale);
+    return pro
+        ? _filledButton(label: _buyLabel(locale), onTap: onTap)
+        : _outlineButton(label: _buyLabel(locale), onTap: onTap);
   }
 
   String _buyLabel(String? locale) =>
       locale == 'ru' ? 'Купить тариф' : 'Tarifni sotib olish';
 
-  Widget _primaryButton(
+  /// Oq to'ldirilgan tugma (qorong'i fon ustida)
+  Widget _filledButton(
       {required String label,
       required VoidCallback onTap,
       bool showArrow = true}) {
     return Material(
-      color: Colors.transparent,
-      child: Ink(
-        height: 56,
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(
-              colors: [Color(0xFF1D6BFF), Color(0xFF8B5CF6)]),
-          borderRadius: BorderRadius.circular(30),
-          boxShadow: [
-            BoxShadow(
-                color: _kBlue.withOpacity(0.3),
-                blurRadius: 16,
-                offset: const Offset(0, 8)),
-          ],
-        ),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(30),
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(30),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(30),
+        child: SizedBox(
+          height: 54,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 28),
             child: Row(
@@ -647,13 +764,13 @@ class _TarifRejasiScreenState extends State<TarifRejasiScreen> {
               children: [
                 Text(label,
                     style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 17,
+                        color: _kInk,
+                        fontSize: 16.5,
                         fontWeight: FontWeight.w700)),
                 if (showArrow) ...[
-                  const SizedBox(width: 12),
+                  const SizedBox(width: 10),
                   const Icon(Icons.arrow_forward_rounded,
-                      color: Colors.white, size: 22),
+                      color: _kInk, size: 22),
                 ],
               ],
             ),
@@ -663,106 +780,34 @@ class _TarifRejasiScreenState extends State<TarifRejasiScreen> {
     );
   }
 
+  /// Qora ramkali tugma (och fon ustida)
   Widget _outlineButton({required String label, required VoidCallback onTap}) {
     return Material(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(30),
+      color: Colors.transparent,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(30),
+        side: const BorderSide(color: _kInk, width: 1.5),
+      ),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(30),
-        child: Container(
-          height: 56,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(30),
-            border: Border.all(color: _kBlue, width: 1.6),
-          ),
+        customBorder: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(30),
+        ),
+        child: SizedBox(
+          height: 54,
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Text(label,
                   style: const TextStyle(
-                      color: _kBlue,
-                      fontSize: 17,
+                      color: _kInk,
+                      fontSize: 16.5,
                       fontWeight: FontWeight.w700)),
-              const SizedBox(width: 12),
-              const Icon(Icons.arrow_forward_rounded, color: _kBlue, size: 22),
+              const SizedBox(width: 10),
+              const Icon(Icons.arrow_forward_rounded, color: _kInk, size: 22),
             ],
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _securePayment(String? locale) {
-    Widget cardChip(String text, Color bg, Color fg) => Container(
-          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
-          decoration:
-              BoxDecoration(color: bg, borderRadius: BorderRadius.circular(8)),
-          child: Text(text,
-              style: TextStyle(
-                  color: fg,
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 1.2)),
-        );
-
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF1E3A8A).withOpacity(0.05),
-            blurRadius: 14,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 46,
-            height: 46,
-            decoration: BoxDecoration(
-              color: const Color(0xFFEAF1FF),
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: const Icon(Icons.verified_user_outlined,
-                color: _kBlue, size: 24),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  locale == 'ru' ? 'Безопасная оплата' : "Xavfsiz to'lov",
-                  style: const TextStyle(
-                      fontSize: 15, fontWeight: FontWeight.w700, color: _kInk),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  locale == 'ru'
-                      ? 'Платежи защищены SSL'
-                      : "To'lovlaringiz SSL orqali himoyalangan",
-                  style: const TextStyle(fontSize: 12.5, color: _kMuted),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 8),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              cardChip('UZCARD', const Color(0xFFEFF4FF),
-                  const Color(0xFF1E3A8A)),
-              const SizedBox(height: 6),
-              cardChip(
-                  'HUMO', const Color(0xFF0F2A44), const Color(0xFFF5C451)),
-            ],
-          ),
-        ],
       ),
     );
   }

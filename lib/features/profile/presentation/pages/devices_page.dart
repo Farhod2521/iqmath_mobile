@@ -5,17 +5,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../constants/constants.dart';
 import '../../../../core/app_bloc/app_bloc.dart';
+import '../../../../core/theme/app_palette.dart';
 import '../../../../core/device/device_model.dart';
 import '../../../../core/device/device_widgets.dart';
 import '../../../../core/widgets/top_notification.dart';
 import '../../../../injector_container.dart';
 
-const Color _kPrimary = Color(0xFF2563EB);
-const Color _kInk = Color(0xFF191C1D);
-const Color _kMuted = Color(0xFF5B6478);
-const Color _kSubtle = Color(0xFF8A93A6);
-const Color _kBorder = Color(0xFFEEF1F6);
 const Color _kDanger = Color(0xFFEF4444);
+const Color _kGreen = Color(0xFF16A34A);
 
 /// Profil → "Qurilmalar": hisobga kirilgan qurilmalar va ularni chiqarib
 /// yuborish (saytdagi DevicesTab bilan bir xil API va mantiq).
@@ -124,36 +121,33 @@ class _DevicesPageState extends State<DevicesPage> {
   Widget build(BuildContext context) {
     return BlocBuilder<AppBloc, AppState>(
       builder: (context, appState) {
-        return Scaffold(
-          backgroundColor: const Color(0xFFF6F8FC),
-          appBar: AppBar(
-            backgroundColor: Colors.white,
-            surfaceTintColor: Colors.white,
-            elevation: 0,
-            centerTitle: true,
-            foregroundColor: _kInk,
-            title: Text(
-              _t('tab'),
-              style: const TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-                color: _kInk,
+        final topInset = MediaQueryData.fromView(View.of(context)).padding.top;
+        return AnnotatedRegion<SystemUiOverlayStyle>(
+          value: SystemUiOverlayStyle.light,
+          child: Scaffold(
+            backgroundColor: AppPalette.sheet,
+            body: RefreshIndicator(
+              color: AppPalette.accent,
+              edgeOffset: topInset,
+              onRefresh: _load,
+              child: ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.only(bottom: 32),
+                children: [
+                  _hero(topInset),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _filter(),
+                        const SizedBox(height: 14),
+                        ..._content(),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-            ),
-          ),
-          body: RefreshIndicator(
-            color: _kPrimary,
-            onRefresh: _load,
-            child: ListView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
-              children: [
-                _statusCard(),
-                const SizedBox(height: 16),
-                _filter(),
-                const SizedBox(height: 14),
-                ..._content(),
-              ],
             ),
           ),
         );
@@ -161,102 +155,180 @@ class _DevicesPageState extends State<DevicesPage> {
     );
   }
 
-  Widget _statusCard() {
+  // ---------------------------------------------------------------------
+  // Qora sarlavha: orqaga, nom va faol qurilmalar holati
+  // ---------------------------------------------------------------------
+  Widget _hero(double topInset) {
     final full = _activeCount >= _maxDevices;
     final ratio =
         _maxDevices > 0 ? (_activeCount / _maxDevices).clamp(0.0, 1.0) : 0.0;
 
     return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        gradient: const LinearGradient(
-          colors: [Color(0xFFEEF4FF), Color(0xFFF8FAFF)],
-        ),
-        border: Border.all(color: const Color(0xFFE3EBFB)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      color: AppPalette.midnight,
+      child: Stack(
         children: [
-          Row(
-            children: [
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(14),
-                  boxShadow: [
-                    BoxShadow(
-                      color: _kPrimary.withValues(alpha: 0.08),
-                      blurRadius: 10,
-                      offset: const Offset(0, 3),
-                    ),
-                  ],
-                ),
-                child: const Icon(Icons.verified_user_rounded,
-                    color: _kPrimary, size: 24),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      _t('title'),
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: _kInk,
-                      ),
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      _t('limitInfo', {'count': '$_maxDevices'}),
-                      style: const TextStyle(
-                        fontSize: 12.5,
-                        height: 1.35,
-                        color: _kMuted,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              Text(
-                _t('activeDevices'),
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: _kMuted,
-                ),
-              ),
-              const Spacer(),
-              Text(
-                '$_activeCount / $_maxDevices',
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w800,
-                  color: full ? const Color(0xFFD97706) : _kPrimary,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(4),
-            child: LinearProgressIndicator(
-              value: ratio,
-              minHeight: 8,
-              backgroundColor: Colors.white,
-              valueColor: AlwaysStoppedAnimation(
-                full ? const Color(0xFFF59E0B) : _kPrimary,
+          Positioned(
+            top: -70,
+            right: -50,
+            child: Container(
+              width: 240,
+              height: 240,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(colors: [
+                  AppPalette.accent.withValues(alpha: 0.28),
+                  AppPalette.accent.withValues(alpha: 0.0),
+                ]),
               ),
             ),
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SizedBox(height: topInset),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+                child: Row(
+                  children: [
+                    Material(
+                      color: Colors.white.withValues(alpha: 0.08),
+                      shape: CircleBorder(
+                          side: BorderSide(
+                              color: Colors.white.withValues(alpha: 0.08))),
+                      child: InkWell(
+                        customBorder: const CircleBorder(),
+                        onTap: () => Navigator.of(context).maybePop(),
+                        child: const SizedBox(
+                          width: 42,
+                          height: 42,
+                          child: Icon(Icons.arrow_back_rounded,
+                              color: Colors.white, size: 21),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+                child: Text(
+                  _t('tab'),
+                  style: const TextStyle(
+                    fontSize: 32,
+                    fontWeight: FontWeight.w900,
+                    color: Colors.white,
+                    letterSpacing: -0.6,
+                    height: 1.1,
+                  ),
+                ),
+              ),
+              // Holat kartasi
+              Container(
+                margin: const EdgeInsets.fromLTRB(16, 18, 16, 22),
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.06),
+                  borderRadius: BorderRadius.circular(22),
+                  border:
+                      Border.all(color: Colors.white.withValues(alpha: 0.08)),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          width: 48,
+                          height: 48,
+                          decoration: BoxDecoration(
+                            color: AppPalette.accent,
+                            borderRadius: BorderRadius.circular(15),
+                          ),
+                          child: const Icon(Icons.verified_user_rounded,
+                              color: Colors.white, size: 24),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                _t('title'),
+                                style: const TextStyle(
+                                  fontSize: 16.5,
+                                  fontWeight: FontWeight.w800,
+                                  color: Colors.white,
+                                ),
+                              ),
+                              const SizedBox(height: 3),
+                              Text(
+                                _t('limitInfo', {'count': '$_maxDevices'}),
+                                style: TextStyle(
+                                  fontSize: 12.5,
+                                  height: 1.35,
+                                  color: Colors.white.withValues(alpha: 0.55),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    Row(
+                      children: [
+                        Text(
+                          _t('activeDevices'),
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white.withValues(alpha: 0.7),
+                          ),
+                        ),
+                        const Spacer(),
+                        Text.rich(TextSpan(children: [
+                          TextSpan(
+                            text: '$_activeCount',
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w900,
+                              color: full ? AppPalette.accent : Colors.white,
+                            ),
+                          ),
+                          TextSpan(
+                            text: ' / $_maxDevices',
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w800,
+                              color: Colors.white.withValues(alpha: 0.5),
+                            ),
+                          ),
+                        ])),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(5),
+                      child: LinearProgressIndicator(
+                        value: ratio,
+                        minHeight: 8,
+                        backgroundColor: Colors.white.withValues(alpha: 0.12),
+                        valueColor:
+                            const AlwaysStoppedAnimation(AppPalette.accent),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Container(
+                height: 26,
+                decoration: BoxDecoration(
+                  color: AppPalette.sheet,
+                  borderRadius:
+                      const BorderRadius.vertical(top: Radius.circular(28)),
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -271,11 +343,11 @@ class _DevicesPageState extends State<DevicesPage> {
           onTap: () => _setStatus(value),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 200),
-            height: 40,
+            height: 44,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: selected ? _kPrimary : Colors.transparent,
-              borderRadius: BorderRadius.circular(10),
+              color: selected ? AppPalette.text : Colors.transparent,
+              borderRadius: BorderRadius.circular(14),
             ),
             child: Text(
               label,
@@ -283,8 +355,8 @@ class _DevicesPageState extends State<DevicesPage> {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontSize: 13.5,
-                fontWeight: FontWeight.w600,
-                color: selected ? Colors.white : _kMuted,
+                fontWeight: FontWeight.w800,
+                color: selected ? AppPalette.onText : AppPalette.muted,
               ),
             ),
           ),
@@ -295,9 +367,9 @@ class _DevicesPageState extends State<DevicesPage> {
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: _kBorder),
+        color: AppPalette.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppPalette.hairline),
       ),
       child: Row(
         children: [
@@ -314,7 +386,8 @@ class _DevicesPageState extends State<DevicesPage> {
       return const [
         Padding(
           padding: EdgeInsets.symmetric(vertical: 48),
-          child: Center(child: CircularProgressIndicator(color: _kPrimary)),
+          child:
+              Center(child: CircularProgressIndicator(color: AppPalette.accent)),
         ),
       ];
     }
@@ -324,12 +397,40 @@ class _DevicesPageState extends State<DevicesPage> {
           padding: const EdgeInsets.symmetric(vertical: 40),
           child: Column(
             children: [
-              const Icon(Icons.cloud_off_rounded, size: 40, color: _kSubtle),
-              const SizedBox(height: 10),
-              Text(_t('loadError'),
-                  style: const TextStyle(fontSize: 14, color: _kMuted)),
+              Container(
+                width: 68,
+                height: 68,
+                decoration: BoxDecoration(
+                  color: AppPalette.iconBg,
+                  borderRadius: BorderRadius.circular(22),
+                ),
+                child: const Icon(Icons.cloud_off_rounded,
+                    size: 32, color: AppPalette.muted),
+              ),
               const SizedBox(height: 12),
-              TextButton(onPressed: _load, child: Text(_t('retry'))),
+              Text(_t('loadError'),
+                  style: const TextStyle(fontSize: 14, color: AppPalette.muted)),
+              const SizedBox(height: 14),
+              Material(
+                color: AppPalette.text,
+                shape: const StadiumBorder(),
+                child: InkWell(
+                  customBorder: const StadiumBorder(),
+                  onTap: _load,
+                  child: Padding(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                    child: Text(
+                      _t('retry'),
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w800,
+                        color: AppPalette.onText,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             ],
           ),
         ),
@@ -341,7 +442,7 @@ class _DevicesPageState extends State<DevicesPage> {
           padding: const EdgeInsets.symmetric(vertical: 48),
           child: Center(
             child: Text(_t('empty'),
-                style: const TextStyle(fontSize: 14, color: _kSubtle)),
+                style: const TextStyle(fontSize: 14, color: AppPalette.muted)),
           ),
         ),
       ];
@@ -349,7 +450,7 @@ class _DevicesPageState extends State<DevicesPage> {
     return [
       for (final device in _devices) ...[
         _deviceCard(device),
-        const SizedBox(height: 12),
+        const SizedBox(height: 10),
       ],
     ];
   }
@@ -360,48 +461,63 @@ class _DevicesPageState extends State<DevicesPage> {
 
     final Widget status;
     if (device.isCurrent) {
-      status = Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 7,
-            height: 7,
-            decoration: const BoxDecoration(
-              color: Color(0xFF16A34A),
-              shape: BoxShape.circle,
+      status = Container(
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+        decoration: BoxDecoration(
+          color: _kGreen.withValues(alpha: 0.1),
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 7,
+              height: 7,
+              decoration: const BoxDecoration(
+                color: _kGreen,
+                shape: BoxShape.circle,
+              ),
             ),
-          ),
-          const SizedBox(width: 6),
-          Text(
-            _t('thisDevice'),
-            style: const TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: Color(0xFF16A34A),
+            const SizedBox(width: 6),
+            Text(
+              _t('thisDevice'),
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w800,
+                color: _kGreen,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       );
     } else if (!device.isActive) {
-      status = Text(
-        _t('loggedOutAt', {'date': formatDeviceDate(device.loggedOutAt)}),
-        style: const TextStyle(fontSize: 12, color: _kSubtle),
-      );
+      status = _metaLine(Icons.logout_rounded,
+          _t('loggedOutAt', {'date': formatDeviceDate(device.loggedOutAt)}));
     } else {
-      status = Text(
-        _t('lastActive', {'date': formatDeviceDate(device.lastUsedAt)}),
-        style: const TextStyle(fontSize: 12, color: _kSubtle),
-      );
+      status = _metaLine(Icons.schedule_rounded,
+          _t('lastActive', {'date': formatDeviceDate(device.lastUsedAt)}));
     }
 
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        color: AppPalette.surface,
+        borderRadius: BorderRadius.circular(22),
         border: Border.all(
-          color: device.isCurrent ? const Color(0xFFBBF7D0) : _kBorder,
+          color: device.isCurrent
+              ? AppPalette.accent
+              : (AppPalette.isDark ? AppPalette.hairline : Colors.transparent),
+          width: 1.5,
         ),
+        boxShadow: AppPalette.isDark
+            ? null
+            : [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.04),
+                  blurRadius: 14,
+                  offset: const Offset(0, 4),
+                ),
+              ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -420,20 +536,21 @@ class _DevicesPageState extends State<DevicesPage> {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
+                        fontSize: 15.5,
+                        fontWeight: FontWeight.w800,
                         height: 1.3,
-                        color: device.isActive ? _kInk : _kMuted,
+                        color: device.isActive
+                            ? AppPalette.text
+                            : AppPalette.muted,
                       ),
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: 6),
                     status,
-                    const SizedBox(height: 2),
-                    Text(
-                      _t('activatedAt',
-                          {'date': formatDeviceDate(device.createdAt)}),
-                      style: const TextStyle(fontSize: 12, color: _kSubtle),
-                    ),
+                    const SizedBox(height: 4),
+                    _metaLine(
+                        Icons.login_rounded,
+                        _t('activatedAt',
+                            {'date': formatDeviceDate(device.createdAt)})),
                   ],
                 ),
               ),
@@ -442,39 +559,63 @@ class _DevicesPageState extends State<DevicesPage> {
           if (canRemove) ...[
             const SizedBox(height: 12),
             SizedBox(
-              height: 42,
-              child: OutlinedButton.icon(
-                onPressed: _removingId == null
-                    ? () => _confirmRemove(device)
-                    : null,
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: _kDanger,
-                  disabledForegroundColor: _kDanger.withValues(alpha: 0.5),
-                  side: const BorderSide(color: Color(0xFFFECACA)),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  textStyle: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                icon: removing
-                    ? const SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
+              height: 44,
+              child: Material(
+                color: _kDanger.withValues(alpha: 0.08),
+                shape: const StadiumBorder(),
+                child: InkWell(
+                  customBorder: const StadiumBorder(),
+                  onTap: _removingId == null
+                      ? () => _confirmRemove(device)
+                      : null,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      removing
+                          ? const SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: _kDanger,
+                              ),
+                            )
+                          : const Icon(Icons.delete_outline_rounded,
+                              size: 18, color: _kDanger),
+                      const SizedBox(width: 8),
+                      Text(
+                        _t('remove'),
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w800,
                           color: _kDanger,
                         ),
-                      )
-                    : const Icon(Icons.delete_outline_rounded, size: 18),
-                label: Text(_t('remove')),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ),
           ],
         ],
       ),
+    );
+  }
+
+  Widget _metaLine(IconData icon, String text) {
+    return Row(
+      children: [
+        Icon(icon, size: 13, color: AppPalette.muted),
+        const SizedBox(width: 5),
+        Expanded(
+          child: Text(
+            text,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 12, color: AppPalette.muted),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -498,9 +639,9 @@ class _ConfirmSheet extends StatelessWidget {
     return Container(
       padding: EdgeInsets.fromLTRB(
           20, 12, 20, 20 + MediaQuery.of(context).padding.bottom),
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      decoration: BoxDecoration(
+        color: AppPalette.surface,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -511,7 +652,7 @@ class _ConfirmSheet extends StatelessWidget {
               width: 40,
               height: 5,
               decoration: BoxDecoration(
-                color: const Color(0xFFE2E8F0),
+                color: AppPalette.track,
                 borderRadius: BorderRadius.circular(3),
               ),
             ),
@@ -521,9 +662,9 @@ class _ConfirmSheet extends StatelessWidget {
             child: Container(
               width: 56,
               height: 56,
-              decoration: const BoxDecoration(
-                color: Color(0xFFFEE2E2),
-                shape: BoxShape.circle,
+              decoration: BoxDecoration(
+                color: _kDanger.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(18),
               ),
               child: const Icon(Icons.logout_rounded,
                   color: _kDanger, size: 26),
@@ -533,17 +674,17 @@ class _ConfirmSheet extends StatelessWidget {
           Text(
             title,
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-              color: _kInk,
+            style: TextStyle(
+              fontSize: 19,
+              fontWeight: FontWeight.w900,
+              color: AppPalette.text,
             ),
           ),
           const SizedBox(height: 8),
           Text(
             text,
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 14, height: 1.45, color: _kMuted),
+            style: const TextStyle(fontSize: 14, height: 1.45, color: AppPalette.muted),
           ),
           const SizedBox(height: 22),
           Row(
@@ -554,14 +695,13 @@ class _ConfirmSheet extends StatelessWidget {
                   child: OutlinedButton(
                     onPressed: () => Navigator.pop(context, false),
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: _kInk,
-                      side: const BorderSide(color: Color(0xFFE5EAF2)),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
+                      foregroundColor: AppPalette.text,
+                      backgroundColor: AppPalette.iconBg,
+                      side: BorderSide.none,
+                      shape: const StadiumBorder(),
                     ),
                     child: Text(cancel,
-                        style: const TextStyle(fontWeight: FontWeight.w600)),
+                        style: const TextStyle(fontWeight: FontWeight.w800)),
                   ),
                 ),
               ),
@@ -575,12 +715,10 @@ class _ConfirmSheet extends StatelessWidget {
                       backgroundColor: _kDanger,
                       foregroundColor: Colors.white,
                       elevation: 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
+                      shape: const StadiumBorder(),
                     ),
                     child: Text(confirm,
-                        style: const TextStyle(fontWeight: FontWeight.w600)),
+                        style: const TextStyle(fontWeight: FontWeight.w800)),
                   ),
                 ),
               ),

@@ -7,9 +7,9 @@ class TopNotification {
       BuildContext context, {
         required String message,
         String? title,
-        Color backgroundColor = Colors.green,
+        Color backgroundColor = const Color(0xFF22C55E),
         Color textColor = Colors.white,
-        IconData icon = Icons.check_circle,
+        IconData icon = Icons.check_rounded,
         Duration duration = const Duration(seconds: 3),
         VoidCallback? onTap,
       }) {
@@ -46,8 +46,8 @@ class TopNotification {
       context,
       message: message,
       title: title,
-      backgroundColor: Colors.green,
-      icon: Icons.check_circle,
+      backgroundColor: const Color(0xFF22C55E),
+      icon: Icons.check_rounded,
       duration: duration,
       onTap: onTap,
     );
@@ -64,8 +64,8 @@ class TopNotification {
       context,
       message: message,
       title: title,
-      backgroundColor: Colors.red,
-      icon: Icons.error,
+      backgroundColor: const Color(0xFFEF4444),
+      icon: Icons.priority_high_rounded,
       duration: duration,
       onTap: onTap,
     );
@@ -82,8 +82,8 @@ class TopNotification {
       context,
       message: message,
       title: title,
-      backgroundColor: Colors.orange,
-      icon: Icons.warning,
+      backgroundColor: const Color(0xFFFF5A1F),
+      icon: Icons.warning_amber_rounded,
       duration: duration,
       onTap: onTap,
     );
@@ -100,8 +100,8 @@ class TopNotification {
       context,
       message: message,
       title: title,
-      backgroundColor: Colors.blue,
-      icon: Icons.info,
+      backgroundColor: const Color(0xFF3B82F6),
+      icon: Icons.info_outline_rounded,
       duration: duration,
       onTap: onTap,
     );
@@ -111,6 +111,8 @@ class TopNotification {
 class TopNotificationWidget extends StatefulWidget {
   final String message;
   final String? title;
+
+  /// Urg'u rangi (ikonka plitkasi, chiziq va progress uchun).
   final Color backgroundColor;
   final Color textColor;
   final IconData icon;
@@ -135,61 +137,63 @@ class TopNotificationWidget extends StatefulWidget {
 }
 
 class _TopNotificationWidgetState extends State<TopNotificationWidget>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
+  static const Color _kCard = Color(0xFF0B0D14);
+
   late AnimationController _controller;
+  late AnimationController _progress;
   late Animation<Offset> _slideAnimation;
   late Animation<double> _fadeAnimation;
+  bool _dismissing = false;
 
   @override
   void initState() {
     super.initState();
     _controller = AnimationController(
-      duration: const Duration(milliseconds: 300),
+      duration: const Duration(milliseconds: 380),
+      reverseDuration: const Duration(milliseconds: 220),
       vsync: this,
     );
-
     _slideAnimation = Tween<Offset>(
-      begin: const Offset(0, -1),
-      end: const Offset(0, 0),
+      begin: const Offset(0, -1.2),
+      end: Offset.zero,
     ).animate(CurvedAnimation(
       parent: _controller,
-      curve: Curves.easeOutBack,
+      curve: Curves.easeOutCubic,
+      reverseCurve: Curves.easeInCubic,
     ));
+    _fadeAnimation = CurvedAnimation(parent: _controller, curve: Curves.easeOut);
 
-    _fadeAnimation = Tween<double>(
-      begin: 0.0,
-      end: 1.0,
-    ).animate(CurvedAnimation(
-      parent: _controller,
-      curve: Curves.easeInOut,
-    ));
+    _progress = AnimationController(duration: widget.duration, vsync: this)
+      ..addStatusListener((status) {
+        if (status == AnimationStatus.completed) _dismiss();
+      });
 
     _controller.forward();
-
-    // Auto dismiss after duration
-    Future.delayed(widget.duration, () {
-      if (mounted) {
-        _dismiss();
-      }
-    });
+    _progress.forward();
   }
 
   void _dismiss() {
+    if (_dismissing || !mounted) return;
+    _dismissing = true;
+    _progress.stop();
     _controller.reverse().then((_) {
-      if (mounted) {
-        widget.onDismiss();
-      }
+      if (mounted) widget.onDismiss();
     });
   }
 
   @override
   void dispose() {
     _controller.dispose();
+    _progress.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    final accent = widget.backgroundColor;
+    final hasTitle = widget.title != null && widget.title!.trim().isNotEmpty;
+
     return Positioned(
       top: 0,
       left: 0,
@@ -200,102 +204,191 @@ class _TopNotificationWidgetState extends State<TopNotificationWidget>
           opacity: _fadeAnimation,
           child: Material(
             color: Colors.transparent,
-            child: Container(
-              margin: EdgeInsets.only(
+            child: Padding(
+              padding: EdgeInsets.only(
                 top: MediaQuery.of(context).padding.top + 8,
-                left: 16,
-                right: 16,
+                left: 14,
+                right: 14,
               ),
               child: GestureDetector(
-                onTap: widget.onTap,
-                onPanUpdate: (details) {
-                  // Swipe up to dismiss
-                  if (details.delta.dy < -5) {
-                    _dismiss();
-                  }
+                onTap: () {
+                  widget.onTap?.call();
+                  if (widget.onTap != null) _dismiss();
+                },
+                onVerticalDragUpdate: (details) {
+                  if (details.delta.dy < -4) _dismiss();
                 },
                 child: Container(
-                  padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: widget.backgroundColor,
-                    borderRadius: BorderRadius.circular(12),
+                    color: _kCard,
+                    borderRadius: BorderRadius.circular(22),
+                    border: Border.all(color: Colors.white.withOpacity(0.08)),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withOpacity(0.1),
-                        blurRadius: 8,
-                        offset: const Offset(0, 2),
+                        color: Colors.black.withOpacity(0.28),
+                        blurRadius: 24,
+                        offset: const Offset(0, 10),
                       ),
                       BoxShadow(
-                        color: widget.backgroundColor.withOpacity(0.3),
-                        blurRadius: 12,
-                        offset: const Offset(0, 4),
+                        color: accent.withOpacity(0.18),
+                        blurRadius: 26,
+                        offset: const Offset(0, 6),
                       ),
                     ],
                   ),
-                  child: Row(
-                    children: [
-                      // Icon
-                      Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: widget.textColor.withOpacity(0.2),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Icon(
-                          widget.icon,
-                          color: widget.textColor,
-                          size: 20,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-
-                      // Text content
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            if (widget.title != null)
-                              Text(
-                                widget.title!,
-                                style: TextStyle(
-                                  color: widget.textColor,
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w600,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(22),
+                    child: Stack(
+                      children: [
+                        // Chap yuqoridan urg'u rangidagi yumshoq nur
+                        Positioned(
+                          left: -40,
+                          top: -50,
+                          child: IgnorePointer(
+                            child: Container(
+                              width: 150,
+                              height: 150,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                gradient: RadialGradient(
+                                  colors: [
+                                    accent.withOpacity(0.28),
+                                    accent.withOpacity(0),
+                                  ],
                                 ),
                               ),
-                            if (widget.title != null) const SizedBox(height: 2),
-                            Text(
-                              widget.message,
-                              style: TextStyle(
-                                color: widget.textColor,
-                                fontSize: 14,
-                                fontWeight: widget.title != null
-                                    ? FontWeight.w400
-                                    : FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(12, 12, 10, 15),
+                          child: Row(
+                            children: [
+                              // Ikonka plitkasi
+                              Container(
+                                width: 44,
+                                height: 44,
+                                decoration: BoxDecoration(
+                                  color: accent.withOpacity(0.16),
+                                  borderRadius: BorderRadius.circular(14),
+                                  border: Border.all(
+                                    color: accent.withOpacity(0.35),
+                                  ),
+                                ),
+                                alignment: Alignment.center,
+                                child: Container(
+                                  width: 26,
+                                  height: 26,
+                                  decoration: BoxDecoration(
+                                    color: accent,
+                                    shape: BoxShape.circle,
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: accent.withOpacity(0.55),
+                                        blurRadius: 10,
+                                      ),
+                                    ],
+                                  ),
+                                  child: Icon(
+                                    widget.icon,
+                                    color: Colors.white,
+                                    size: 17,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+
+                              // Matn
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    if (hasTitle) ...[
+                                      Text(
+                                        widget.title!,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          color: widget.textColor,
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.w800,
+                                          letterSpacing: -0.2,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 2),
+                                    ],
+                                    Text(
+                                      widget.message,
+                                      maxLines: 3,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        color: hasTitle
+                                            ? widget.textColor.withOpacity(0.68)
+                                            : widget.textColor,
+                                        fontSize: hasTitle ? 13.5 : 15,
+                                        height: 1.3,
+                                        fontWeight: hasTitle
+                                            ? FontWeight.w500
+                                            : FontWeight.w700,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+
+                              // Yopish tugmasi
+                              GestureDetector(
+                                onTap: _dismiss,
+                                behavior: HitTestBehavior.opaque,
+                                child: Container(
+                                  width: 32,
+                                  height: 32,
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withOpacity(0.08),
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: Icon(
+                                    Icons.close_rounded,
+                                    color: widget.textColor.withOpacity(0.75),
+                                    size: 17,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+
+                        // Pastki progress chiziq (vaqt tugashini ko'rsatadi)
+                        Positioned(
+                          left: 0,
+                          right: 0,
+                          bottom: 0,
+                          child: Container(
+                            height: 3,
+                            color: Colors.white.withOpacity(0.06),
+                            alignment: Alignment.centerLeft,
+                            child: AnimatedBuilder(
+                              animation: _progress,
+                              builder: (context, _) => FractionallySizedBox(
+                                widthFactor: 1 - _progress.value,
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    gradient: LinearGradient(
+                                      colors: [
+                                        accent.withOpacity(0.6),
+                                        accent,
+                                      ],
+                                    ),
+                                  ),
+                                ),
                               ),
                             ),
-                          ],
-                        ),
-                      ),
-
-                      // Close button
-                      GestureDetector(
-                        onTap: _dismiss,
-                        child: Container(
-                          padding: const EdgeInsets.all(4),
-                          decoration: BoxDecoration(
-                            color: widget.textColor.withOpacity(0.2),
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                          child: Icon(
-                            Icons.close,
-                            color: widget.textColor,
-                            size: 16,
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),

@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:my_flutter_template/core/local_source/local_source.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
+import 'package:my_flutter_template/core/theme/app_palette.dart';
 import 'package:my_flutter_template/core/theme/app_theme.dart';
 
 import '../../constants/constants.dart';
@@ -22,7 +23,7 @@ class AppBloc extends Bloc<AppEvent, AppState> {
           AppState(
             lightTheme: lightThemes.values.first,
             darkTheme: darkThemes.values.first,
-            themeMode: ThemeMode.light,
+            themeMode: _detectInitialThemeMode(),
             appLocale: _detectInitialLocale(),
           ),
         ) {
@@ -32,6 +33,13 @@ class AppBloc extends Bloc<AppEvent, AppState> {
     on<AppNetworkStatusCheck>(_networkStatusCheckHandler);
     on<AppUserProfileCheckEvent>(_checkProfileHandler);
     on<AppCheckAppVersionEvent>(_checkAppVersionHandler);
+  }
+
+  // --- Theme mode (saqlangan tanlov) ---
+  static ThemeMode _detectInitialThemeMode() {
+    final isDark = sl<LocalSource>().getThemeMode() == 'dark';
+    AppPalette.isDark = isDark;
+    return isDark ? ThemeMode.dark : ThemeMode.light;
   }
 
   // --- Locale detection helper ---
@@ -55,6 +63,8 @@ class AppBloc extends Bloc<AppEvent, AppState> {
 
   void _switchToLightHandler(
       AppThemeSwitchLight event, Emitter<AppState> emit) {
+    AppPalette.isDark = false;
+    sl<LocalSource>().setThemeMode('light');
     emit(
       state.copyWith(
         lightTheme: event.lightTheme,
@@ -64,6 +74,8 @@ class AppBloc extends Bloc<AppEvent, AppState> {
   }
 
   void _switchToDarkHandler(AppThemeSwitchDark event, Emitter<AppState> emit) {
+    AppPalette.isDark = true;
+    sl<LocalSource>().setThemeMode('dark');
     emit(
       state.copyWith(
         darkTheme: event.darkTheme,
