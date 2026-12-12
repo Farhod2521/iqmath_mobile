@@ -1,187 +1,106 @@
+import 'dart:convert';
 import 'dart:io';
-import 'dart:ui';
-import 'package:dio/dio.dart';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:http/http.dart' as http;
+import 'package:my_flutter_template/constants/constants.dart';
+import 'package:my_flutter_template/core/app_bloc/app_bloc.dart';
+import 'package:my_flutter_template/core/local_source/local_source.dart';
+import 'package:my_flutter_template/core/theme/app_palette.dart';
 import 'package:my_flutter_template/injector_container.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import 'dart:io';
-import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import 'dart:io';
-import 'dart:convert';
-import 'package:http/http.dart' as http;
-import 'package:package_info_plus/package_info_plus.dart';
-import 'dart:io';
-import 'dart:convert';
-import 'package:http/http.dart' as http;
-import 'package:package_info_plus/package_info_plus.dart';
-
-import 'dart:io';
-import 'dart:convert';
-import 'package:http/http.dart' as http;
-import 'package:package_info_plus/package_info_plus.dart';
-
-/// Versiya tekshiruvi va "Yangilanish mavjud" oynasini yoqish/o'chirish.
+/// Versiya tekshiruvi va "Yangi versiya" oynasini yoqish/o'chirish.
 ///
-/// Vaqtincha `false` qilib qo'yilgan — oyna umuman ko'rsatilmaydi va API ga
-/// so'rov ham yuborilmaydi. Qayta yoqish uchun `true` qilish kifoya.
-const bool kVersionCheckEnabled = false;
+/// Ishlash tartibi:
+///  1. Yangi versiya Play Market / App Store'ga chiqadi.
+///  2. Mentor "Boshqaruv" → "Mobil ilova versiyasi" bo'limida shu platforma
+///     uchun versiya raqamini (pubspec.yaml'dagi `version`ning `+` dan oldingi
+///     qismi, masalan `1.2.0`) yozadi va kerak bo'lsa "Majburiy"ni yoqadi.
+///  3. Eski versiyadagi foydalanuvchi ilovani ochganda oyna chiqadi:
+///     - majburiy bo'lmasa — "Keyinroq" bilan yopsa bo'ladi (24 soatdan keyin
+///       yana eslatiladi);
+///     - majburiy bo'lsa — yangilamaguncha yopilmaydi.
+const bool kVersionCheckEnabled = true;
+
+/// "Keyinroq" bosilgandan keyin qayta eslatish oralig'i.
+const Duration _kRemindAfter = Duration(hours: 24);
+const String _kDismissKey = 'update_dismissed';
+
+const String _kAndroidPackage = 'com.iqmath.mobile';
+const String _kIosAppId = '6753702778';
 
 class VersionCheckService {
-
   VersionCheckService();
 
   Future<VersionCheckResult> checkVersion() async {
-    try {
-      // Hozirgi app versiyasini olish
-      final packageInfo = await PackageInfo.fromPlatform();
-      final currentVersion = packageInfo.version;
+    final packageInfo = await PackageInfo.fromPlatform();
+    final currentVersion = packageInfo.version;
 
-      print('📱 ════════════════════════════════════════════════════════');
-      print('📱 VERSION CHECK STARTED');
-      print('📱 ════════════════════════════════════════════════════════');
-      print('📱 Current App Version: $currentVersion');
-      print('📱 Platform: ${Platform.isAndroid ? 'Android' : 'iOS'}');
-      print('📱 Build Number: ${packageInfo.buildNumber}');
-      print('📱 Package Name: ${packageInfo.packageName}');
+    final response = await http
+        .get(
+          Uri.parse('${Constants.baseUrl}/management/mobile/version/'),
+          headers: {'Content-Type': 'application/json'},
+        )
+        .timeout(const Duration(seconds: 10));
 
-      // API dan versiya ma'lumotlarini olish
-      print('📱 Fetching version from API...');
-      final response = await http.get(
-        Uri.parse('https://api.iqmath.uz/api/v1/management/mobile/version/'),
-        headers: {'Content-Type': 'application/json'},
-      ).timeout(
-        const Duration(seconds: 10),
-        onTimeout: () {
-          print('📱 ❌ Request timeout after 10 seconds');
-          throw Exception('Request timeout');
-        },
-      );
-
-      print('📱 API Response Status: ${response.statusCode}');
-
-      if (response.statusCode != 200) {
-        print('📱 ❌ Failed to load version info: ${response.statusCode}');
-        throw Exception('Failed to load version info: ${response.statusCode}');
-      }
-
-      final data = jsonDecode(response.body);
-      print('📱 API Response Data: $data');
-
-      // Null check va data validation
-      if (data == null) {
-        print('📱 ❌ Empty response from server');
-        throw Exception('Empty response from server');
-      }
-
-      String latestVersion;
-
-      // Platform bo'yicha tekshirish
-      if (Platform.isAndroid) {
-        latestVersion = data['android_latest_version']?.toString() ?? '';
-        print('📱 Latest Android Version from API: $latestVersion');
-        if (latestVersion.isEmpty) {
-          print('📱 ❌ Android version not found in response');
-          throw Exception('Android version not found in response');
-        }
-      } else if (Platform.isIOS) {
-        latestVersion = data['ios_latest_version']?.toString() ?? '';
-        print('📱 Latest iOS Version from API: $latestVersion');
-        if (latestVersion.isEmpty) {
-          print('📱 ❌ iOS version not found in response');
-          throw Exception('iOS version not found in response');
-        }
-      } else {
-        print('📱 ❌ Unsupported platform');
-        throw UnsupportedError('Platform not supported');
-      }
-
-      // Versiyalarni solishtirish
-      final comparisonResult = _compareVersions(currentVersion, latestVersion);
-      final needsUpdate = comparisonResult < 0;
-
-      print('📱 ────────────────────────────────────────────────────────');
-      print('📱 COMPARISON RESULT:');
-      print('📱 Current: $currentVersion');
-      print('📱 Latest:  $latestVersion');
-      print('📱 Comparison: ${comparisonResult == -1 ? 'Current < Latest (Update needed)' : comparisonResult == 0 ? 'Current = Latest (Up to date)' : 'Current > Latest (Newer version)'}');
-      print('📱 Needs Update: ${needsUpdate ? '✅ YES' : '❌ NO'}');
-      print('📱 ════════════════════════════════════════════════════════');
-
-      return VersionCheckResult(
-        currentVersion: currentVersion,
-        latestVersion: latestVersion,
-        needsUpdate: needsUpdate,
-      );
-    } on http.ClientException catch (e) {
-      // Internet bilan bog'liq muammolar
-      print('📱 ❌ Network error: $e');
-      print('📱 ════════════════════════════════════════════════════════');
-      throw Exception('Network error: $e');
-    } on FormatException catch (e) {
-      // JSON parse xatoligi
-      print('📱 ❌ Invalid response format: $e');
-      print('📱 ════════════════════════════════════════════════════════');
-      throw Exception('Invalid response format: $e');
-    } catch (e) {
-      // Boshqa xatolar
-      print('📱 ❌ Version check failed: $e');
-      print('📱 ════════════════════════════════════════════════════════');
-      throw Exception('Version check failed: $e');
+    if (response.statusCode != 200) {
+      throw Exception('Version info failed: ${response.statusCode}');
     }
+    final data = jsonDecode(utf8.decode(response.bodyBytes));
+    if (data is! Map) throw Exception('Bad version response');
+
+    final prefix = Platform.isIOS ? 'ios' : 'android';
+    final latestVersion = data['${prefix}_latest_version']?.toString().trim() ?? '';
+    final force = data['${prefix}_force_update'] == true;
+
+    return VersionCheckResult(
+      currentVersion: currentVersion,
+      latestVersion: latestVersion,
+      needsUpdate: latestVersion.isNotEmpty &&
+          compareVersions(currentVersion, latestVersion) < 0,
+      forceUpdate: force,
+    );
   }
 
-  // Versiyalarni solishtirish (1.0.1 vs 1.0.2)
-  int _compareVersions(String current, String latest) {
-    try {
-      print('📱 Comparing versions: $current vs $latest');
-
-      // Versiya formatini tekshirish
-      if (current.isEmpty || latest.isEmpty) {
-        print('📱 ⚠️ Empty version string detected');
-        return 0;
-      }
-
-      final currentParts = current.split('.').map((e) {
-        final parsed = int.tryParse(e);
-        return parsed ?? 0;
-      }).toList();
-
-      final latestParts = latest.split('.').map((e) {
-        final parsed = int.tryParse(e);
-        return parsed ?? 0;
-      }).toList();
-
-      print('📱 Current parts: $currentParts');
-      print('📱 Latest parts: $latestParts');
-
-      final maxLength = currentParts.length > latestParts.length
-          ? currentParts.length
-          : latestParts.length;
-
-      for (int i = 0; i < maxLength; i++) {
-        final currentPart = i < currentParts.length ? currentParts[i] : 0;
-        final latestPart = i < latestParts.length ? latestParts[i] : 0;
-
-        print('📱 Comparing part $i: $currentPart vs $latestPart');
-
-        if (currentPart < latestPart) {
-          print('📱 Result: -1 (current < latest)');
-          return -1;
-        }
-        if (currentPart > latestPart) {
-          print('📱 Result: 1 (current > latest)');
-          return 1;
-        }
-      }
-
-      print('📱 Result: 0 (versions are equal)');
-      return 0; // Versiyalar bir xil
-    } catch (e) {
-      // Xatolik bo'lsa, yangilanish kerak emas deb hisoblaymiz
-      print('📱 ❌ Error comparing versions: $e');
-      return 0;
+  /// `1.0.9` va `1.0.10` ni to'g'ri solishtiradi: -1 / 0 / 1.
+  static int compareVersions(String current, String latest) {
+    List<int> parts(String v) => v
+        .split('+')
+        .first
+        .split('.')
+        .map((e) => int.tryParse(e.trim()) ?? 0)
+        .toList();
+    final a = parts(current);
+    final b = parts(latest);
+    final length = a.length > b.length ? a.length : b.length;
+    for (var i = 0; i < length; i++) {
+      final x = i < a.length ? a[i] : 0;
+      final y = i < b.length ? b[i] : 0;
+      if (x != y) return x < y ? -1 : 1;
     }
+    return 0;
+  }
+
+  /// Majburiy bo'lmagan oynani ko'rsatish kerakmi ("Keyinroq" hisobga olinadi).
+  static bool shouldShowSoft(String latestVersion) {
+    final saved = sl<LocalSource>().box.get(_kDismissKey)?.toString();
+    if (saved == null) return true;
+    final parts = saved.split('|');
+    if (parts.length != 2 || parts[0] != latestVersion) return true;
+    final at = int.tryParse(parts[1]);
+    if (at == null) return true;
+    final dismissedAt = DateTime.fromMillisecondsSinceEpoch(at);
+    return DateTime.now().difference(dismissedAt) >= _kRemindAfter;
+  }
+
+  static void rememberDismiss(String latestVersion) {
+    sl<LocalSource>().box.put(
+          _kDismissKey,
+          '$latestVersion|${DateTime.now().millisecondsSinceEpoch}',
+        );
   }
 }
 
@@ -189,517 +108,399 @@ class VersionCheckResult {
   final String currentVersion;
   final String latestVersion;
   final bool needsUpdate;
+  final bool forceUpdate;
 
   VersionCheckResult({
     required this.currentVersion,
     required this.latestVersion,
     required this.needsUpdate,
+    this.forceUpdate = false,
   });
 }
 
-class UpdateDialog extends StatefulWidget {
+// ---------------------------------------------------------------------------
+// "Yangi versiya" oynasi
+// ---------------------------------------------------------------------------
+class UpdateDialog extends StatelessWidget {
   final String currentVersion;
   final String latestVersion;
+  final bool force;
 
   const UpdateDialog({
     super.key,
     required this.currentVersion,
     required this.latestVersion,
+    this.force = false,
   });
 
-  @override
-  State<UpdateDialog> createState() => _UpdateDialogState();
-}
+  static const Color _accent = AppPalette.accent;
+  static const Color _midnight = AppPalette.midnight;
+  static const Color _muted = AppPalette.muted;
 
-class _UpdateDialogState extends State<UpdateDialog>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-  late Animation<double> _scaleAnimation;
-  late Animation<double> _fadeAnimation;
-  late Animation<Offset> _slideAnimation;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      duration: const Duration(milliseconds: 600),
-      vsync: this,
-    );
-
-    _scaleAnimation = CurvedAnimation(
-      parent: _controller,
-      curve: Curves.elasticOut,
-    );
-
-    _fadeAnimation = CurvedAnimation(
-      parent: _controller,
-      curve: Curves.easeIn,
-    );
-
-    _slideAnimation = Tween<Offset>(
-      begin: const Offset(0, 0.3),
-      end: Offset.zero,
-    ).animate(CurvedAnimation(
-      parent: _controller,
-      curve: Curves.easeOutCubic,
-    ));
-
-    _controller.forward();
+  static String _t(String locale, String key) {
+    const uz = {
+      'badge': 'YANGILANISH',
+      'titleSoft': 'Yangi versiya chiqdi!',
+      'titleForce': 'Ilovani yangilang',
+      'bodySoft': "Ilovaning yangi versiyasida yangi imkoniyatlar va "
+          "tuzatishlar bor. Yangilab, to'liq foydalaning.",
+      'bodyForce': "Ilovadan foydalanishni davom ettirish uchun yangi "
+          "versiyani o'rnating. Bu bir daqiqa vaqt oladi.",
+      'current': 'Hozirgi',
+      'latest': 'Yangi',
+      'update': 'Yangilash',
+      'later': 'Keyinroq',
+      'storeError': "Do'konni ochib bo'lmadi",
+    };
+    const ru = {
+      'badge': 'ОБНОВЛЕНИЕ',
+      'titleSoft': 'Вышла новая версия!',
+      'titleForce': 'Обновите приложение',
+      'bodySoft': 'В новой версии приложения есть новые возможности '
+          'и исправления. Обновитесь, чтобы пользоваться всем.',
+      'bodyForce': 'Чтобы продолжить пользоваться приложением, установите '
+          'новую версию. Это займёт минуту.',
+      'current': 'Текущая',
+      'latest': 'Новая',
+      'update': 'Обновить',
+      'later': 'Позже',
+      'storeError': 'Не удалось открыть магазин',
+    };
+    return (locale == 'ru' ? ru : uz)[key] ?? key;
   }
 
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
+  /// Natijaga qarab oynani ko'rsatadi (majburiy bo'lmasa "Keyinroq" hisobga olinadi).
+  static Future<void> showFor(BuildContext context, VersionCheckResult result) async {
+    if (!result.needsUpdate) return;
+    if (!result.forceUpdate &&
+        !VersionCheckService.shouldShowSoft(result.latestVersion)) {
+      return;
+    }
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: !result.forceUpdate,
+      barrierColor: Colors.black.withOpacity(0.6),
+      builder: (_) => UpdateDialog(
+        currentVersion: result.currentVersion,
+        latestVersion: result.latestVersion,
+        force: result.forceUpdate,
+      ),
+    );
+    if (!result.forceUpdate) {
+      VersionCheckService.rememberDismiss(result.latestVersion);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    final locale = context.read<AppBloc>().state.appLocale ?? 'uz';
     return PopScope(
-      canPop: false,
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-        child: Dialog(
-          backgroundColor: Colors.transparent,
-          elevation: 0,
-          child: FadeTransition(
-            opacity: _fadeAnimation,
-            child: SlideTransition(
-              position: _slideAnimation,
-              child: ScaleTransition(
-                scale: _scaleAnimation,
-                child: Container(
-                  constraints: const BoxConstraints(maxWidth: 340),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        Colors.white,
-                        Colors.blue.shade50.withOpacity(0.5),
-                      ],
-                    ),
-                    borderRadius: BorderRadius.circular(28),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.blue.withOpacity(0.3),
-                        blurRadius: 40,
-                        spreadRadius: 0,
-                        offset: const Offset(0, 20),
-                      ),
-                    ],
-                  ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(28),
-                    child: BackdropFilter(
-                      filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-                      child: Container(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [
-                              Colors.white.withOpacity(0.9),
-                              Colors.white.withOpacity(0.8),
-                            ],
-                          ),
-                          borderRadius: BorderRadius.circular(28),
-                          border: Border.all(
-                            color: Colors.white.withOpacity(0.5),
-                            width: 1.5,
-                          ),
-                        ),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            _buildHeader(),
-                            _buildContent(),
-                            _buildButton(context),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildHeader() {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(24, 32, 24, 20),
-      child: Column(
-        children: [
-          // Animated icon
-          TweenAnimationBuilder<double>(
-            tween: Tween(begin: 0.0, end: 1.0),
-            duration: const Duration(milliseconds: 800),
-            builder: (context, value, child) {
-              return Transform.scale(
-                scale: value,
-                child: Transform.rotate(
-                  angle: value * 0.5,
-                  child: Container(
-                    width: 80,
-                    height: 80,
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [
-                          Colors.blue.shade400,
-                          Colors.purple.shade400,
-                        ],
-                      ),
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.blue.withOpacity(0.4),
-                          blurRadius: 20,
-                          spreadRadius: 2,
-                        ),
-                      ],
-                    ),
-                    child: const Icon(
-                      Icons.system_update_alt_rounded,
-                      color: Colors.white,
-                      size: 40,
-                    ),
-                  ),
-                ),
-              );
-            },
-          ),
-          const SizedBox(height: 20),
-          ShaderMask(
-            shaderCallback: (bounds) => LinearGradient(
-              colors: [
-                Colors.blue.shade600,
-                Colors.purple.shade600,
-              ],
-            ).createShader(bounds),
-            child: const Text(
-              'Yangilanish mavjud',
-              style: TextStyle(
-                fontSize: 26,
-                fontWeight: FontWeight.bold,
-                color: Colors.white,
-                letterSpacing: 0.5,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildContent() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24),
-      child: Column(
-        children: [
-          // Version cards
-          _buildVersionCard(
-            'Hozirgi versiya',
-            widget.currentVersion,
-            Icons.phone_android_rounded,
-            Colors.grey.shade100,
-            Colors.grey.shade700,
-            false,
-          ),
-          const SizedBox(height: 12),
-          // Arrow animation
-          TweenAnimationBuilder<double>(
-            tween: Tween(begin: 0.0, end: 1.0),
-            duration: const Duration(seconds: 1),
-            builder: (context, value, child) {
-              return Transform.translate(
-                offset: Offset(0, -5 + (value * 10)),
-                child: Icon(
-                  Icons.arrow_downward_rounded,
-                  color: Colors.blue.withOpacity(0.6),
-                  size: 24,
-                ),
-              );
-            },
-          ),
-          const SizedBox(height: 12),
-          _buildVersionCard(
-            'Yangi versiya',
-            widget.latestVersion,
-            Icons.auto_awesome_rounded,
-            Colors.blue.shade50,
-            Colors.blue.shade700,
-            true,
-          ),
-          const SizedBox(height: 24),
-          // Info message
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  Colors.orange.shade50,
-                  Colors.orange.shade100.withOpacity(0.5),
-                ],
-              ),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: Colors.orange.shade200.withOpacity(0.5),
-                width: 1,
-              ),
-            ),
-            child: Row(
+      canPop: !force,
+      child: Dialog(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 380),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(28),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: Colors.orange.shade100,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    Icons.priority_high_rounded,
-                    color: Colors.orange.shade700,
-                    size: 20,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    'Ilovadan foydalanish uchun yangilash zarur',
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w500,
-                      color: Colors.orange.shade900,
-                      height: 1.4,
-                    ),
-                  ),
-                ),
+                _hero(context, locale),
+                _body(context, locale),
               ],
             ),
           ),
-          const SizedBox(height: 24),
-        ],
+        ),
       ),
     );
   }
 
-  Widget _buildVersionCard(
-      String label,
-      String version,
-      IconData icon,
-      Color bgColor,
-      Color textColor,
-      bool isNew,
-      ) {
+  Widget _hero(BuildContext context, String locale) {
     return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: bgColor,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: isNew
-              ? Colors.blue.shade200.withOpacity(0.5)
-              : Colors.grey.shade300.withOpacity(0.5),
-          width: 1,
-        ),
-        boxShadow: isNew
-            ? [
-          BoxShadow(
-            color: Colors.blue.withOpacity(0.1),
-            blurRadius: 10,
-            spreadRadius: 0,
-            offset: const Offset(0, 4),
-          ),
-        ]
-            : null,
-      ),
-      child: Row(
+      width: double.infinity,
+      color: _midnight,
+      child: Stack(
         children: [
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              gradient: isNew
-                  ? LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  Colors.blue.shade400,
-                  Colors.blue.shade600,
-                ],
-              )
-                  : null,
-              color: isNew ? null : Colors.grey.shade300,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(
-              icon,
-              size: 24,
-              color: isNew ? Colors.white : Colors.grey.shade600,
+          Positioned(
+            right: -70,
+            top: -80,
+            child: Container(
+              width: 240,
+              height: 240,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(
+                  colors: [_accent.withOpacity(0.42), _accent.withOpacity(0)],
+                ),
+              ),
             ),
           ),
-          const SizedBox(width: 12),
-          Expanded(
+          Padding(
+            padding: const EdgeInsets.fromLTRB(22, 20, 14, 24),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  label,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: textColor.withOpacity(0.7),
-                    fontWeight: FontWeight.w500,
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: _accent.withOpacity(0.16),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: _accent.withOpacity(0.4)),
+                      ),
+                      child: Text(
+                        _t(locale, 'badge'),
+                        style: const TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w800,
+                          color: _accent,
+                          letterSpacing: 0.8,
+                        ),
+                      ),
+                    ),
+                    const Spacer(),
+                    if (!force)
+                      Material(
+                        color: Colors.white.withOpacity(0.08),
+                        shape: const CircleBorder(),
+                        clipBehavior: Clip.antiAlias,
+                        child: InkWell(
+                          onTap: () => Navigator.of(context).pop(),
+                          child: const SizedBox(
+                            width: 36,
+                            height: 36,
+                            child: Icon(
+                              Icons.close_rounded,
+                              size: 18,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                      )
+                    else
+                      const SizedBox(height: 36),
+                  ],
+                ),
+                const SizedBox(height: 18),
+                Container(
+                  width: 64,
+                  height: 64,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(20),
+                    gradient: const LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [Color(0xFFFF8A4C), _accent],
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: _accent.withOpacity(0.5),
+                        blurRadius: 22,
+                        offset: const Offset(0, 8),
+                      ),
+                    ],
+                  ),
+                  child: const Icon(
+                    Icons.rocket_launch_rounded,
+                    size: 32,
+                    color: Colors.white,
                   ),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: 16),
                 Text(
-                  version,
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: textColor,
-                    letterSpacing: 0.5,
+                  _t(locale, force ? 'titleForce' : 'titleSoft'),
+                  style: const TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.w800,
+                    color: Colors.white,
+                    letterSpacing: -0.5,
+                    height: 1.15,
                   ),
                 ),
               ],
             ),
           ),
-          if (isNew)
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    Colors.green.shade400,
-                    Colors.green.shade600,
-                  ],
-                ),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: const Text(
-                'YANGI',
-                style: TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white,
-                  letterSpacing: 0.5,
-                ),
-              ),
-            ),
         ],
       ),
     );
   }
 
-  Widget _buildButton(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: () => _openStore(context),
-          borderRadius: BorderRadius.circular(16),
-          child: Ink(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  Colors.blue.shade500,
-                  Colors.purple.shade500,
-                ],
-              ),
-              borderRadius: BorderRadius.circular(16),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.blue.withOpacity(0.4),
-                  blurRadius: 15,
-                  spreadRadius: 0,
-                  offset: const Offset(0, 8),
+  Widget _body(BuildContext context, String locale) {
+    return Container(
+      width: double.infinity,
+      color: AppPalette.surface,
+      padding: const EdgeInsets.fromLTRB(22, 20, 22, 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            _t(locale, force ? 'bodyForce' : 'bodySoft'),
+            style: const TextStyle(fontSize: 14, height: 1.45, color: _muted),
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                child: _versionTile(
+                  label: _t(locale, 'current'),
+                  version: currentVersion,
+                  highlighted: false,
                 ),
-              ],
-            ),
-            child: Container(
-              padding: const EdgeInsets.symmetric(vertical: 16),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(
-                    Icons.download_rounded,
-                    color: Colors.white,
-                    size: 24,
+              ),
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 8),
+                child: Icon(
+                  Icons.arrow_forward_rounded,
+                  size: 20,
+                  color: _muted,
+                ),
+              ),
+              Expanded(
+                child: _versionTile(
+                  label: _t(locale, 'latest'),
+                  version: latestVersion,
+                  highlighted: true,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 20),
+          SizedBox(
+            width: double.infinity,
+            child: Material(
+              color: _accent,
+              shape: const StadiumBorder(),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: () => _openStore(context, locale),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(22, 8, 8, 8),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          _t(locale, 'update'),
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w800,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                      Container(
+                        width: 40,
+                        height: 40,
+                        decoration: const BoxDecoration(
+                          color: Colors.white,
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.arrow_forward_rounded,
+                          size: 20,
+                          color: _accent,
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: 8),
-                  const Text(
-                    'Hozir yangilash',
-                    style: TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.white,
-                      letterSpacing: 0.5,
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
           ),
-        ),
-      ),
-    );
-  }
-
-  Future<void> _openStore(BuildContext context) async {
-    try {
-      Uri url;
-
-      if (Platform.isAndroid) {
-        url = Uri.parse(
-          'https://play.google.com/store/apps/details?id=com.iqmath.mobile',
-        );
-      } else if (Platform.isIOS) {
-        url = Uri.parse(
-          'https://apps.apple.com/app/id6753702778',
-        );
-      } else {
-        throw UnsupportedError('Platform not supported');
-      }
-
-      if (await canLaunchUrl(url)) {
-        await launchUrl(url, mode: LaunchMode.externalApplication);
-      } else {
-        if (context.mounted) {
-          _showErrorSnackbar(context, 'Store ochishda xatolik yuz berdi');
-        }
-      }
-    } catch (e) {
-      if (context.mounted) {
-        _showErrorSnackbar(context, 'Xatolik: $e');
-      }
-    }
-  }
-
-  void _showErrorSnackbar(BuildContext context, String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Row(
-          children: [
-            const Icon(Icons.error_outline, color: Colors.white),
-            const SizedBox(width: 12),
-            Expanded(child: Text(message)),
+          if (!force) ...[
+            const SizedBox(height: 6),
+            Center(
+              child: TextButton(
+                onPressed: () => Navigator.of(context).pop(),
+                style: TextButton.styleFrom(foregroundColor: _muted),
+                child: Text(
+                  _t(locale, 'later'),
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
           ],
-        ),
-        backgroundColor: Colors.red.shade600,
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
+        ],
       ),
     );
+  }
+
+  Widget _versionTile({
+    required String label,
+    required String version,
+    required bool highlighted,
+  }) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+      decoration: BoxDecoration(
+        color: highlighted ? _accent.withOpacity(0.10) : AppPalette.iconBg,
+        borderRadius: BorderRadius.circular(16),
+        border: highlighted
+            ? Border.all(color: _accent.withOpacity(0.35))
+            : null,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: highlighted ? _accent : _muted,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            version,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w800,
+              color: highlighted ? _accent : AppPalette.text,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _openStore(BuildContext context, String locale) async {
+    final candidates = Platform.isIOS
+        ? [
+            Uri.parse('itms-apps://itunes.apple.com/app/id$_kIosAppId'),
+            Uri.parse('https://apps.apple.com/app/id$_kIosAppId'),
+          ]
+        : [
+            Uri.parse('market://details?id=$_kAndroidPackage'),
+            Uri.parse(
+              'https://play.google.com/store/apps/details?id=$_kAndroidPackage',
+            ),
+          ];
+    for (final uri in candidates) {
+      try {
+        if (await launchUrl(uri, mode: LaunchMode.externalApplication)) {
+          return;
+        }
+      } catch (_) {}
+    }
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: _midnight,
+          content: Text(_t(locale, 'storeError')),
+        ),
+      );
+    }
   }
 }

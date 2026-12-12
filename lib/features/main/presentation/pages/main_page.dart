@@ -72,26 +72,14 @@ class _MainPageState extends State<MainPage> with TickerProviderStateMixin {
   }
 
   Future<void> _checkAppVersion() async {
-    if (!kVersionCheckEnabled) {
-      print('⏸️ Version check disabled (kVersionCheckEnabled = false)');
-      return;
-    }
-
-    print('🚀 Starting app version check...');
+    if (!kVersionCheckEnabled) return;
     try {
-      final versionService = VersionCheckService();
-      final result = await versionService.checkVersion();
-
-      if (result.needsUpdate && mounted) {
-        print('⚠️ Update required! Showing update dialog...');
-        _showUpdateDialog(result);
-      } else {
-        print('✅ App is up to date! Current version: ${result.currentVersion}');
-      }
-    } on Exception catch (e) {
-      print('❌ Version check failed with exception: $e');
+      final result = await VersionCheckService().checkVersion();
+      if (!mounted || !result.needsUpdate) return;
+      await UpdateDialog.showFor(context, result);
     } catch (e) {
-      print('❌ Unexpected error during version check: $e');
+      // Internet yo'q yoki server javob bermadi — ilova odatdagidek ishlayveradi.
+      debugPrint('Version check skipped: $e');
     }
   }
 
@@ -112,17 +100,6 @@ class _MainPageState extends State<MainPage> with TickerProviderStateMixin {
   //     // Navigator.pushReplacementNamed(context, '/login');
   //   }
   // }
-
-  void _showUpdateDialog(VersionCheckResult result) {
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) => UpdateDialog(
-        currentVersion: result.currentVersion,
-        latestVersion: result.latestVersion,
-      ),
-    );
-  }
 
   @override
   void didChangeDependencies() {

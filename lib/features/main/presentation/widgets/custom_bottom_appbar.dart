@@ -54,7 +54,7 @@ class _CustomBottomAppBarState extends State<CustomBottomAppBar> {
     final isRu = context.read<AppBloc>().state.appLocale == 'ru';
     final homeTitle = isRu ? 'Главная' : 'Asosiy';
     final coursesTitle = isRu ? 'Курсы' : widget.destinations[1].title;
-    final testTitle = isRu ? 'Тест' : 'Test';
+    final chatTitle = isRu ? 'Чат' : 'Chat';
 
     // Yorug'/qorong'i rejim almashganda menyu qayta chiziladi
     context.select<AppBloc, ThemeMode?>((bloc) => bloc.state.themeMode);
@@ -116,25 +116,22 @@ class _CustomBottomAppBarState extends State<CustomBottomAppBar> {
                       );
                     },
                   ),
+                   // Chat — ustoz bilan yozishma (alohida sahifa sifatida ochiladi).
+                  // Diagnostika bosh sahifadagi plitka orqali ochiladi.
                   BottomAppItem(
-                    icon: const Icon(Icons.assignment_outlined),
-                    selectedIcon: const Icon(Icons.assignment_rounded),
-                    title: testTitle,
-                    isSelected: state.currentPage.isDiagnostics,
+                    icon: const Icon(Icons.chat_bubble_outline_rounded),
+                    selectedIcon: const Icon(Icons.chat_bubble_rounded),
+                    title: chatTitle,
+                    isSelected: false,
                     itemIndex: 2,
                     onTap: () {
-                      if (state.currentPage.isDiagnostics) {
-                        widget.destinationKeys[2].currentState
-                            ?.popUntil((route) => route.isFirst);
-                      }
-                      context.read<MainBloc>().add(
-                        const MainPageChangeEvent(
-                          MainPages.diagnostics,
-                        ),
+                      Navigator.pushNamed(
+                        mainRootNavigatorKey.currentContext!,
+                        Routes.chat,
                       );
                     },
                   ),
-                  // Matematik Liga — saytdagi /dashboard/student/liga (alohida sahifa sifatida ochiladi)
+                 // Matematik Liga — saytdagi /dashboard/student/liga (alohida sahifa sifatida ochiladi)
                   BottomAppItem(
                     icon: const Icon(Icons.emoji_events_outlined),
                     title: context.read<AppBloc>().state.appLocale == 'ru' ? 'Лига' : 'Liga',

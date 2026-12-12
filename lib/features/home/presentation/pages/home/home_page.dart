@@ -1,7 +1,5 @@
 ﻿import 'dart:io' show Platform;
-import 'dart:math' as math;
 
-import 'package:flutter/cupertino.dart' show showCupertinoDialog;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -9,19 +7,14 @@ import 'package:my_flutter_template/core/app_bloc/app_bloc.dart';
 import 'package:my_flutter_template/core/local_source/local_source.dart';
 import 'package:my_flutter_template/core/theme/app_palette.dart';
 import 'package:my_flutter_template/core/widgets/dash_ui.dart' show asInt;
-import 'package:my_flutter_template/core/widgets/hero_grid_painter.dart';
-import 'package:my_flutter_template/core/widgets/swords_icon.dart';
 import 'package:my_flutter_template/features/home/presentation/pages/home/widgets/payment_screen.dart'
     show TarifRejasiScreen;
 import 'package:my_flutter_template/features/home/presentation/widgets/notifications_popup.dart';
 import 'package:my_flutter_template/features/home_dashboard/data/models/home_dashboard_model.dart';
 import 'package:my_flutter_template/features/home_dashboard/domain/usecases/get_home_dashboard_usecase.dart';
-import 'package:my_flutter_template/features/liga/liga_api.dart';
 import 'package:my_flutter_template/features/main/presentation/bloc/main_bloc.dart';
 import 'package:my_flutter_template/features/main/presentation/widgets/custom_bottom_appbar.dart'
     show kMainNavBarHeight;
-import 'package:my_flutter_template/features/main/presentation/widgets/quich_math_feature.dart'
-    show QuickMathDialog;
 import 'package:my_flutter_template/features/rewards/rewards_api.dart';
 import 'package:my_flutter_template/features/subject/data/models/topic_model.dart';
 import 'package:my_flutter_template/features/subject/presentation/widget/topic_card.dart'
@@ -47,8 +40,11 @@ const double _kRadius = 22;
 const double _kSide = 20;
 const double _kGap = 10;
 
-/// Bento qismining balandligi (Battle | Liga + Bugungi maqsad).
-const double _kBentoHeight = 172;
+/// Bento qismining balandligi (Battle | Kurslar + Diagnostika).
+const double _kBentoHeight = 184;
+
+/// Qora hero balandligi (status bar'siz).
+const double _kHeroHeight = 340;
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -59,13 +55,13 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   late Future<HomeDashboardModel?> _dashboardFuture;
-  late Future<Map<String, dynamic>?> _ligaFuture;
+  late Future<Map<String, dynamic>?> _dailyFuture;
 
   @override
   void initState() {
     super.initState();
     _dashboardFuture = _loadDashboard();
-    _ligaFuture = _loadLiga();
+    _dailyFuture = _loadDaily();
     GolStore.refresh();
   }
 
@@ -75,9 +71,10 @@ class _HomePageState extends State<HomePage> {
     return result.fold((_) => null, (data) => data);
   }
 
-  Future<Map<String, dynamic>?> _loadLiga() async {
+  /// Kunlik mukofot holati (faqat o'quvchi uchun; boshqalarda null)
+  Future<Map<String, dynamic>?> _loadDaily() async {
     try {
-      return await LigaApi.current();
+      return await RewardsApi.dailyStatus();
     } catch (_) {
       return null;
     }
@@ -87,7 +84,7 @@ class _HomePageState extends State<HomePage> {
     HapticFeedback.lightImpact();
     setState(() {
       _dashboardFuture = _loadDashboard();
-      _ligaFuture = _loadLiga();
+      _dailyFuture = _loadDaily();
     });
     GolStore.refresh();
     TariffService.load(locale: context.read<AppBloc>().state.appLocale ?? 'uz');
@@ -117,16 +114,6 @@ class _HomePageState extends State<HomePage> {
     HapticFeedback.lightImpact();
     Navigator.of(mainRootNavigatorKey.currentContext!).push(
       MaterialPageRoute(builder: (_) => const TarifRejasiScreen()),
-    );
-  }
-
-  /// Suzuvchi f(x) tugmasi bosh sahifada yashirin — shu plitka uning o'rnida.
-  void _openQuickMath() {
-    HapticFeedback.lightImpact();
-    showCupertinoDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (_) => const QuickMathDialog(),
     );
   }
 
@@ -187,6 +174,8 @@ class _HomePageState extends State<HomePage> {
       'new': 'Yangi',
       'liga': 'Liga',
       'ligaJoin': "Qo'shiling",
+      'ligaSub': 'Eng yaxshi natijalar uchun raqobatlash',
+      'ligaView': "Ko'rish",
       'points': 'ball',
       'goal': 'Bugungi maqsad',
       'problems': 'masala',
@@ -203,6 +192,22 @@ class _HomePageState extends State<HomePage> {
       'until': 'gacha',
       'extend': 'Uzaytirish',
       'choose': 'Tarif tanlash',
+      'coursesLabel': 'Barcha fanlar',
+      'open': 'Ochish',
+      'diagLabel': 'Bilimni tekshiring',
+      'diagMeta': 'Darajani aniqlang',
+      'myResults': 'Mening natijalarim',
+      'resultsSub': "Barcha fanlar bo'yicha",
+      'topics': 'Mavzular',
+      'solved': 'Masalalar',
+      'avgScore': "O'rtacha natija",
+      'dailyReward': 'Kunlik mukofot',
+      'dayN': '-kun',
+      'dailySub': 'Har kuni kirib, +1 gol oling',
+      'streakIn': 'Ketma-ket kirish',
+      'leftDays': 'Yana {n} kun',
+      'giftToday': "Sovg'a bugun!",
+      'gol': 'gol',
       'loadFailed': 'Yuklanmadi',
       'loadFailedSub': "Internetni tekshirib, qayta urinib ko'ring",
       'retry': 'Qayta urinish',
@@ -222,6 +227,8 @@ class _HomePageState extends State<HomePage> {
       'new': 'Новое',
       'liga': 'Лига',
       'ligaJoin': 'Присоединяйтесь',
+      'ligaSub': 'Соревнуйтесь за лучшие результаты',
+      'ligaView': 'Смотреть',
       'points': 'балл',
       'goal': 'Цель на сегодня',
       'problems': 'задач',
@@ -238,6 +245,22 @@ class _HomePageState extends State<HomePage> {
       'until': 'до',
       'extend': 'Продлить',
       'choose': 'Выбрать тариф',
+      'coursesLabel': 'Все предметы',
+      'open': 'Открыть',
+      'diagLabel': 'Проверьте знания',
+      'diagMeta': 'Узнайте уровень',
+      'myResults': 'Мои результаты',
+      'resultsSub': 'По всем предметам',
+      'topics': 'Темы',
+      'solved': 'Задачи',
+      'avgScore': 'Средний результат',
+      'dailyReward': 'Ежедневная награда',
+      'dayN': '-й день',
+      'dailySub': 'Заходите каждый день и получайте +1 гол',
+      'streakIn': 'Вход подряд',
+      'leftDays': 'Ещё {n} дн.',
+      'giftToday': 'Подарок сегодня!',
+      'gol': 'гол',
       'loadFailed': 'Не загружено',
       'loadFailedSub': 'Проверьте интернет и попробуйте снова',
       'retry': 'Повторить',
@@ -246,9 +269,7 @@ class _HomePageState extends State<HomePage> {
   }
 
   // ---------------------------------------------------------------------------
-  // Sahifa: hamma narsa bitta ekranga sig'adi (aylantirish yo'q).
-  // Faqat juda past ekranlarda bento eng kichik o'lchamida qolib,
-  // sahifa aylantiriladigan bo'ladi.
+  // Sahifa: hero, bento, tarif, natijalar va kunlik mukofot (aylantiriladi).
   // ---------------------------------------------------------------------------
   @override
   Widget build(BuildContext context) {
@@ -280,14 +301,12 @@ class _HomePageState extends State<HomePage> {
                       parent: ClampingScrollPhysics(),
                     ),
                     slivers: [
-                      SliverFillRemaining(
-                        hasScrollBody: false,
+                      SliverToBoxAdapter(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            // Ortiqcha bo'sh joyni hero oladi — pastdagi
-                            // kartalar doim o'z tabiiy o'lchamida qoladi.
-                            Expanded(
+                            SizedBox(
+                              height: viewPadding.top + _kHeroHeight,
                               child: _buildHero(locale, data, viewPadding.top),
                             ),
                             Padding(
@@ -295,19 +314,20 @@ class _HomePageState extends State<HomePage> {
                                 _kSide,
                                 0,
                                 _kSide,
-                                navHeight + 12,
+                                navHeight + 16,
                               ),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
                                   SizedBox(
                                     height: _kBentoHeight,
-                                    child: _buildBento(locale, data?.header),
+                                    child: _buildBento(locale, data),
                                   ),
                                   const SizedBox(height: _kGap),
-                                  _buildQuickActions(locale),
-                                  const SizedBox(height: _kGap),
                                   _buildTariffTile(locale),
+                                  const SizedBox(height: 16),
+                                  _buildResults(locale, data?.stats),
+                                  _buildDailyReward(locale),
                                 ],
                               ),
                             ),
@@ -357,9 +377,6 @@ class _HomePageState extends State<HomePage> {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          const Positioned.fill(
-            child: CustomPaint(painter: HeroGridPainter()),
-          ),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -395,7 +412,7 @@ class _HomePageState extends State<HomePage> {
                         ],
                       ),
                     ),
-                    _streakChip(header?.streakDays ?? 0),
+                    _coinChip(header?.coin ?? 0),
                     const SizedBox(width: 4),
                     _bellButton(locale),
                   ],
@@ -517,7 +534,19 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  Widget _streakChip(int days) {
+  /// Son: 12450 → "12 450"
+  String _formatNumber(int value) {
+    final digits = value.abs().toString();
+    final buf = StringBuffer(value < 0 ? '-' : '');
+    for (var i = 0; i < digits.length; i++) {
+      if (i > 0 && (digits.length - i) % 3 == 0) buf.write('\u202F');
+      buf.write(digits[i]);
+    }
+    return buf.toString();
+  }
+
+  /// Tanga soni (hero'da, qo'ng'iroqcha yonida)
+  Widget _coinChip(int coins) {
     return Container(
       height: 42,
       padding: const EdgeInsets.symmetric(horizontal: 14),
@@ -530,13 +559,13 @@ class _HomePageState extends State<HomePage> {
         mainAxisSize: MainAxisSize.min,
         children: [
           const Icon(
-            Icons.local_fire_department_rounded,
+            Icons.monetization_on_rounded,
             size: 21,
-            color: _kAccent,
+            color: Color(0xFFFFC23A),
           ),
-          const SizedBox(width: 5),
+          const SizedBox(width: 6),
           Text(
-            '$days',
+            _formatNumber(coins),
             style: const TextStyle(
               fontSize: 17,
               fontWeight: FontWeight.w700,
@@ -602,22 +631,22 @@ class _HomePageState extends State<HomePage> {
   }
 
   // ---------------------------------------------------------------------------
-  // BENTO: Battle (katta qora) + Liga + Bugungi maqsad.
+  // BENTO: Liga (katta qora) + Kurslar + Diagnostika.
   // Bo'sh qolgan balandlikni to'liq egallaydi.
   // ---------------------------------------------------------------------------
-  Widget _buildBento(String locale, HomeHeaderModel? header) {
+  Widget _buildBento(String locale, HomeDashboardModel? data) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Expanded(child: _battleTile(locale)),
+        Expanded(child: _ligaTile(locale)),
         const SizedBox(width: _kGap),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(child: _ligaTile(locale)),
+              Expanded(child: _coursesTile(locale, data?.stats)),
               const SizedBox(height: _kGap),
-              Expanded(child: _goalTile(locale, header)),
+              Expanded(child: _diagnosticsTile(locale)),
             ],
           ),
         ),
@@ -625,169 +654,431 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  Widget _battleTile(String locale) {
+  Widget _ligaTile(String locale) {
     return _tile(
       color: _kMidnight,
       side: AppPalette.darkTileSide,
-      onTap: () => _pushRoute(Routes.battle),
-      padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      onTap: () => _pushRoute(Routes.liga),
+      padding: EdgeInsets.zero,
+      child: Stack(
+        fit: StackFit.expand,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SwordsIcon(size: 32, color: _kWhite),
-              const Spacer(),
-              _badge(_t(locale, 'new'), _kAccent, _kWhite),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            _t(locale, 'battle'),
-            style: const TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.w800,
-              color: _kWhite,
-              letterSpacing: -0.6,
-              height: 1.15,
+          // Pastki o'ngdagi shohsupa + toj (yorug'lik bilan)
+          Positioned(
+            right: -14,
+            bottom: -12,
+            width: 92,
+            child: IgnorePointer(
+              child: Image.asset(
+                'assets/images/liga_podium.webp',
+                fit: BoxFit.contain,
+              ),
             ),
           ),
-          Text(
-            _t(locale, 'battleSub'),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 12.5,
-              color: _kWhite.withOpacity(0.65),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Image.asset(
+                      'assets/images/liga_trophy.webp',
+                      height: 34,
+                      fit: BoxFit.contain,
+                    ),
+                    const Spacer(),
+                    _badge(_t(locale, 'new'), _kAccent, _kWhite),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  _t(locale, 'liga'),
+                  style: const TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.w800,
+                    color: _kWhite,
+                    letterSpacing: -0.6,
+                    height: 1.15,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  _t(locale, 'ligaSub'),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 12,
+                    height: 1.3,
+                    color: _kWhite.withOpacity(0.7),
+                  ),
+                ),
+                const Spacer(),
+                Material(
+                  color: _kWhite,
+                  shape: const StadiumBorder(),
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    onTap: () => _pushRoute(Routes.liga),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(14, 7, 11, 7),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            _t(locale, 'ligaView'),
+                            style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: _kInk,
+                            ),
+                          ),
+                          const SizedBox(width: 5),
+                          const Icon(
+                            Icons.arrow_forward_rounded,
+                            size: 16,
+                            color: _kInk,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
-          ),
-          const Spacer(),
-          _pillButton(
-            label: _t(locale, 'battleStart'),
-            onTap: () => _pushRoute(Routes.battle),
-            background: _kWhite,
-            foreground: _kInk,
           ),
         ],
       ),
     );
   }
 
-  Widget _ligaTile(String locale) {
+  // ---------------------------------------------------------------------------
+  // Bento o'ng ustuni: Kurslar va Diagnostika (Liga plitkasi uslubida)
+  // ---------------------------------------------------------------------------
+  Widget _infoTile({
+    required String label,
+    required String title,
+    required String meta,
+    required IconData icon,
+    required VoidCallback onTap,
+  }) {
     return _tile(
-      onTap: () => _pushRoute(Routes.liga),
-      child: FutureBuilder<Map<String, dynamic>?>(
-        future: _ligaFuture,
-        builder: (context, snapshot) {
-          final data = snapshot.data;
-          final joined = data?['joined'] == true;
-          final rank =
-              joined && data?['rank'] != null ? asInt(data!['rank']) : null;
-          final points = joined ? asInt(data!['points']) : null;
-          final loading = snapshot.connectionState == ConnectionState.waiting;
+      onTap: onTap,
+      padding: const EdgeInsets.fromLTRB(16, 8, 12, 8),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                _label(label),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    title,
+                    style: TextStyle(
+                      fontSize: 21,
+                      fontWeight: FontWeight.w800,
+                      color: _kText,
+                      letterSpacing: -0.6,
+                      height: 1.15,
+                    ),
+                  ),
+                ),
+                Text(
+                  meta,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: _kAccent,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 6),
+          Icon(icon, size: 28, color: _kText),
+        ],
+      ),
+    );
+  }
 
-          return Row(
+  Widget _coursesTile(String locale, HomeStatsModel? stats) {
+    final chapters = stats?.chapterCount ?? 0;
+    return _infoTile(
+      label: _t(locale, 'coursesLabel'),
+      title: _t(locale, 'courses'),
+      meta: chapters > 0
+          ? '$chapters ${_t(locale, 'chapter')}'
+          : _t(locale, 'open'),
+      icon: Icons.menu_book_outlined,
+      onTap: () => _switchMainPage(MainPages.subjects),
+    );
+  }
+
+  Widget _diagnosticsTile(String locale) {
+    return _infoTile(
+      label: _t(locale, 'diagLabel'),
+      title: _t(locale, 'diagnostics'),
+      meta: _t(locale, 'diagMeta'),
+      icon: Icons.track_changes_rounded,
+      onTap: () => _switchMainPage(MainPages.diagnostics),
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // Bo'lim sarlavhasi
+  // ---------------------------------------------------------------------------
+  Widget _sectionTitle(String text, {Widget? trailing}) {
+    return Padding(
+      padding: const EdgeInsets.only(left: 2, bottom: 10),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              text,
+              style: TextStyle(
+                fontSize: 21,
+                fontWeight: FontWeight.w900,
+                color: _kText,
+                letterSpacing: -0.5,
+              ),
+            ),
+          ),
+          if (trailing != null) trailing,
+        ],
+      ),
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // Mening natijalarim: chapda o'rtacha natija doirasi, o'ngda mavzular va masalalar
+  // ---------------------------------------------------------------------------
+  Widget _buildResults(String locale, HomeStatsModel? stats) {
+    final avg = (stats?.averageScorePercent ?? 0).round().clamp(0, 100);
+    final dark = AppPalette.isDark;
+    void open() => _switchMainPage(MainPages.subjects);
+
+    Widget row({
+      required IconData icon,
+      required Color iconBg,
+      required String value,
+      required String caption,
+    }) {
+      return InkWell(
+        onTap: open,
+        borderRadius: BorderRadius.circular(16),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          child: Row(
             children: [
+              Container(
+                width: 46,
+                height: 46,
+                decoration: BoxDecoration(
+                  color: iconBg,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(icon, size: 22, color: _kAccent),
+              ),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    _label(_t(locale, 'liga')),
                     FittedBox(
                       fit: BoxFit.scaleDown,
                       alignment: Alignment.centerLeft,
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.baseline,
-                        textBaseline: TextBaseline.alphabetic,
-                        children: [
-                          Text(
-                            loading ? '…' : (rank != null ? '#$rank' : '—'),
-                            style: TextStyle(
-                              fontSize: 32,
-                              fontWeight: FontWeight.w800,
-                              color: _kText,
-                              letterSpacing: -1,
-                              height: 1.15,
-                              fontFeatures: const [FontFeature.tabularFigures()],
-                            ),
-                          ),
-                          if (!loading) ...[
-                            const SizedBox(width: 6),
-                            Text(
-                              rank != null
-                                  ? '$points ${_t(locale, 'points')}'
-                                  : _t(locale, 'ligaJoin'),
-                              style: TextStyle(
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.w700,
-                                color: _kAccent,
-                              ),
-                            ),
-                          ],
-                        ],
+                      child: Text(
+                        value,
+                        style: TextStyle(
+                          fontSize: 21,
+                          fontWeight: FontWeight.w900,
+                          color: _kText,
+                          letterSpacing: -0.6,
+                          height: 1.15,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                    ),
+                    Text(
+                      caption,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                        color: _kMuted,
                       ),
                     ),
                   ],
                 ),
               ),
-              Icon(
-                Icons.emoji_events_outlined,
-                size: 30,
-                color: _kText,
-              ),
+              Icon(Icons.chevron_right_rounded,
+                  size: 22, color: _kMuted.withOpacity(0.8)),
             ],
-          );
-        },
-      ),
-    );
-  }
-
-  Widget _goalTile(String locale, HomeHeaderModel? header) {
-    final done = header?.dailyDone ?? 0;
-    final target = header?.dailyTarget ?? 5;
-    final dots = math.min(target, 7);
-    final lit = math.min(done, dots);
+          ),
+        ),
+      );
+    }
 
     return _tile(
-      onTap: () => _switchMainPage(MainPages.subjects),
+      onTap: open,
+      padding: const EdgeInsets.all(10),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _label(_t(locale, 'goal')),
-          const SizedBox(height: 4),
-          Row(
-            children: [
-              Expanded(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    '$done/$target ${_t(locale, 'problems')}',
-                    style: TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w800,
-                      color: _kText,
-                      letterSpacing: -0.3,
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
+          // Sarlavha karta ichida ("Kunlik mukofot" kabi)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(6, 4, 4, 12),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        _t(locale, 'myResults'),
+                        style: TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w900,
+                          color: _kText,
+                          letterSpacing: -0.4,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        _t(locale, 'resultsSub'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w500,
+                          color: _kMuted,
+                        ),
+                      ),
+                    ],
                   ),
+                ),
+                Container(
+                  width: 34,
+                  height: 34,
+                  decoration: BoxDecoration(
+                    color: AppPalette.isDark
+                        ? const Color(0xFF2A1C16)
+                        : const Color(0xFFFFEEE6),
+                    borderRadius: BorderRadius.circular(11),
+                  ),
+                  child: const Icon(Icons.insights_rounded,
+                      size: 19, color: _kAccent),
+                ),
+              ],
+            ),
+          ),
+          IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Chap: o'rtacha natija (och to'q sariq panel)
+            Expanded(
+              flex: 9,
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(8, 16, 8, 14),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(18),
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: dark
+                        ? const [Color(0xFF2A1C16), Color(0xFF21160F)]
+                        : const [Color(0xFFFFF4EE), Color(0xFFFFEBE0)],
+                  ),
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    SizedBox(
+                      width: 92,
+                      height: 92,
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          CircularProgressIndicator(
+                            value: avg / 100,
+                            strokeWidth: 9,
+                            strokeCap: StrokeCap.round,
+                            backgroundColor: dark
+                                ? _kWhite.withOpacity(0.10)
+                                : _kWhite,
+                            valueColor:
+                                const AlwaysStoppedAnimation<Color>(_kAccent),
+                          ),
+                          Center(
+                            child: Text(
+                              stats == null ? '—' : '$avg%',
+                              style: TextStyle(
+                                fontSize: 24,
+                                fontWeight: FontWeight.w900,
+                                color: _kText,
+                                letterSpacing: -0.8,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        _t(locale, 'avgScore'),
+                        style: const TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w600,
+                          color: _kMuted,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(width: 6),
-              for (var i = 0; i < dots; i++)
-                Container(
-                  width: 7,
-                  height: 7,
-                  margin: EdgeInsets.only(left: i == 0 ? 0 : 4),
-                  decoration: BoxDecoration(
-                    color: i < lit ? _kAccent : _kTrack,
-                    shape: BoxShape.circle,
+            ),
+            const SizedBox(width: 12),
+            // O'ng: mavzular va masalalar
+            Expanded(
+              flex: 11,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  row(
+                    icon: Icons.menu_book_rounded,
+                    iconBg: dark
+                        ? const Color(0xFF2A1C16)
+                        : const Color(0xFFFFEEE6),
+                    value: stats == null
+                        ? '—'
+                        : '${stats.completedTopicCount}/${stats.topicCount}',
+                    caption: _t(locale, 'topics'),
                   ),
-                ),
-            ],
+                  Divider(height: 1, thickness: 1, color: AppPalette.hairline),
+                  row(
+                    icon: Icons.check_rounded,
+                    iconBg: AppPalette.iconBg,
+                    value: stats == null
+                        ? '—'
+                        : _formatNumber(stats.solvedQuestionsCount),
+                    caption: _t(locale, 'solved'),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
           ),
         ],
       ),
@@ -795,64 +1086,99 @@ class _HomePageState extends State<HomePage> {
   }
 
   // ---------------------------------------------------------------------------
-  // Tezkor tugmalar: 4 ta kichik plitka
+  // Kunlik mukofot: chapda ketma-ket kunlar (qora panel), o'ngda 7 kunlik yo'l
   // ---------------------------------------------------------------------------
-  Widget _buildQuickActions(String locale) {
-    final items = <(Widget, String, VoidCallback)>[
-      (
-        Icon(Icons.menu_book_outlined, size: 26, color: _kText),
-        _t(locale, 'courses'),
-        () => _switchMainPage(MainPages.subjects),
-      ),
-      (
-        Icon(Icons.track_changes_rounded, size: 26, color: _kText),
-        _t(locale, 'diagnostics'),
-        () => _switchMainPage(MainPages.diagnostics),
-      ),
-      (
-        Icon(Icons.calculate_outlined, size: 26, color: _kText),
-        _t(locale, 'calculator'),
-        () => _pushRoute(Routes.calculator),
-      ),
-      (
-        Text(
-          'f(x)',
-          style: TextStyle(
-            fontSize: 20,
-            fontStyle: FontStyle.italic,
-            fontWeight: FontWeight.w500,
-            color: _kText,
-            fontFamily: 'serif',
-            height: 1.1,
-          ),
-        ),
-        _t(locale, 'quickMath'),
-        _openQuickMath,
-      ),
-    ];
+  Widget _buildDailyReward(String locale) {
+    return FutureBuilder<Map<String, dynamic>?>(
+      future: _dailyFuture,
+      builder: (context, snapshot) {
+        final data = snapshot.data;
+        final days = (data?['days'] as List?)
+                ?.whereType<Map>()
+                .map((e) => Map<String, dynamic>.from(e))
+                .toList() ??
+            const <Map<String, dynamic>>[];
+        // O'quvchi bo'lmasa yoki yuklanmasa — bo'lim ko'rsatilmaydi
+        if (days.isEmpty) return const SizedBox.shrink();
+        final todayDay = asInt(data!['today_day']);
+        final claimedUntil = days.lastIndexWhere((d) => d['state'] == 'claimed');
+        final left = days.length - todayDay;
 
-    return Row(
-      children: [
-        for (var i = 0; i < items.length; i++) ...[
-          if (i > 0) const SizedBox(width: _kGap),
-          Expanded(
-            child: _tile(
-              onTap: items[i].$3,
-              padding: const EdgeInsets.fromLTRB(4, 16, 4, 13),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
+        return Padding(
+          padding: const EdgeInsets.only(top: _kGap),
+          child: _tile(
+            onTap: () => HapticFeedback.selectionClick(),
+            padding: const EdgeInsets.all(10),
+            child: IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  SizedBox(height: 28, child: Center(child: items[i].$1)),
-                  const SizedBox(height: 9),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      items[i].$2,
-                      maxLines: 1,
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: _kText,
+                  _dailyStreakPanel(locale, todayDay),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(0, 4, 2, 2),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      alignment: Alignment.centerLeft,
+                                      child: Text(
+                                        _t(locale, 'dailyReward'),
+                                        style: TextStyle(
+                                          fontSize: 17,
+                                          fontWeight: FontWeight.w900,
+                                          color: _kText,
+                                          letterSpacing: -0.4,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      _t(locale, 'dailySub'),
+                                      maxLines: 2,
+                                      style: const TextStyle(
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w500,
+                                        color: _kMuted,
+                                        height: 1.25,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              _giftPill(locale, left),
+                            ],
+                          ),
+                          const Spacer(),
+                          const SizedBox(height: 12),
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              for (var i = 0; i < days.length; i++)
+                                Expanded(
+                                  child: _dayStep(
+                                    locale,
+                                    days[i],
+                                    index: i,
+                                    count: days.length,
+                                    claimedUntil: claimedUntil,
+                                    isToday:
+                                        asInt(days[i]['day']) == todayDay,
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ],
                       ),
                     ),
                   ),
@@ -860,7 +1186,244 @@ class _HomePageState extends State<HomePage> {
               ),
             ),
           ),
+        );
+      },
+    );
+  }
+
+  /// Chap qora panel: gol belgisi, "N-kun", "Ketma-ket kirish"
+  Widget _dailyStreakPanel(String locale, int todayDay) {
+    return Container(
+      width: 104,
+      decoration: BoxDecoration(
+        color: _kMidnight,
+        borderRadius: BorderRadius.circular(18),
+        border: AppPalette.isDark
+            ? Border.all(color: _kWhite.withOpacity(0.08))
+            : null,
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Stack(
+        children: [
+          // Pastdan iliq to'q sariq nur
+          Positioned(
+            left: -30,
+            right: -30,
+            bottom: -70,
+            child: IgnorePointer(
+              child: Container(
+                height: 130,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: RadialGradient(colors: [
+                    _kAccent.withOpacity(0.45),
+                    _kAccent.withOpacity(0),
+                  ]),
+                ),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(6, 14, 6, 12),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Container(
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(
+                        color: _kAccent.withOpacity(0.55),
+                        blurRadius: 18,
+                      ),
+                    ],
+                  ),
+                  child: const Icon(
+                    Icons.sports_soccer_rounded,
+                    size: 34,
+                    color: _kAccent,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    '$todayDay${_t(locale, 'dayN')}',
+                    style: const TextStyle(
+                      fontSize: 26,
+                      fontWeight: FontWeight.w900,
+                      color: _kWhite,
+                      letterSpacing: -0.8,
+                      height: 1.1,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 2),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    _t(locale, 'streakIn'),
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: _kWhite.withOpacity(0.65),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
         ],
+      ),
+    );
+  }
+
+  /// "🎁 Yana N kun" — 7-kundagi sovg'agacha
+  Widget _giftPill(String locale, int left) {
+    final text = left <= 0
+        ? _t(locale, 'giftToday')
+        : _t(locale, 'leftDays').replaceAll('{n}', '$left');
+    return Container(
+      padding: const EdgeInsets.fromLTRB(8, 6, 10, 6),
+      decoration: BoxDecoration(
+        color: AppPalette.isDark
+            ? const Color(0xFF2A1C16)
+            : const Color(0xFFFFEEE6),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.card_giftcard_rounded, size: 15, color: _kAccent),
+          const SizedBox(width: 5),
+          Text(
+            text,
+            style: const TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.w800,
+              color: _kAccent,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Yo'ldagi bitta kun: doira (✓ / bugun / qulf / sovg'a) + ulovchi chiziq + nom
+  Widget _dayStep(
+    String locale,
+    Map<String, dynamic> day, {
+    required int index,
+    required int count,
+    required int claimedUntil,
+    required bool isToday,
+  }) {
+    final n = asInt(day['day']);
+    final claimed = day['state'] == 'claimed';
+    final isLast = index == count - 1;
+    const size = 26.0;
+
+    Color lineColor(bool done) => done ? _kAccent : _kTrack;
+
+    final Widget circle;
+    if (isToday) {
+      circle = Container(
+        width: size + 4,
+        height: size + 4,
+        decoration: BoxDecoration(
+          color: _kAccent,
+          shape: BoxShape.circle,
+          border: Border.all(color: _kAccent.withOpacity(0.25), width: 4),
+          boxShadow: [
+            BoxShadow(color: _kAccent.withOpacity(0.35), blurRadius: 8),
+          ],
+        ),
+        child: Center(
+          child: Container(
+            width: 8,
+            height: 8,
+            decoration:
+                const BoxDecoration(color: _kWhite, shape: BoxShape.circle),
+          ),
+        ),
+      );
+    } else if (claimed) {
+      circle = Container(
+        width: size,
+        height: size,
+        decoration:
+            const BoxDecoration(color: _kAccent, shape: BoxShape.circle),
+        child: const Icon(Icons.check_rounded, size: 16, color: _kWhite),
+      );
+    } else if (isLast) {
+      circle = Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          color: AppPalette.isDark
+              ? const Color(0xFF2A1C16)
+              : const Color(0xFFFFEEE6),
+          shape: BoxShape.circle,
+        ),
+        child: const Icon(Icons.card_giftcard_rounded,
+            size: 15, color: _kAccent),
+      );
+    } else {
+      circle = Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          color: AppPalette.iconBg,
+          shape: BoxShape.circle,
+        ),
+        child: Icon(Icons.lock_rounded,
+            size: 13, color: _kMuted.withOpacity(0.9)),
+      );
+    }
+
+    return Column(
+      children: [
+        SizedBox(
+          height: size + 6,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Container(
+                      height: 3,
+                      color: index == 0
+                          ? Colors.transparent
+                          : lineColor(index <= claimedUntil),
+                    ),
+                  ),
+                  Expanded(
+                    child: Container(
+                      height: 3,
+                      color: isLast
+                          ? Colors.transparent
+                          : lineColor(index < claimedUntil),
+                    ),
+                  ),
+                ],
+              ),
+              circle,
+            ],
+          ),
+        ),
+        const SizedBox(height: 5),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            '$n${_t(locale, 'dayN')}',
+            style: TextStyle(
+              fontSize: 10.5,
+              fontWeight: isToday ? FontWeight.w900 : FontWeight.w600,
+              color: isToday ? _kText : _kMuted,
+            ),
+          ),
+        ),
       ],
     );
   }
