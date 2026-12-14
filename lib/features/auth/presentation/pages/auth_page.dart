@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
 import 'package:flutter/services.dart';
-import 'package:mask_text_input_formatter/mask_text_input_formatter.dart';
+import '../widgets/uz_phone_formatter.dart';
 import '../../../../core/app_bloc/app_bloc.dart';
 import '../../../../core/device/device_widgets.dart';
 import '../../../../core/local_source/local_source.dart';
@@ -44,10 +44,7 @@ class _AuthPageState extends State<AuthPage> with AuthPageMixin {
   late final TextEditingController passwordController;
   late final TextEditingController fullNameController;
 
-  final textInputFormatter = MaskTextInputFormatter(
-    mask: "(##) ###-##-##",
-    filter: {"#": RegExp(r'[0-9]')},
-  );
+  final textInputFormatter = UzPhoneFormatter();
 
   String selectedAuthType = 'login';
   String? selectedRole;
@@ -118,7 +115,10 @@ class _AuthPageState extends State<AuthPage> with AuthPageMixin {
 
   Future<void> setPhonePassword() async {
     final localSource = sl<LocalSource>();
-    phoneController.text = localSource.getPhoneNumber() ?? '';
+    // Saqlangan raqam turli ko'rinishda bo'lishi mumkin ("900651401",
+    // "998900651401", "(90) 065-14-01") — maydon niqobiga keltiramiz,
+    // aks holda "Tizimga kirish" tugmasi o'chiq qolardi.
+    phoneController.text = UzPhoneFormatter.format(localSource.getPhoneNumber());
     passwordController.text = localSource.getUserPassword() ?? '';
   }
 
@@ -176,7 +176,8 @@ class _AuthPageState extends State<AuthPage> with AuthPageMixin {
       context.read<AuthBloc>().add(
             AuthLoginEvent(
               phoneNumber: phoneController.text,
-              password: passwordController.text,
+              // Nusxa olinganda qo'shilib qoladigan bo'sh joylar
+              password: passwordController.text.trim(),
             ),
           );
     } else {
@@ -779,15 +780,20 @@ class _AuthPageState extends State<AuthPage> with AuthPageMixin {
                       prefixText: "+998 ",
                       prefixStyle: _inputTextStyle,
                     ),
-                    inputFormatters: [
-                      FilteringTextInputFormatter.digitsOnly,
-                      textInputFormatter,
-                    ],
+                    inputFormatters: [textInputFormatter],
                     onChanged: (phone) {
                       setState(() {
                         _phoneError = null;
                       });
-                      if (phone.length == 14 && selectedAuthType == 'login') {
+                      // "998..." bilan boshlansa — foydalanuvchi raqamni davlat
+                      // kodi bilan to'liq yozayotgan bo'lishi mumkin
+                      // (+998 90 065 14 01). Parolga sakrab ketsak, raqamning
+                      // qolgan qismi parolga tushib, login "noto'g'ri" bo'lardi.
+                      // Davom etsa, UzPhoneFormatter 998 ni o'zi olib tashlaydi.
+                      final digits = phone.replaceAll(RegExp(r'\D'), '');
+                      if (phone.length == 14 &&
+                          !digits.startsWith('998') &&
+                          selectedAuthType == 'login') {
                         _passwordFocusNode.requestFocus();
                       }
                     },
@@ -836,6 +842,12 @@ class _AuthPageState extends State<AuthPage> with AuthPageMixin {
                       controller: passwordController,
                       focusNode: _passwordFocusNode,
                       obscureText: _obscurePassword,
+                      // Parol ko'rinadigan holatda ham klaviatura harflarni
+                      // avto-tuzatmasin / bosh harfga o'zgartirmasin
+                      autocorrect: false,
+                      enableSuggestions: false,
+                      textCapitalization: TextCapitalization.none,
+                      keyboardType: TextInputType.visiblePassword,
                       style: _inputTextStyle,
                       cursorColor: _kPrimary,
                       cursorWidth: 1.6,

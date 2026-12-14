@@ -229,22 +229,29 @@ class _AnnounceView extends StatelessWidget {
                         Row(
                           children: [
                             Expanded(
+                              flex: 2,
                               child: SizedBox(
                                 height: 50,
                                 child: TextButton(
                                   style: TextButton.styleFrom(
                                     backgroundColor: LigaColors.chip,
+                                    padding: const EdgeInsets.symmetric(horizontal: 8),
                                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                                   ),
                                   onPressed: () => Navigator.of(context).pop(),
-                                  child: Text(_t(locale, 'later'),
-                                      style: const TextStyle(fontWeight: FontWeight.w700, color: LigaColors.text)),
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: Text(_t(locale, 'later'),
+                                        maxLines: 1,
+                                        softWrap: false,
+                                        style: const TextStyle(fontWeight: FontWeight.w700, color: LigaColors.text)),
+                                  ),
                                 ),
                               ),
                             ),
                             const SizedBox(width: 10),
                             Expanded(
-                              flex: 3,
+                              flex: 4,
                               child: LigaButton(
                                 label: _t(locale, active ? 'join' : 'pay'),
                                 expand: true,

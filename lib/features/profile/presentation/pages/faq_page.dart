@@ -196,6 +196,7 @@ import 'package:http/http.dart' as http;
 import 'package:html/parser.dart' as html_parser;
 import 'package:my_flutter_template/core/app_bloc/app_bloc.dart';
 import 'package:my_flutter_template/core/local_source/local_source.dart';
+import 'package:my_flutter_template/core/theme/app_palette.dart';
 import 'package:my_flutter_template/features/profile/presentation/pages/chat_detail_page.dart';
 import 'package:my_flutter_template/injector_container.dart';
 import 'package:webview_flutter/webview_flutter.dart';
@@ -268,53 +269,66 @@ class SupportContactBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      top: false,
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          boxShadow: [
-            BoxShadow(color: Colors.black.withOpacity(0.06), blurRadius: 16, offset: const Offset(0, -4)),
-          ],
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(color: const Color(0xFFE8F0FF), borderRadius: BorderRadius.circular(14)),
-              child: const Icon(Icons.support_agent_rounded, color: Color(0xFF2563EB)),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
+    // Matn va tugma ustma-ust: uzun tugma matni (ru: "Написать администратору")
+    // yonma-yon turganda sarlavhani siqib, harflarni ustunga tushirib yuborardi.
+    return Container(
+      decoration: BoxDecoration(
+        color: AppPalette.surface,
+        border: Border(top: BorderSide(color: AppPalette.hairline)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
                 children: [
-                  Text(l10n.contactTitle,
-                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xFF0F1B3D))),
-                  const SizedBox(height: 2),
-                  Text(l10n.contactSubtitle,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 12, color: Color(0xFF5B6478))),
+                  Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(color: AppPalette.iconBg, borderRadius: BorderRadius.circular(14)),
+                    child: const Icon(Icons.support_agent_rounded, color: AppPalette.accent),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(l10n.contactTitle,
+                            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppPalette.text)),
+                        const SizedBox(height: 2),
+                        Text(l10n.contactSubtitle,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontSize: 12.5, color: AppPalette.muted)),
+                      ],
+                    ),
+                  ),
                 ],
               ),
-            ),
-            const SizedBox(width: 10),
-            ElevatedButton(
-              onPressed: () => _openSheet(context),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF2563EB),
-                foregroundColor: Colors.white,
-                elevation: 0,
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              const SizedBox(height: 12),
+              SizedBox(
+                height: 48,
+                child: ElevatedButton(
+                  onPressed: () => _openSheet(context),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppPalette.accent,
+                    foregroundColor: Colors.white,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  ),
+                  child: Text(l10n.contactButton,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
+                ),
               ),
-              child: Text(l10n.contactButton, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -324,7 +338,7 @@ class SupportContactBar extends StatelessWidget {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: AppPalette.surface,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
       builder: (_) => _SupportMessageSheet(l10n: l10n, parentContext: context),
     );
@@ -406,14 +420,14 @@ class _SupportMessageSheetState extends State<_SupportMessageSheet> {
             child: Container(
               width: 40,
               height: 5,
-              decoration: BoxDecoration(color: const Color(0xFFE2E8F0), borderRadius: BorderRadius.circular(3)),
+              decoration: BoxDecoration(color: AppPalette.track, borderRadius: BorderRadius.circular(3)),
             ),
           ),
           const SizedBox(height: 16),
           Text(l10n.contactButton,
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Color(0xFF0F1B3D))),
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppPalette.text)),
           const SizedBox(height: 4),
-          Text(l10n.contactSubtitle, style: const TextStyle(fontSize: 13, color: Color(0xFF5B6478))),
+          Text(l10n.contactSubtitle, style: const TextStyle(fontSize: 13, color: AppPalette.muted)),
           const SizedBox(height: 14),
           TextField(
             controller: _controller,
@@ -421,17 +435,24 @@ class _SupportMessageSheetState extends State<_SupportMessageSheet> {
             minLines: 3,
             maxLines: 6,
             textCapitalization: TextCapitalization.sentences,
+            style: TextStyle(color: AppPalette.text),
+            cursorColor: AppPalette.accent,
             decoration: InputDecoration(
               hintText: l10n.contactHint,
+              hintStyle: const TextStyle(color: AppPalette.muted),
               filled: true,
-              fillColor: const Color(0xFFF8FAFD),
+              fillColor: AppPalette.iconBg,
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(14),
-                borderSide: const BorderSide(color: Color(0xFFE3E8F1)),
+                borderSide: BorderSide(color: AppPalette.hairline),
               ),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(14),
-                borderSide: const BorderSide(color: Color(0xFFE3E8F1)),
+                borderSide: BorderSide(color: AppPalette.hairline),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: const BorderSide(color: AppPalette.accent),
               ),
             ),
           ),
@@ -445,7 +466,7 @@ class _SupportMessageSheetState extends State<_SupportMessageSheet> {
             child: ElevatedButton.icon(
               onPressed: _sending ? null : _send,
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF2563EB),
+                backgroundColor: AppPalette.accent,
                 foregroundColor: Colors.white,
                 elevation: 0,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
@@ -579,29 +600,37 @@ class _FAQPageState extends State<FAQPage> {
         final l10n = FAQLocalization(state.appLocale ?? 'uz');
 
         return Scaffold(
-          backgroundColor: Colors.grey[50],
+          backgroundColor: AppPalette.sheet,
           appBar: AppBar(
-            title: Text(l10n.title),
-            backgroundColor: Colors.white,
-            foregroundColor: Colors.black,
+            title: Text(l10n.title,
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppPalette.text)),
+            centerTitle: true,
+            backgroundColor: AppPalette.sheet,
+            foregroundColor: AppPalette.text,
+            surfaceTintColor: Colors.transparent,
             elevation: 0,
-            leading: const SizedBox.shrink(),
+            leading: Navigator.of(context).canPop()
+                ? IconButton(
+                    icon: Icon(Icons.arrow_back_rounded, color: AppPalette.text),
+                    onPressed: () => Navigator.of(context).maybePop(),
+                  )
+                : const SizedBox.shrink(),
           ),
           // Savollarda javob topilmasa — administrator bilan shaxsiy chat
           bottomNavigationBar: SupportContactBar(l10n: l10n),
           body: isLoading
-              ? const Center(child: CircularProgressIndicator())
+              ? const Center(child: CircularProgressIndicator(color: AppPalette.accent))
               : errorMessage != null
               ? Center(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(Icons.error_outline, size: 60, color: Colors.grey[400]),
+                const Icon(Icons.error_outline, size: 60, color: AppPalette.muted),
                 const SizedBox(height: 16),
                 Text(
                   errorMessage!,
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: Colors.grey[600]),
+                  style: const TextStyle(color: AppPalette.muted),
                 ),
                 const SizedBox(height: 16),
                 ElevatedButton(
@@ -621,10 +650,11 @@ class _FAQPageState extends State<FAQPage> {
               ? Center(
             child: Text(
               l10n.noQuestions,
-              style: TextStyle(color: Colors.grey[600]),
+              style: const TextStyle(color: AppPalette.muted),
             ),
           )
               : RefreshIndicator(
+            color: AppPalette.accent,
             onRefresh: fetchFAQs,
             child: ListView.builder(
               padding: const EdgeInsets.all(16),
@@ -683,15 +713,18 @@ class _FAQItemState extends State<FAQItem> {
 
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        color: AppPalette.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.fromBorderSide(AppPalette.darkTileSide),
+        boxShadow: AppPalette.isDark
+            ? null
+            : [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.05),
+                  blurRadius: 10,
+                  offset: const Offset(0, 2),
+                ),
+              ],
       ),
       child: Theme(
         data: Theme.of(context).copyWith(
@@ -704,18 +737,18 @@ class _FAQItemState extends State<FAQItem> {
           childrenPadding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
           title: Text(
             widget.faq.getQuestion(widget.locale),
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w600,
-              color: Colors.black87,
+              color: AppPalette.text,
             ),
           ),
           trailing: AnimatedRotation(
             turns: isExpanded ? 0.5 : 0,
             duration: const Duration(milliseconds: 200),
-            child: Icon(
+            child: const Icon(
               Icons.keyboard_arrow_down,
-              color: Colors.grey[600],
+              color: AppPalette.muted,
             ),
           ),
           onExpansionChanged: (expanded) {
@@ -728,8 +761,8 @@ class _FAQItemState extends State<FAQItem> {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: Colors.grey[50],
-                borderRadius: BorderRadius.circular(8),
+                color: AppPalette.iconBg,
+                borderRadius: BorderRadius.circular(12),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -738,7 +771,7 @@ class _FAQItemState extends State<FAQItem> {
                     _parseHtmlString(widget.faq.getAnswer(widget.locale)),
                     style: TextStyle(
                       fontSize: 14,
-                      color: Colors.grey[700],
+                      color: AppPalette.text.withOpacity(0.78),
                       height: 1.5,
                     ),
                   ),

@@ -1,7 +1,6 @@
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:my_flutter_template/app.dart';
 import 'package:my_flutter_template/core/app_bloc/app_bloc.dart';
-import 'package:my_flutter_template/services/geolocator_service.dart';
 import 'package:device_preview/device_preview.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -21,7 +20,6 @@ void main() async {
   await Hive.initFlutter();
   // Hive.registerAdapter(ItemModelAdapter());
   await di.init();
-  // await sl<GeoLocatorService>().init();
   // FlutterNativeSplash.remove();
   SystemChrome.setPreferredOrientations(
       [DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]);

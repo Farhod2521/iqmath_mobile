@@ -2523,6 +2523,10 @@ class _QuestionPageState extends State<QuestionPage> with QuestionMixin {
   final Map<int, FocusNode> _focusNodes = {};
   final Map<String, Uint8List> _imageCache = {};
   int? _activeFieldId;
+  /// Foydalanuvchi klaviaturani o'zi yopgan bo'lsa — savollar orasida yurganda
+  /// u avtomatik qayta ochilmaydi; faqat javob maydoni yoki pastdagi
+  /// klaviatura tugmasi bosilganda ochiladi.
+  bool _keyboardClosedByUser = false;
   final Set<int> _visitedQuestions = {};
   String? _currentLocale;
   Map<String, dynamic>? _lastCheckAnswerResponse;
@@ -2637,6 +2641,11 @@ class _QuestionPageState extends State<QuestionPage> with QuestionMixin {
 
     _focusNodes[id]!.addListener(() {
       if (_focusNodes[id]!.hasFocus) {
+        // Foydalanuvchi yopgan klaviatura o'z-o'zidan fokus bilan qayta ochilmasin
+        if (_keyboardClosedByUser) {
+          _focusNodes[id]!.unfocus();
+          return;
+        }
         setState(() {
           _activeFieldId = id;
         });
@@ -2664,12 +2673,19 @@ class _QuestionPageState extends State<QuestionPage> with QuestionMixin {
     FocusScope.of(context).unfocus();
   }
 
+  /// "Yopish" tugmasi yoki bo'sh joyga bosish — klaviatura yopiq qoladi.
+  void _closeKeyboardByUser() {
+    _keyboardClosedByUser = true;
+    _hideKeyboard();
+  }
+
   void _showKeyboard(int id) {
     for (var focusNode in _focusNodes.values) {
       focusNode.unfocus();
     }
 
     setState(() {
+      _keyboardClosedByUser = false;
       _activeFieldId = id;
     });
 
@@ -2791,7 +2807,7 @@ class _QuestionPageState extends State<QuestionPage> with QuestionMixin {
       padding: const EdgeInsets.symmetric(horizontal: 8),
       alignment: Alignment.centerRight,
       child: TextButton.icon(
-        onPressed: _hideKeyboard,
+        onPressed: _closeKeyboardByUser,
         icon: const Icon(Icons.keyboard_hide_rounded, size: 20, color: Color(0xFF1C1C1E)),
         label: Text(
           locale == 'ru' ? 'Скрыть' : 'Yopish',
@@ -2805,11 +2821,11 @@ class _QuestionPageState extends State<QuestionPage> with QuestionMixin {
   Widget _keyboardOpenBar(String? locale) {
     return Container(
       color: Colors.white,
-      padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
       child: SizedBox(
         width: double.infinity,
         child: OutlinedButton.icon(
-          onPressed: _activateFirstField,
+          onPressed: () => _activateFirstField(force: true),
           icon: const Icon(Icons.keyboard_rounded, size: 20),
           label: Text(locale == 'ru' ? 'Открыть клавиатуру' : 'Klaviaturani ochish'),
           style: OutlinedButton.styleFrom(
@@ -2823,7 +2839,9 @@ class _QuestionPageState extends State<QuestionPage> with QuestionMixin {
     );
   }
 
-  void _activateFirstField() {
+  /// [force] — foydalanuvchi klaviatura tugmasini o'zi bosgan; aks holda
+  /// (savollar orasida yurish) klaviatura yopilgan bo'lsa, yopiq qoladi.
+  void _activateFirstField({bool force = false}) {
     if (!mounted || _questions.isEmpty) return;
 
     final currentQuestion = _questions[_currentQuestionIndex];
@@ -2846,6 +2864,12 @@ class _QuestionPageState extends State<QuestionPage> with QuestionMixin {
         return;
       default:
         return;
+    }
+
+    if (_keyboardClosedByUser && !force) {
+      // Yopiq qoladi, lekin pastdagi "Klaviaturani ochish" tugmasi yangilanishi uchun qayta chizamiz
+      setState(() {});
+      return;
     }
 
     if (firstFieldId != null && _activeFieldId != null) {
@@ -4293,7 +4317,7 @@ class _QuestionPageState extends State<QuestionPage> with QuestionMixin {
                   _buildProgressBar(),
                   Expanded(
                     child: GestureDetector(
-                      onTap: _hideKeyboard,
+                      onTap: hasActiveKeyboard ? _closeKeyboardByUser : null,
                       behavior: HitTestBehavior.opaque,
                       child: SingleChildScrollView(
                         padding: EdgeInsets.only(
@@ -4313,6 +4337,9 @@ class _QuestionPageState extends State<QuestionPage> with QuestionMixin {
                       ),
                     ),
                   ),
+                  // Klaviatura yopiq — uni qayta ochish tugmasi (faqat yozma javobli savolda)
+                  if (!hasActiveKeyboard && _currentFirstFieldId != null)
+                    _keyboardOpenBar(locale),
                   if (!hasActiveKeyboard) _buildBottomBar(locale),
                 ],
               ),
@@ -4336,8 +4363,6 @@ class _QuestionPageState extends State<QuestionPage> with QuestionMixin {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      if (!hasActiveKeyboard && _currentFirstFieldId != null)
-                        _keyboardOpenBar(locale),
                       _buildBottomBar(locale),
                       if (hasActiveKeyboard)
                         Column(
@@ -5229,7 +5254,7 @@ class _QuestionPageState extends State<QuestionPage> with QuestionMixin {
               controller: controller,
               focusNode: focusNode,
               opensKeyboard: false,
-              autofocus: true,
+              autofocus: !_keyboardClosedByUser,
               variables: const [
                 '<',
                 '>',

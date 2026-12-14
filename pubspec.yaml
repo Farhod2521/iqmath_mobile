@@ -1,7 +1,7 @@
 name: my_flutter_template
 description: "A new Flutter project."
 
-version: 1.2.0+28
+version: 1.2.1+29
 environment:
   sdk: ^3.6.0
 
@@ -41,7 +41,6 @@ dependencies:
 #  qr_code_scanner: ^1.0.1
   dots_indicator: ^4.0.1
 #  yandex_mapkit: ^4.1.0
-  geolocator: ^11.0.0
   image_picker: ^1.1.2
   device_preview: ^1.2.0
   photo_view: ^0.15.0

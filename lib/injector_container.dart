@@ -42,7 +42,6 @@ import 'package:my_flutter_template/features/search/data/data_source/remote/sear
 import 'package:my_flutter_template/features/search/domain/repository/search_repository.dart';
 import 'package:my_flutter_template/features/search/domain/usecases/get_search_restaurants.dart';
 import 'package:my_flutter_template/router/app_routes.dart';
-import 'package:my_flutter_template/services/geolocator_service.dart';
 import 'package:my_flutter_template/services/local_auth_service.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
@@ -233,7 +232,6 @@ Future<void> init() async {
       return dio;
     },
   );
-  sl.registerLazySingleton(() => GeoLocatorService());
   // sl.registerSingletonAsync<NotificationService>(
   //   () async {
   //     final service = NotificationService();

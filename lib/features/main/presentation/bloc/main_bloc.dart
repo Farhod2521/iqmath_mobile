@@ -9,7 +9,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/usecase/usecase.dart';
 import '../../../../injector_container.dart';
-import '../../../../services/geolocator_service.dart';
 import '../../domain/usecases/get_user_info_usecase.dart';
 
 part 'main_event.dart';

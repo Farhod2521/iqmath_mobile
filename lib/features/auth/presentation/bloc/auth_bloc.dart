@@ -16,6 +16,7 @@ import '../../domain/entities/register_request_entity.dart';
 import '../../domain/usecases/confirm_usecase.dart';
 import '../../domain/usecases/login_usecase.dart';
 import '../../domain/usecases/register_usecase.dart';
+import '../widgets/uz_phone_formatter.dart';
 
 part 'auth_event.dart';
 
@@ -179,16 +180,12 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> with BaseBlocMixin {
   FutureOr<void> _loginHandler(
       AuthLoginEvent event, Emitter<AuthState> emit) async {
     emit(state.copyWith(stateStatus: AuthStateStatus.loading));
-    var newPhoneNumber = event.phoneNumber
-        .replaceAll('(', '')
-        .replaceAll(')', '')
-        .replaceAll(' ', '')
-        .replaceAll('-', '');
+    final newPhoneNumber = UzPhoneFormatter.localDigits(event.phoneNumber);
     final response = await loginUseCase(
       LoginParams(
         LoginRequestEntity(
           phoneNumber: "998$newPhoneNumber",
-          password: event.password,
+          password: event.password.trim(),
           replaceDeviceId: event.replaceDeviceId,
         ),
       ),
@@ -318,9 +315,10 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> with BaseBlocMixin {
           final localSource = sl<LocalSource>();
           localSource.setAccessToken("Bearer ${data.accessToken}");
           // localSource.setRefreshToken(data.refreshToken ?? 'empty');
-          localSource.setPhoneNumber(data.login.replaceAll('998', '') ?? '');
-          localSource
-              .setUserPassword(data.password.replaceAll('998', '') ?? '');
+          // Faqat boshidagi 998 olinadi (replaceAll raqam/parol ichidagi
+          // "998" ni ham o'chirib, noto'g'ri ma'lumot saqlardi)
+          localSource.setPhoneNumber(UzPhoneFormatter.localDigits(data.login));
+          localSource.setUserPassword(data.password);
           localSource.setUserId(data.profile.studentId.toString());
           localSource.setFirstName(data.profile.fullName);
           localSource.setUserRole(data.role);

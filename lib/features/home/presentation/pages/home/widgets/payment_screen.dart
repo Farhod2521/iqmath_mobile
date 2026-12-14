@@ -340,18 +340,6 @@ class _TarifRejasiScreenState extends State<TarifRejasiScreen> {
                       ],
                     ),
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    locale == 'ru'
-                        ? 'Оплата через Click и Payme · Отменить можно в любое время'
-                        : "To'lov Click va Payme orqali · Istalgan vaqtda bekor qilish mumkin",
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      fontSize: 12.5,
-                      color: _kMuted,
-                      height: 1.4,
-                    ),
-                  ),
                 ],
               ),
             ),
