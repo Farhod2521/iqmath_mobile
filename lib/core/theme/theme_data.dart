@@ -11,7 +11,6 @@ final appTheme = ThemeData(
   applyElevationOverlayColor: true,
   visualDensity: VisualDensity.standard,
   materialTapTargetSize: MaterialTapTargetSize.padded,
-  fontFamily: 'SFProText',
   textButtonTheme: TextButtonThemeData(
     style: ButtonStyle(
       padding: MaterialStateProperty.all<EdgeInsetsGeometry>(

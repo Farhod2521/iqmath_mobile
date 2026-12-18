@@ -2,9 +2,6 @@
 class Assets {
   Assets._();
 
-  static const String fontsSFProTextBold = 'assets/fonts/SFProText-Bold.ttf';
-  static const String fontsSFProTextMedium = 'assets/fonts/SFProText-Medium.ttf';
-  static const String fontsSFProTextRegular = 'assets/fonts/SFProText-Regular.ttf';
   static const String lottieLoading = 'assets/lottie/loading.json';
   static const String pngBottomSheet = 'assets/png/bottom_sheet.png';
   static const String pngEmptyNotification = 'assets/png/empty_notification.png';
