@@ -123,6 +123,9 @@ class QuestionPageTranslations {
       'type': 'Turi',
       'imageLoadError': 'Rasmni yuklashda xatolik',
       'completeTest': 'Testni to\'liq bajaring',
+      'incompleteQuestion': '{n}-savolga to\'liq javob bering',
+      'incompleteCount': 'Javobsiz savollar: {count} ta',
+      'submitError': 'Javoblarni yuborib bo\'lmadi. Internetni tekshirib, qayta urinib ko\'ring.',
 
       // Results Dialog
       'yourScore': 'Sizning ballingiz',
@@ -169,6 +172,9 @@ class QuestionPageTranslations {
       'type': 'Тип',
       'imageLoadError': 'Ошибка загрузки изображения',
       'completeTest': 'Завершите тест полностью',
+      'incompleteQuestion': 'Ответьте полностью на вопрос {n}',
+      'incompleteCount': 'Вопросов без ответа: {count}',
+      'submitError': 'Не удалось отправить ответы. Проверьте интернет и попробуйте снова.',
 
       // Results Dialog
       'yourScore': 'Ваш балл',

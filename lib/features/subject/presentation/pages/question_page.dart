@@ -2887,7 +2887,64 @@ class _QuestionPageState extends State<QuestionPage> with QuestionMixin {
   Future<void> _finishTest() async {
     _saveCurrentAnswer();
     _hideKeyboard();
+
+    // Diagnostikada bitta bo'sh javob ham butun testni rad ettiradi (backend 400 qaytaradi),
+    // shuning uchun yuborishdan oldin chala savolni topib, o'sha savolga o'tamiz.
+    if (widget.arguments.isDiagnostic && _jumpToFirstIncompleteQuestion()) return;
+
     await _checkAnswers();
+  }
+
+  bool _isFilledAnswer(dynamic value) =>
+      value is String && value.replaceAll(r'\Box', '').replaceAll(r'\(', '').replaceAll(r'\)', '').trim().isNotEmpty;
+
+  /// Savolga to'liq javob berilganmi: kompozitda HAR BIR kichik maydon to'ldirilgan bo'lishi shart.
+  bool _isQuestionComplete(Map<String, dynamic> question) {
+    final questionId = question['id'] as int;
+    final answer = _answers[questionId];
+
+    switch (question['question_type'] as String?) {
+      case 'text':
+      case 'choice':
+      case 'image_choice':
+        return _isFilledAnswer(answer);
+      case 'composite':
+        final subQuestions = question['sub_questions'] as List<dynamic>? ?? [];
+        if (subQuestions.isEmpty || answer is! Map) return false;
+        return subQuestions.every((sub) => _isFilledAnswer(answer[sub['id'] as int]));
+      default:
+        return true;
+    }
+  }
+
+  /// Chala savol bo'lsa — unga o'tadi, xabar ko'rsatadi va true qaytaradi.
+  bool _jumpToFirstIncompleteQuestion() {
+    final incomplete = <int>[];
+    for (var i = 0; i < _questions.length; i++) {
+      if (!_isQuestionComplete(Map<String, dynamic>.from(_questions[i] as Map))) {
+        incomplete.add(i);
+      }
+    }
+    if (incomplete.isEmpty) return false;
+
+    final locale = context.read<AppBloc>().state.appLocale ?? 'uz';
+    final target = incomplete.firstWhere((i) => i > _currentQuestionIndex, orElse: () => incomplete.first);
+
+    setState(() {
+      _currentQuestionIndex = target;
+      _visitedQuestions.add(target);
+    });
+    Future.delayed(const Duration(milliseconds: 100), () {
+      if (mounted) _activateFirstField();
+    });
+
+    TopNotification.showError(
+      context,
+      title: QuestionPageTranslations.t('completeTest', locale),
+      message: '${QuestionPageTranslations.t('incompleteQuestion', locale, params: {'n': target + 1})}\n'
+          '${QuestionPageTranslations.t('incompleteCount', locale, params: {'count': incomplete.length})}',
+    );
+    return true;
   }
 
   Future<void> _checkAnswers() async {
@@ -2974,6 +3031,9 @@ class _QuestionPageState extends State<QuestionPage> with QuestionMixin {
       'composite_answers': compositeAnswers,
     };
 
+    // Yuklanish dialogi bir marta yopilishi kerak — aks holda ikkinchi pop() sahifani yopib yuboradi
+    var dialogClosed = false;
+
     try {
       final apiUrl = widget.arguments.isDiagnostic
           ? 'https://api.iqmath.uz/api/v1/func_student/my-generate-check-answer/'
@@ -2986,16 +3046,17 @@ class _QuestionPageState extends State<QuestionPage> with QuestionMixin {
           'Content-Type': 'application/json',
         },
         body: jsonEncode(requestBody),
-      );
+      ).timeout(const Duration(seconds: 45));
 
       alice.onHttpResponse(response);
-      _lastCheckAnswerResponse = jsonDecode(response.body);
 
       if (mounted) {
         Navigator.of(context).pop();
       }
+      dialogClosed = true;
 
       if (response.statusCode == 200) {
+        _lastCheckAnswerResponse = jsonDecode(response.body);
         final data = jsonDecode(response.body);
 
         // Har bir yangi yechilgan misol uchun +1 gol (ligaga qo'shilganlarga) — hisoblagichni yangilaymiz
@@ -3032,16 +3093,30 @@ class _QuestionPageState extends State<QuestionPage> with QuestionMixin {
           _showResultsDialog(totalQuestions, answeredCount, correctCount,
               incorrectCount, data, score, locale);
         }
-      } else if (response.statusCode == 400) {
+      } else if (mounted) {
+        // 400 — backend xabarini ko'rsatamiz; 401/5xx va boshqalar — umumiy xato (ilgari jim qolardi)
+        String? serverMessage;
+        if (response.statusCode == 400) {
+          try {
+            serverMessage = jsonDecode(response.body)['message']?.toString();
+          } catch (_) {}
+        }
         TopNotification.showError(
           context,
-          message: jsonDecode(response.body)['message'].toString(),
-          title: QuestionPageTranslations.t('completeTest', locale),
+          message: serverMessage ?? QuestionPageTranslations.t('submitError', locale),
+          title: QuestionPageTranslations.t('errorOccurred', locale),
         );
       }
     } catch (e) {
+      // Timeout, internet yo'q yoki javob JSON emas — dialogni yopib, xabar beramiz.
+      // Javoblar _answers da saqlanib qoladi, o'quvchi "Tugatish" ni qayta bosishi mumkin.
       if (mounted) {
-        Navigator.of(context).pop();
+        if (!dialogClosed) Navigator.of(context).pop();
+        TopNotification.showError(
+          context,
+          message: QuestionPageTranslations.t('submitError', locale),
+          title: QuestionPageTranslations.t('errorOccurred', locale),
+        );
       }
     }
   }
