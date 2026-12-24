@@ -18,6 +18,7 @@ import 'package:my_flutter_template/features/rewards/daily_reward_dialog.dart';
 import 'package:my_flutter_template/features/liga/liga_announce.dart';
 import 'package:my_flutter_template/features/rewards/rewards_api.dart';
 import 'package:my_flutter_template/features/rewards/rewards_texts.dart';
+import 'package:my_flutter_template/features/achievements/achievements_texts.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../../core/app_bloc/app_bloc.dart';
 import '../../../../core/device/device_widgets.dart';
@@ -691,6 +692,13 @@ class _ProfilePageState extends State<ProfilePage> {
                               subtitle: _t(locale, 'myPaymentsSub'),
                               onTap: () => _openRoute(Routes.payments),
                             ),
+                            if (isStudent)
+                              _menuRow(
+                                icon: Icons.emoji_events_outlined,
+                                title: at(locale, 'menu'),
+                                subtitle: at(locale, 'menuSub'),
+                                onTap: () => _openRoute(Routes.achievements),
+                              ),
                             _menuRow(
                               icon: Icons.history_rounded,
                               title: rt(locale, 'menuHistory'),

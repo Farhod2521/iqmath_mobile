@@ -62,6 +62,8 @@ class Routes {
   static const chat='/chat';
   // Tarix: ball, tanga, so'm va gol harakatlari
   static const walletHistory='/wallet_history';
+  // O'quvchi yutuqlari (medallar)
+  static const achievements='/achievements';
   // Matematik Liga va haftalik test (argument: attempt id)
   static const liga='/liga';
   static const ligaTest='/liga_test';

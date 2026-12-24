@@ -29,6 +29,7 @@ import 'package:my_flutter_template/features/profile/presentation/blocs/security
 import 'package:my_flutter_template/features/profile/presentation/pages/ball_coins_page.dart';
 import 'package:my_flutter_template/features/profile/presentation/pages/balls_page.dart';
 import 'package:my_flutter_template/features/rewards/wallet_history_page.dart';
+import 'package:my_flutter_template/features/achievements/achievements_page.dart';
 import 'package:my_flutter_template/features/liga/liga_page.dart';
 import 'package:my_flutter_template/features/liga/liga_test_page.dart';
 import 'package:my_flutter_template/features/liga/liga_seasons_page.dart';
@@ -371,6 +372,10 @@ class AppRoutes {
         Routes.walletHistory => CupertinoPageRoute(
             settings: settings,
             builder: (_) => const WalletHistoryPage(),
+          ),
+        Routes.achievements => CupertinoPageRoute(
+            settings: settings,
+            builder: (_) => const AchievementsPage(),
           ),
         Routes.liga => CupertinoPageRoute(
             settings: settings,
